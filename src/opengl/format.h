@@ -10,4 +10,9 @@ struct Vertex {
 	glm::vec2 texUV;
 };
 
+enum class textureType {
+    Diffuse,
+    Specular,
+};
+
 #endif
