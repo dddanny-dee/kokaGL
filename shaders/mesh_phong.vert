@@ -11,18 +11,6 @@ layout (std140) uniform viewportUBO {
     vec3 viewportPosition;
 };
 
-struct Light {
-    vec4 color;
-    vec3 position;
-    int  pad;
-    vec3 direction;
-    int  type;
-};
-
-layout (std140) uniform lightUBO {
-    Light lights[4];
-};
-
 uniform mat4 modelMatrix;
 
 out vec3 vertPosition;
