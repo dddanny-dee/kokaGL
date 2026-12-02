@@ -10,8 +10,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_FLAGS "-g -O2")
 set(CMAKE_C_FLAGS "-g -O2")
 
-find_package(glfw3 REQUIRED)
-find_package(OpenGL REQUIRED)
+find_package(sdl3 REQUIRED)
 
 add_library(imgui STATIC
     extern/imgui/imgui.cpp
@@ -19,16 +18,11 @@ add_library(imgui STATIC
     extern/imgui/imgui_tables.cpp
     extern/imgui/imgui_widgets.cpp
     extern/imgui/imgui_demo.cpp
-    extern/imgui/backends/imgui_impl_glfw.cpp
-    extern/imgui/backends/imgui_impl_opengl3.cpp
+    extern/imgui/backends/imgui_impl_sdl3.cpp
+    extern/imgui/backends/imgui_impl_sdl3renderer.cpp
 )
 target_include_directories(imgui PUBLIC extern/imgui extern/imgui/backends)
-target_link_libraries(imgui PRIVATE glfw)
-
-add_library(glad STATIC
-    extern/glad/glad.c
-)
-target_include_directories(glad PUBLIC extern)
+target_link_libraries(imgui PRIVATE sdl3)
 
 add_library(simdjson STATIC
     extern/simdjson/simdjson.cpp
@@ -69,10 +63,8 @@ target_include_directories(kokaGL PRIVATE
     src
 )
 target_link_libraries(kokaGL PRIVATE
-    glfw
-    OpenGL::GL
+    sdl3
     imgui
-    glad
     fastgltf
     stb_img
 )
