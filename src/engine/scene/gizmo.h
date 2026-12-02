@@ -1,7 +1,7 @@
 #ifndef GIZMO_H
 #define GIZMO_H
 
-#include "formats/renderformat.hpp"
+#include "formats/texture.hpp"
 #include "math/transform.h"
 #include "engine/parsers/png.h"
 
@@ -17,8 +17,8 @@ public:
     using Transform::GetScale;
 
     Gizmo(const std::string& imgDir);
-    const RenderFormat::TextureData* GetTexData() const;
+    const TextureFormat::TextureData* GetTexData() const;
 private:
-    RenderFormat::TextureData textureData;
+    TextureFormat::TextureData textureData;
 };
 #endif

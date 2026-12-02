@@ -2,20 +2,13 @@
 #define RENDERER_H
 
 #include "window.h"
-#include "instance.h"
 
-#include "formats/renderformat.hpp"
+#include "instance.h"
 
 class Renderer {
 public:
-    Renderer();
-    void CreateSurface(Window& window, uint layerCount);
+    Renderer(Window& window, NS::UInteger layercount);
 
-    // Paremeters for most of these will have a couple presets, stuff like
-    // gbra8unorm or bgra16float
-    // pnu or pncu 
-    // vertex/uniform atributes follow an agreement defined in the docs
-    
     // PNU and PNCU
     MTL::Buffer* CreateVertexBuffer();
     // Literally just a buffer of uints
@@ -41,11 +34,9 @@ public:
     ~Renderer();
 private:
 
-    CA::MetalLayer& layer;
-    MetalInstance& instance;
+    CA::MetalLayer* layer;
 
-    MTL::CommandBuffer* buffer;
-    MTL::CommandEncoder* encoder;
+    MetalInstance instance;
 
     float fbWidth = 0;
     float fbHeight = 0;

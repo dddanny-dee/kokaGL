@@ -11,7 +11,7 @@ height(height)
 
         if (!window) throw std::runtime_error("Failed to create a window");
 
-        SDL_MetalView metalView = SDL_Metal_CreateView(window);
+        metalView = SDL_Metal_CreateView(window);
     }
 
     SDL_SetWindowMinimumSize(window, minWidth, minHeight);
@@ -50,6 +50,11 @@ void Window::VerticalSync(bool state) const
 SDL_Window *Window::GetPtr() const
 {
     return window;
+}
+
+void *Window::GetMetalLayer()
+{
+    return SDL_Metal_GetLayer(metalView);
 }
 
 bool Window::ShouldClose() const
