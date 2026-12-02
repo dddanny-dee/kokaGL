@@ -11,7 +11,7 @@ Gizmo::Gizmo(const std::string& imgDir)
     textureData.bytes = std::move(png.bytes);
 }
 
-const RenderFormat::TextureData *Gizmo::GetTexData() const
+const TextureFormat::TextureData *Gizmo::GetTexData() const
 {
     return &textureData;
 }

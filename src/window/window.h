@@ -4,8 +4,6 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_metal.h>
 
-#include "engine/parsers/png.h"
-
 #include <iostream>
 #include <stdexcept>
 
@@ -17,7 +15,10 @@ enum class GfxAPI {
 class Window {
 public:
     Window(unsigned int width, unsigned int height, const char* title, GfxAPI backend);
+
     SDL_Window* GetPtr() const;
+
+    void* GetMetalLayer();
 
     void PollEvents();
 
@@ -32,9 +33,6 @@ public:
     int GetHeight()  const;
     int GetCursorPosX() const;
     int GetCursorPosY() const;
-    
-    int GetFbWidth() const;
-    int GetFbHeight() const;
 
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
@@ -44,6 +42,8 @@ private:
     const int minWidth = 320;
     const int minHeight = 240;
     SDL_Window* window = nullptr;
+
+    SDL_MetalView metalView;
 
     SDL_Event event;
 

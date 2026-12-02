@@ -1,7 +1,9 @@
 #ifndef GLTF_H
 #define GLTF_H
 
-#include "formats/renderformat.hpp"
+#include "formats/texture.hpp"
+#include "formats/vertex.hpp"
+
 #include "engine/parsers/png.h"
 
 #include "fastgltf/core.hpp"
@@ -20,7 +22,7 @@
 #include <variant>
 
 struct PrimitiveRenderData {
-    std::vector<RenderFormat::PNUVertex> vertices;
+    std::vector<VertexFormat::PNUVertex> vertices;
     std::vector<unsigned int> indices;
     std::vector<RenderFormat::TextureData> texData;
     glm::vec3 position = {0.f, 0.f, 0.f};
