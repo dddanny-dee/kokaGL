@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 4.0.0)
-project(kokaGL)
+
+project(kokaGL LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,7 +11,27 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_FLAGS "-g -O2")
 set(CMAKE_C_FLAGS "-g -O2")
 
-find_package(sdl3 REQUIRED)
+# Development builds keep debug info; -DCMAKE_BUILD_TYPE=Release uses CMake's
+# optimized, no-debug-info flags instead.
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
+    set(CMAKE_CXX_FLAGS "-g -O2")
+    set(CMAKE_C_FLAGS "-g -O2")
+endif()
+
+# Uses git describe to set a version variable.
+set(KOKAGL_VERSION "unknown")
+find_package(Git)
+if (Git_FOUND)
+    execute_process(
+        COMMAND ${GIT_EXECUTABLE} describe --tags --always --dirty
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        OUTPUT_VARIABLE KOKAGL_VERSION
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+endif()
+set(KOKAGL_RELEASE_DIR "kokaGL-${KOKAGL_VERSION}")
+
+find_package(SDL3 REQUIRED CONFIG)
 
 add_library(imgui STATIC
     extern/imgui/imgui.cpp
@@ -19,10 +40,10 @@ add_library(imgui STATIC
     extern/imgui/imgui_widgets.cpp
     extern/imgui/imgui_demo.cpp
     extern/imgui/backends/imgui_impl_sdl3.cpp
-    extern/imgui/backends/imgui_impl_sdl3renderer.cpp
+    extern/imgui/backends/imgui_impl_sdlrenderer3.cpp
 )
 target_include_directories(imgui PUBLIC extern/imgui extern/imgui/backends)
-target_link_libraries(imgui PRIVATE sdl3)
+target_link_libraries(imgui PUBLIC SDL3::SDL3)
 
 add_library(simdjson STATIC
     extern/simdjson/simdjson.cpp
@@ -46,8 +67,8 @@ add_executable(kokaGL)
 target_sources(kokaGL PRIVATE
     src/main.cpp
     src/window/window.cpp
-    src/window/input.cpp
-    src/window/ui.cpp
+    # src/window/input.cpp
+    # src/window/ui.cpp
     src/math/transform.cpp
     src/engine/parsers/gltf.cpp
     src/engine/parsers/png.cpp
@@ -63,11 +84,20 @@ target_include_directories(kokaGL PRIVATE
     src
 )
 target_link_libraries(kokaGL PRIVATE
-    sdl3
+    SDL3::SDL3
     imgui
     fastgltf
     stb_img
 )
 set_target_properties(kokaGL PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}
+    RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_SOURCE_DIR}>
 )
+
+# Installation
+install(TARGETS kokaGL DESTINATION ${KOKAGL_RELEASE_DIR})
+install(DIRECTORY shaders DESTINATION ${KOKAGL_RELEASE_DIR})
+install(DIRECTORY data DESTINATION ${KOKAGL_RELEASE_DIR})
+install(DIRECTORY assets DESTINATION ${KOKAGL_RELEASE_DIR})
+
+# Messages
+message(STATUS "kokaGL version: ${KOKAGL_VERSION}")

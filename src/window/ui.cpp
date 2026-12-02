@@ -13,14 +13,14 @@ window(window)
 
 	ImFont* font1 = io.Fonts->AddFontFromFileTTF("assets/fonts/Fredoka.ttf", fontSize);
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
-	ImGui_ImplGlfw_InitForOpenGL(window.Get(), true);
+    ImGui_ImplSDL3_InitForSDLRenderer(window.GetPtr(), );
 	ImGui_ImplOpenGL3_Init();
 }
 
 void DearUI::NewFrame()
 {
-    ImGui_ImplOpenGL3_NewFrame(); 
-    ImGui_ImplGlfw_NewFrame();
+    ImGui_ImplSDLRenderer3_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
     ImGui::Begin("DearUI", nullptr, ImGuiWindowFlags_NoMove);
 }
@@ -101,7 +101,7 @@ void DearUI::SubmitCameraEnterPlanes(Camera& camera)
 
 DearUI::~DearUI()
 {
-    ImGui_ImplOpenGL3_Shutdown();
-	ImGui_ImplGlfw_Shutdown();
+    ImGui_ImplSDLRenderer3_Shutdown();
+    ImGui_ImplSDL3_Shutdown();
 	ImGui::DestroyContext();
 }

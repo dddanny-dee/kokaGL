@@ -1,33 +1,33 @@
 #include "errorchecks.h"
 
 #include "window/window.h"
-#include "window/input.h"
+// #include "window/input.h"
 
 #include "engine/runtime/framepacer.h"
 #include "engine/scene/scene.h"
 
-#include "window/ui.h"
+// #include "window/ui.h"
 
 int main() {
 
     ErrorCheck::RequireMacDir();
     ErrorCheck::RequireAssetDir();
 
-    Window window(800, 600, "kokaGL", GfxAPI::OpenGL);
-    window.MakeContextCurrent();
-	Input input(window);
+    Window window(800, 600, "kokaGL", GfxAPI::Metal4);
+	// Input input(window);
     Framepacer framepacer;
 	Scene scene("data/scene.json", true);
     scene.SetPrimaryCamera(0);
     
-    DearUI ui(window);
+    // DearUI ui(window);
 	
 	while (!window.ShouldClose())
 	{
 		window.PollEvents();
-		input.Update(scene.GetPrimaryCamera(), framepacer.GetDeltaTime());
-		framepacer.Start();
+		// input.Update(scene.GetPrimaryCamera(), framepacer.GetDeltaTime());
+	    framepacer.Start();
 
+        /*
         ui.NewFrame();
         ui.SubmitWindowDimensionStats();
         ui.SubmitWindowFullscreenToggle();
@@ -38,8 +38,7 @@ int main() {
         ui.SubmitCameraEnterPlanes(scene.GetPrimaryCamera());
 
         ui.Draw();
-
-		window.SwapBuffers();
+        */
 
 		framepacer.End();
 	}
