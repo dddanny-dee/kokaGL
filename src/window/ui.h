@@ -2,12 +2,13 @@
 #define UI_H
 
 #include "imgui.h"
-#include "imgui/backends/imgui_impl_glfw.h"
-#include "imgui/backends/imgui_impl_opengl3.h"
+#include "imgui/backends/imgui_impl_sdl3.cpp"
+#include "imgui/backends/imgui_impl_sdlrenderer3.cpp"
 
 #include "window/window.h"
 #include "engine/scene/scene.h"
 #include "engine/runtime/framepacer.h"
+
 class DearUI {
 public:
     DearUI(Window &window);

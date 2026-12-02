@@ -1,42 +1,30 @@
 #ifndef WINDOW_H
 #define WINDOW_H
 
-#include "glad/glad.h"
-
-#include "GLFW/glfw3.h"
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_metal.h>
 
 #include "engine/parsers/png.h"
 
 #include <iostream>
 #include <stdexcept>
 
-class GlfwContext {
-    public:
-    GlfwContext();
-    ~GlfwContext();
-
-    GlfwContext(const GlfwContext&) = delete;
-    GlfwContext& operator=(const GlfwContext&) = delete;
-};
-
 enum class GfxAPI {
-    OpenGL,
-    None
+    OpenGL460,
+    Metal4
 };
 
 class Window {
 public:
-    Window(unsigned int width, unsigned int height, const char* title, GfxAPI api);
+    Window(unsigned int width, unsigned int height, const char* title, GfxAPI backend);
+    SDL_Window* GetPtr() const;
 
     void PollEvents();
-    void ConsumeScroll(double& x, double& y);
+
     void VerticalSync(bool state) const;
     void RenameWindow(const char* title) const;
     void EnableFullscreen() const;
     void DisableFullscreen() const;
-
-    // Returns the pointer to the window 
-    GLFWwindow* Get() const;   
     
     bool ShouldClose() const;
 
@@ -44,6 +32,7 @@ public:
     int GetHeight()  const;
     int GetCursorPosX() const;
     int GetCursorPosY() const;
+    
     int GetFbWidth() const;
     int GetFbHeight() const;
 
@@ -51,37 +40,17 @@ public:
     Window& operator=(const Window&) = delete;
     ~Window();
 
-// OpenGL related functions.
-public:
-    void MakeContextCurrent() const;
-    void SwapBuffers() const;
-protected:
-    void OGLWindowHints() const;
-
-// API Nuetral
-protected:
-    void NoneWindowHints() const;
-
 private:
-    const GlfwContext glfw;
-    GLFWmonitor* monitor = nullptr;
-    const GLFWvidmode* mode = nullptr;
-    GLFWwindow* windowPtr = nullptr;
+    const int minWidth = 320;
+    const int minHeight = 240;
+    SDL_Window* window = nullptr;
 
-    int minWidth = 320;
-    int minHeight = 240;
+    SDL_Event event;
 
     int width;
     int height;
-    int fbWidth;
-    int fbHeight;
-    double cursorPosX;
-    double cursorPosY;
-    double scrollX;
-    double scrollY;
-
-    static void FbSizeCallback(GLFWwindow* win, int w, int h);
-    static void ScrollCallback(GLFWwindow* win, double x, double y);
+    float cursorPosX = 0;
+    float cursorPosY = 0;
 };
 
 #endif      

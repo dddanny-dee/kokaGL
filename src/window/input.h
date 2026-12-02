@@ -10,10 +10,11 @@ public:
     Input(Window& window);
     void Update(Camera& camera, const float dt);
 protected:
-    void HandleMouseInput(Camera& camera, const float dt);
+    // void HandleMouseInput(Camera& camera, const float dt);
     void HandleKeyboardInput(Camera& camera, const float dt);
 private:
-    Window& window;
+    SDL_Window& window;
+    SDL_Event& event;
 
     float movementSpeed = 10.f;
     double mouseSensitivity = 0.001f;

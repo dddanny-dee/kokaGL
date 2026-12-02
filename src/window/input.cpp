@@ -1,15 +1,18 @@
 #include "input.h"
 
-Input::Input(Window& window) : window(window)
+Input::Input(Window &window) : 
+window(*window.GetPtr()),
+event(*window.event)
 {
 }
 
-void Input::Update(Camera& camera, const float dt)
+void Input::Update(Camera &camera, const float dt)
 {
-	HandleMouseInput(camera, dt);
+	// HandleMouseInput(camera, dt);
 	HandleKeyboardInput(camera, dt);
 }
 
+/*
 void Input::HandleMouseInput(Camera &camera, const float dt)
 {
 	// Trackpad input, accumulated by Window since last frame.
@@ -26,16 +29,16 @@ void Input::HandleMouseInput(Camera &camera, const float dt)
 	}
 
 	// Mouse input	
-	if (glfwGetMouseButton(window.Get(), GLFW_MOUSE_BUTTON_RIGHT)) {
-		glfwFocusWindow(window.Get());
-		glfwSetInputMode(window.Get(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	if (glfwGetMouseButton(window.GetPtr(), GLFW_MOUSE_BUTTON_RIGHT)) {
+		glfwFocusWindow(window.GetPtr());
+		glfwSetInputMode(window.GetPtr(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 		if (firstClick) {
 			firstClick = false;
-			glfwSetCursorPos(window.Get(), 0.f, 0.f);
+			glfwSetCursorPos(window.GetPtr(), 0.f, 0.f);
 			cursorHistory.clear();
 		}
 		
-		glfwGetCursorPos(window.Get(), &cursorPos.x, &cursorPos.y);
+		glfwGetCursorPos(window.GetPtr(), &cursorPos.x, &cursorPos.y);
 		cursorHistory.push_front(cursorPos);
 		if (cursorHistory.size() <= 2) {
 			return;
@@ -54,13 +57,15 @@ void Input::HandleMouseInput(Camera &camera, const float dt)
 		firstClick = true;
 	}
 }
-
+*/
 void Input::HandleKeyboardInput(Camera &camera, const float dt)
 {
 	// Closes the window
-	if (glfwGetKey(window.Get(), GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-        glfwSetWindowShouldClose(window.Get(), GLFW_TRUE);
-    }
+	if (event->type == SDL_EVENT_KEY_DOWN) {
+		if (event->key.key == SDLK_ESCAPE) {
+
+		}
+	}
 
 	// Basic movement
 	// Forward and back, along Z from camera's pov.
@@ -100,29 +105,29 @@ void Input::HandleKeyboardInput(Camera &camera, const float dt)
 	{
 		camera.AddEulerRotation({-movementSpeed * dt, 0.0f, 0.0f}); // pitch down
 	}
-	if (glfwGetKey(window.Get(), GLFW_KEY_J) == GLFW_PRESS)
+	if (glfwGetKey(window.GetPtr(), GLFW_KEY_J) == GLFW_PRESS)
 	{
 		camera.AddEulerRotation({0.0f, movementSpeed * dt, 0.0f}); // yaw left
 	}
-	if (glfwGetKey(window.Get(), GLFW_KEY_L) == GLFW_PRESS)
+	if (glfwGetKey(window.GetPtr(), GLFW_KEY_L) == GLFW_PRESS)
 	{
 		camera.AddEulerRotation({0.0f, -movementSpeed * dt, 0.0f}); // yaw right
 	}
-		if (glfwGetKey(window.Get(), GLFW_KEY_U) == GLFW_PRESS)
+		if (glfwGetKey(window.GetPtr(), GLFW_KEY_U) == GLFW_PRESS)
 	{
 		camera.AddEulerRotation({0.0f, 0.0f, movementSpeed * dt}); // yaw left
 	}
-	if (glfwGetKey(window.Get(), GLFW_KEY_O) == GLFW_PRESS)
+	if (glfwGetKey(window.GetPtr(), GLFW_KEY_O) == GLFW_PRESS)
 	{
 		camera.AddEulerRotation({0.0f, 0.0f, -movementSpeed * dt}); // yaw right
 	}
 
 	// Resetters
-	if (glfwGetKey(window.Get(), GLFW_KEY_H) == GLFW_PRESS)
+	if (glfwGetKey(window.GetPtr(), GLFW_KEY_H) == GLFW_PRESS)
 	{
 		camera.SetEulerRotation({0,0,0});
 	}
-	if (glfwGetKey(window.Get(), GLFW_KEY_G) == GLFW_PRESS)
+	if (glfwGetKey(window.GetPtr(), GLFW_KEY_G) == GLFW_PRESS)
 	{
 		camera.SetEulerRotation({0,0,0});
 	}
