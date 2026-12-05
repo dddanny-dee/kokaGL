@@ -15,6 +15,7 @@ public:
 
     MTL::Device* device;
     MTL::CommandQueue* cmdq;
+    MTL::CommandBuffer* cmdb;
 private:
     NS::AutoreleasePool* pool;
 };

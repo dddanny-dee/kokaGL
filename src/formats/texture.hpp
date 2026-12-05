@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-namespace TextureFormat {
+namespace ProgressR {
 
     enum class TexType {
         BaseColor,

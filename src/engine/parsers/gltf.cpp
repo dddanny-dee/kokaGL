@@ -1,6 +1,6 @@
 #include "gltf.h"
 
-using namespace RenderFormat;
+using namespace ProgressR;
 
 // I'm struggling to read the syntax a little bit, so member variables using this-> is intentional
 ParseGLTF::ParseGLTF(const std::string& modelDir) :
@@ -39,33 +39,33 @@ ParseGLTF::ParseGLTF(const std::string& modelDir) :
     }
 }
 
-RenderFormat::TextureData ParseGLTF::GetShameTexture (RenderFormat::TexType texType)
+ProgressR::TextureData ParseGLTF::GetShameTexture (ProgressR::TexType texType)
 {
-    RenderFormat::TextureData defaultTexturelist;
+    ProgressR::TextureData defaultTexturelist;
     defaultTexturelist =
     {
         2,
         2,
         // TODO: Stupid fucking workaround.
-        static_cast<unsigned int>(std::to_underlying<RenderFormat::TexType>(texType)),
+        static_cast<unsigned int>(std::to_underlying<ProgressR::TexType>(texType)),
         texType,
         std::string(""),
-        RenderFormat::fallbackTexture
+        fallbackTexture
     };
     return defaultTexturelist;
 }
 
 void ParseGLTF::LoadShameModel()
 {
-    std::vector<RenderFormat::TextureData> textureList;
-    textureList.emplace_back(GetShameTexture(RenderFormat::TexType::BaseColor));
-    textureList.emplace_back(GetShameTexture(RenderFormat::TexType::ORM));
-    textureList.emplace_back(GetShameTexture(RenderFormat::TexType::Normal));
+    std::vector<ProgressR::TextureData> textureList;
+    textureList.emplace_back(GetShameTexture(ProgressR::TexType::BaseColor));
+    textureList.emplace_back(GetShameTexture(ProgressR::TexType::ORM));
+    textureList.emplace_back(GetShameTexture(ProgressR::TexType::Normal));
 
     data.emplace_back(
         PrimitiveRenderData {
-            RenderFormat::errorVertices,
-            RenderFormat::errorIndices,
+            errorVertices,
+            errorIndices,
             textureList,
             {0.f, 0.f, 0.f},
             {1.f, 0.f, 0.f, 0.f},
@@ -117,9 +117,9 @@ bool ParseGLTF::AssetCheck(const fastgltf::Expected<fastgltf::Asset>& loadedAsse
     return true;
 }
 
-const std::vector<RenderFormat::PNUVertex> ParseGLTF::ParseVertices(const fastgltf::Primitive& primitive)
+const std::vector<ProgressR::PNUVertex> ParseGLTF::ParseVertices(const fastgltf::Primitive& primitive)
 {
-    std::vector<RenderFormat::PNUVertex> vertices;
+    std::vector<ProgressR::PNUVertex> vertices;
 
     const fastgltf::Attribute* posAttr = primitive.findAttribute("POSITION");
     const fastgltf::Accessor& posAccessor = asset.accessors[posAttr->accessorIndex];
@@ -161,9 +161,9 @@ const std::vector<unsigned int> ParseGLTF::ParseIndices(const fastgltf::Primitiv
     return indices;
 }
 
-const std::vector<RenderFormat::TextureData> ParseGLTF::ParseTextureList(const fastgltf::Primitive& primitive)
+const std::vector<ProgressR::TextureData> ParseGLTF::ParseTextureList(const fastgltf::Primitive& primitive)
 {
-    std::vector<RenderFormat::TextureData> textures;
+    std::vector<ProgressR::TextureData> textures;
 
     // TODO: unused as of now
     float metallicFactor = 0;
@@ -172,9 +172,9 @@ const std::vector<RenderFormat::TextureData> ParseGLTF::ParseTextureList(const f
     // No material case
     if(!primitive.materialIndex.has_value()) {
         std::cerr << "[WARN][ParseGLTF] Model has no material: " << modelDir << "\n";
-        textures.emplace_back(std::move(GetShameTexture(RenderFormat::TexType::BaseColor)));
-        textures.emplace_back(std::move(GetShameTexture(RenderFormat::TexType::ORM)));
-        textures.emplace_back(std::move(GetShameTexture(RenderFormat::TexType::Normal)));
+        textures.emplace_back(std::move(GetShameTexture(ProgressR::TexType::BaseColor)));
+        textures.emplace_back(std::move(GetShameTexture(ProgressR::TexType::ORM)));
+        textures.emplace_back(std::move(GetShameTexture(ProgressR::TexType::Normal)));
         return textures;
     }
 
@@ -185,16 +185,16 @@ const std::vector<RenderFormat::TextureData> ParseGLTF::ParseTextureList(const f
 
     // No texture case (individual)
     if (asset.materials[materialIndex].pbrData.baseColorTexture.has_value()) {
-        LoadTextureFromEmbedded(materialIndex, RenderFormat::TexType::BaseColor, textures);
-    } else textures.emplace_back(std::move(GetShameTexture(RenderFormat::TexType::BaseColor)));
+        LoadTextureFromEmbedded(materialIndex, ProgressR::TexType::BaseColor, textures);
+    } else textures.emplace_back(std::move(GetShameTexture(ProgressR::TexType::BaseColor)));
 
     if (asset.materials[materialIndex].pbrData.metallicRoughnessTexture.has_value()) {
-        LoadTextureFromEmbedded(materialIndex, RenderFormat::TexType::ORM, textures);
-    } else textures.emplace_back(std::move(GetShameTexture(RenderFormat::TexType::ORM)));
+        LoadTextureFromEmbedded(materialIndex, ProgressR::TexType::ORM, textures);
+    } else textures.emplace_back(std::move(GetShameTexture(ProgressR::TexType::ORM)));
 
     if (asset.materials[materialIndex].normalTexture.has_value()) {
-        LoadTextureFromEmbedded(materialIndex, RenderFormat::TexType::Normal, textures);
-    } else textures.emplace_back(std::move(GetShameTexture(RenderFormat::TexType::Normal)));
+        LoadTextureFromEmbedded(materialIndex, ProgressR::TexType::Normal, textures);
+    } else textures.emplace_back(std::move(GetShameTexture(ProgressR::TexType::Normal)));
 
     return textures;
 }
@@ -223,17 +223,17 @@ const glm::vec3 ParseGLTF::ParseScale(const fastgltf::Node &node) const
     return scale;
 }
 
-void ParseGLTF::LoadTextureFromEmbedded(const std::size_t materialIndex, RenderFormat::TexType type, std::vector<RenderFormat::TextureData> &textures)
+void ParseGLTF::LoadTextureFromEmbedded(const std::size_t materialIndex, ProgressR::TexType type, std::vector<ProgressR::TextureData> &textures)
 {
-    RenderFormat::TextureData texture;
+    ProgressR::TextureData texture;
 
     // Close enough man
     unsigned long int textureIndex;
-    if (type == RenderFormat::TexType::BaseColor) {
+    if (type == ProgressR::TexType::BaseColor) {
         textureIndex = asset.materials[materialIndex].pbrData.baseColorTexture.value().textureIndex;
-    } else if (type == RenderFormat::TexType::ORM) {
+    } else if (type == ProgressR::TexType::ORM) {
         textureIndex = asset.materials[materialIndex].pbrData.metallicRoughnessTexture.value().textureIndex;
-    } else  if (type == RenderFormat::TexType::Normal) {
+    } else  if (type == ProgressR::TexType::Normal) {
         textureIndex = asset.materials[materialIndex].normalTexture.value().textureIndex;
     }
     const auto& imageIndex = asset.textures[textureIndex].imageIndex.value();

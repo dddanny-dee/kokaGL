@@ -1,14 +1,18 @@
 #ifndef RENDERER_H
 #define RENDERER_H
 
-#include "window.h"
+#include "window/window.h"
 
 #include "instance.h"
+
+#include "engine/parsers/gltf.h"
+
 // #include "buffer.h"
 // #include "pipeline.h"
 
 #include <vector>
 #include <memory>
+#include <sstream>
 
 class Renderer {
 public:
@@ -18,13 +22,14 @@ public:
     float GetFbWidth() const;
     float GetFbHeight() const;
 
-    void ClearScreen(MTL::ClearColor color);
+    void Init();
+
+    void Draw();
+
+
+
 
     /*
-
-    MTL::Buffer* CreateVertexBuffer();
-    MTL::Buffer* CreateIndexBuffer();
-
     // RGBA, RGB, and HDR preset
     MTL::Texture* CreateTexture();
 
@@ -39,9 +44,6 @@ public:
     
     void Draw(Pipeline& rps, Buffer& vertexBuffer);
     //void DrawInstanced();
-
-    ~Renderer();
-
     */
 private:
 
@@ -50,10 +52,26 @@ private:
 
     MetalInstance instance;
 
+    // testing purposes only
+    NS::Error* error = nullptr;
+    MTL::RenderPassDescriptor* clearScreen;
+    MTL::Buffer* vertexBuffer;
+    MTL::Buffer* indexBuffer;
+    int size;
+    MTL::VertexDescriptor* vertexDesc;
+    MTL::RenderPipelineDescriptor* rpsd;
+    MTL::RenderPipelineState* rps;
+
+    MTL::Function* vertFn;
+    MTL::Function* fragFn;
+
+    /*
+        std::vector<std::unique_ptr<Buffer>> vertexBufferList;
+        std::vector<std::unique_ptr<Buffer>> indexBufferList;
+    */
+
     /*
     std::vector<std::unique_ptr<Pipeline>> pipelinesList;
-    std::vector<std::unique_ptr<Buffer>> vertexBufferList;
-    std::vector<std::unique_ptr<Buffer>> indexBufferList;
     std::vector<std::unique_ptr<Shader*>> shaderList;
     */
 

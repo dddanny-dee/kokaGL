@@ -33,6 +33,17 @@ set(KOKAGL_RELEASE_DIR "kokaGL-${KOKAGL_VERSION}")
 
 find_package(SDL3 REQUIRED CONFIG)
 
+add_library(metal-cpp INTERFACE)
+target_include_directories(metal-cpp INTERFACE
+    extern
+    ${CMAKE_SOURCE_DIR}   # for includes written as "extern/Metal/Metal.hpp"
+)
+target_link_libraries(metal-cpp INTERFACE
+    "-framework Foundation"
+    "-framework Metal"
+    "-framework QuartzCore"
+)
+
 add_library(imgui STATIC
     extern/imgui/imgui.cpp
     extern/imgui/imgui_draw.cpp
@@ -58,10 +69,10 @@ add_library(fastgltf STATIC
 target_include_directories(fastgltf PUBLIC extern)
 target_link_libraries(fastgltf PRIVATE simdjson)
 
-add_library(lodepng STATIC
-    extern/lodepng/lodepng.cpp
+add_library(stb_img STATIC
+    extern/stb/stb.cpp
 )
-target_include_directories(lodepng PUBLIC extern)
+target_include_directories(stb_img PUBLIC extern)
 
 add_executable(kokaGL)
 target_sources(kokaGL PRIVATE
@@ -70,14 +81,15 @@ target_sources(kokaGL PRIVATE
     # src/window/input.cpp
     # src/window/ui.cpp
     src/math/transform.cpp
-    # src/engine/parsers/gltf.cpp
-    # src/engine/parsers/png.cpp
+    src/engine/parsers/gltf.cpp
+    src/engine/parsers/png.cpp
     src/engine/runtime/framepacer.cpp
-    # src/engine/scene/model.cpp
-    # src/engine/scene/gizmo.cpp
-    #src/engine/scene/lamp.cpp
-    # src/engine/scene/scene.cpp
-    # src/engine/scene/camera.cpp
+    src/engine/scene/model.cpp
+    src/engine/scene/gizmo.cpp
+    src/engine/scene/lamp.cpp
+    src/engine/scene/scene.cpp
+    src/metal/instance.cpp
+    src/metal/renderer.cpp
 )
 target_compile_features(kokaGL PRIVATE cxx_std_23)
 target_include_directories(kokaGL PRIVATE
@@ -87,7 +99,8 @@ target_link_libraries(kokaGL PRIVATE
     SDL3::SDL3
     imgui
     fastgltf
-    lodepng
+    stb_img
+    metal-cpp
 )
 set_target_properties(kokaGL PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_SOURCE_DIR}>

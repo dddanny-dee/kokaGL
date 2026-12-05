@@ -47,7 +47,7 @@ void Window::VerticalSync(bool state) const
     SDL_SetWindowSurfaceVSync(window, state);
 }
 
-SDL_Window *Window::GetPtr() const
+SDL_Window *Window::Get() const
 {
     return window;
 }

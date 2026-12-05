@@ -19,13 +19,11 @@ public:
 	using Transform::GetLocalAxis;
 	using Transform::GetForwardAxis;
 
-    Camera();
 	void SetNearPlane(float nearPlane);
 	void SetFarPlane(float farPlane);
 	void SetFOV(float eulerFOV);
     glm::mat4 GetCameraMatrix(int fbWidth, int fbHeight) const;
     glm::mat4 GetRotationMatrix() const;
-    ~Camera();
 
 private:
 	float eulerFOV = 70.f;

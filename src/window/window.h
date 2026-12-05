@@ -16,7 +16,7 @@ class Window {
 public:
     Window(unsigned int width, unsigned int height, const char* title, GfxAPI backend);
 
-    SDL_Window* GetPtr() const;
+    SDL_Window* Get() const;
 
     void* GetMetalLayer();
 
