@@ -89,7 +89,7 @@ void Renderer::Init()
     rps = instance.device->newRenderPipelineState(rpsd, &error);
 }
 
-void Renderer::Draw(glm::mat4& viewMat)
+void Renderer::Draw(const glm::mat4& view, const glm::mat4& proj)
 {
     NS::AutoreleasePool* drawPool = NS::AutoreleasePool::alloc()->init();
 
@@ -102,7 +102,8 @@ void Renderer::Draw(glm::mat4& viewMat)
 
                 cmdEncoder->setRenderPipelineState(rps);
                 cmdEncoder->setVertexBuffer(vertexBuffer, 0, 0);
-                cmdEncoder->setVertexBytes(&viewMat, 16, 1);
+                cmdEncoder->setVertexBytes(&view, sizeof(glm::mat4), 1);
+                cmdEncoder->setVertexBytes(&proj, sizeof(glm::mat4), 2);
 
                 cmdEncoder->drawIndexedPrimitives(
                     MTL::PrimitiveType::PrimitiveTypeTriangle,

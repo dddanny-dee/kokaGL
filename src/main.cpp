@@ -24,8 +24,6 @@ int main() {
 	Scene scene("data/scene.json", true);
     scene.SetPrimaryCamera(0);
 
-    glm::mat4 cameraMatrix = scene.PrimaryCamera().CameraMatrix(window.Width(), window.Height());
-
     // DearUI ui(window);
 	
 	while (!window.ShouldClose())
@@ -34,7 +32,10 @@ int main() {
 		// input.Update(scene.GetPrimaryCamera(), framepacer.GetDeltaTime());
 	    framepacer.Start();
 
-        renderer.Draw(cameraMatrix);
+        renderer.Draw(
+            scene.PrimaryCamera().ViewMatrix(),
+            scene.PrimaryCamera().ProjectionMatrix(window.Width(), window.Height())
+        );
 
         /*
         ui.NewFrame();

@@ -18,9 +18,14 @@ struct VertexOut {
     float2 uv;
 };
 
-vertex VertexOut vertexMain(VertexIn in [[stage_in]]) {
+vertex VertexOut vertexMain(
+    VertexIn in [[stage_in]],
+    constant float4x4& view [[buffer(1)]],
+    constant float4x4& proj [[buffer(2)]]
+    ) {
     VertexOut out;
-    out.position = float4(in.position, 1.0f);
+    out.position = proj * view * float4(in.position, 1.0f);
+    out.position.z = (out.position.z + out.position.w) * 0.5;
     return out;
 }
 

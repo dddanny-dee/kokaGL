@@ -24,7 +24,7 @@ public:
 
     void Init();
 
-    void Draw(glm::mat4& viewMat);
+    void Draw(const glm::mat4& view, const glm::mat4& proj);
 
     /*
     // RGBA, RGB, and HDR preset

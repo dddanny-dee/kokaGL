@@ -15,20 +15,12 @@ void Camera::SetFOV(float eulerFOV)
     this->eulerFOV = eulerFOV;
 }
 
-glm::mat4 Camera::CameraMatrix(int fbWidth, int fbHeight) const
+glm::mat4 Camera::ViewMatrix() const
 {
-    return MatrixOps::PerspectiveView(
-        eulerFOV,
-        fbWidth,
-        fbHeight,
-        nearPlane,
-        farPlane,
-        position,
-        orientation
-    );
+    return MatrixOps::ViewMatrix(position, orientation);
 }
 
-glm::mat4 Camera::RotationMatrix() const
+glm::mat4 Camera::ProjectionMatrix(unsigned int fbWidth, unsigned int fbHeight) const
 {
-    return MatrixOps::RotationInverseMatrix(orientation);
+    return MatrixOps::PerspectiveMatrix(eulerFOV, fbWidth, fbHeight, nearPlane, farPlane);
 }

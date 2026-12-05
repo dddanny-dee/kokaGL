@@ -22,13 +22,12 @@ public:
 	void SetNearPlane(float nearPlane);
 	void SetFarPlane(float farPlane);
 	void SetFOV(float eulerFOV);
-    glm::mat4 CameraMatrix(int fbWidth, int fbHeight) const;
-    glm::mat4 RotationMatrix() const;
+
+	glm::mat4 ViewMatrix() const;
+    glm::mat4 ProjectionMatrix(unsigned int fbWidth, unsigned int fbHeight) const;
 
 private:
 	float eulerFOV = 70.f;
-	float fbWidth = 0.f;
-	float fbHeight = 0.f;
 	float nearPlane = 0.1f;
 	float farPlane = 100.f;
 };
