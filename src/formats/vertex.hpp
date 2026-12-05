@@ -3,7 +3,7 @@
 
 #include "glm/glm.hpp"
 
-namespace VertexFormat {
+namespace ProgressR {
     // Vertex struct that contains Position, Normal, UV 
     struct PNUVertex {
         glm::vec3 position;

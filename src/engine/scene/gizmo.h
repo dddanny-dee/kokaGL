@@ -17,8 +17,8 @@ public:
     using Transform::GetScale;
 
     Gizmo(const std::string& imgDir);
-    const TextureFormat::TextureData* GetTexData() const;
+    const ProgressR::TextureData* GetTexData() const;
 private:
-    TextureFormat::TextureData textureData;
+    ProgressR::TextureData textureData;
 };
 #endif

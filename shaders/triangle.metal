@@ -20,10 +20,10 @@ struct VertexOut {
 
 vertex VertexOut vertexMain(VertexIn in [[stage_in]]) {
     VertexOut out;
-    out.position = {in.position, 1.0f};
+    out.position = float4(in.position, 1.0f);
     return out;
 }
 
 fragment float4 fragMain(VertexOut in [[stage_in]]) {
-    return float4 {1.f,1.f,1.f,1.f};
+    return float4 {0.f,0.f,0.f,1.f};
 }

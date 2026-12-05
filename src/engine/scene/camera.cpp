@@ -1,9 +1,5 @@
 #include "camera.h"
 
-Camera::Camera() {
-    // Intentionally left blank
-};
-
 void Camera::SetNearPlane(float nearPlane)
 {
     this->nearPlane = nearPlane;
@@ -35,9 +31,4 @@ glm::mat4 Camera::GetCameraMatrix(int fbWidth, int fbHeight) const
 glm::mat4 Camera::GetRotationMatrix() const
 {
     return MatrixOps::RotationInverseMatrix(orientation);
-}
-
-Camera::~Camera()
-{
-    // Intentionally left blank
 }

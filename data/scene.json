@@ -34,21 +34,6 @@
   "modelDir": "assets/models/",
   "imgDir": "assets/images/",
   "models": [
-    {
-      "name": "parsertest/sponza_mm.glb",
-      "position": [0.0, 0.0, 0.0],
-      "rotation": [0.0, 0.0, 0.0]
-    },
-    {
-      "name": "skyplane.glb",
-      "position": [5.0, 20.0, 10.0],
-      "rotation": [0.0, 0.0, 0.0]
-    },
-    {
-       "name": "plane.glb",
-       "position": [-10.0, 0.0, 0.0],
-       "rotation": [0.0, 0.0, 0.0]
-    }
   ],
   "gizmos": [
   ]
