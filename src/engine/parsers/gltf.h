@@ -24,7 +24,7 @@
 struct PrimitiveRenderData {
     std::vector<VertexFormat::PNUVertex> vertices;
     std::vector<unsigned int> indices;
-    std::vector<RenderFormat::TextureData> texData;
+    std::vector<TextureFormat::TextureData> texData;
     glm::vec3 position = {0.f, 0.f, 0.f};
     glm::quat orientation = {1.f, 0.f, 0.f, 0.f};
     glm::vec3 scale = {1.f, 1.f, 1.f};

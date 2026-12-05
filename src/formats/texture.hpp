@@ -20,19 +20,7 @@ namespace TextureFormat {
         std::string name;
         std::vector<unsigned char> bytes;
     };
- 
-    // Default missing texture.
-    inline std::vector<unsigned char> fallbackTexture = {
-        227, 66, 107, 255,  
-        66, 94, 135, 255,
-        66, 94, 135, 255,
-        227, 66, 107, 255
-    };
-
-    inline std::vector<unsigned int> quadIndices = {
-        0, 1, 2,
-        2, 3, 0
-    };
+    
 };
 
 #endif

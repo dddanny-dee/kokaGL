@@ -5,12 +5,12 @@
 #include "extern/Metal/Metal.hpp"
 #include "extern/QuartzCore/QuartzCore.hpp"
 
-
+#include <print>
 
 class MetalInstance {
 public:
     MetalInstance();
-
+    void PrintSpecs();
     ~MetalInstance();
 
     MTL::Device* device;

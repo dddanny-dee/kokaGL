@@ -1,0 +1,39 @@
+uniform
+    camera
+        float16 view
+        float16 prof
+        float16 inv_view
+        float16 inv_prof
+
+    model
+        float16 model
+
+    lights
+        light[4]
+            float4 color_draw
+            float4 pos_type
+            float4 orientation_unused
+
+    misc_per_frame
+        float1 time
+        float1 cursorx
+        float1 cursory
+        float1 pad
+
+buffer
+    pnc_vertex          = layout(0)
+        float3 position = vert_atr(0)
+        float3 normal   = vert_atr(1)
+        float2 uv       = vert_atr(2)
+
+    pncu_vertex
+
+texture
+    pbr             
+        data* albedo = slot(0)
+        data* orm    = slot(1)
+        data* normal = slot(2)
+
+
+        
+        

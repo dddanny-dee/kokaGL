@@ -1,7 +1,7 @@
 #ifndef PNG_H
 #define PNG_H
 
-#include "stb/stb_img.h"
+#include "lodepng/lodepng.h"
 #include "math/hash.hpp"
 
 #include <string>
