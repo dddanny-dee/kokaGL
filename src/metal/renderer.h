@@ -4,8 +4,8 @@
 #include "window.h"
 
 #include "instance.h"
-#include "buffer.h"
-#include "pipeline.h"
+// #include "buffer.h"
+// #include "pipeline.h"
 
 #include <vector>
 #include <memory>
@@ -17,6 +17,10 @@ public:
     // Query from drawable texture
     float GetFbWidth() const;
     float GetFbHeight() const;
+
+    void ClearScreen(MTL::ClearColor color);
+
+    /*
 
     MTL::Buffer* CreateVertexBuffer();
     MTL::Buffer* CreateIndexBuffer();
@@ -37,6 +41,8 @@ public:
     //void DrawInstanced();
 
     ~Renderer();
+
+    */
 private:
 
     CA::MetalLayer* layer;
@@ -44,10 +50,12 @@ private:
 
     MetalInstance instance;
 
+    /*
     std::vector<std::unique_ptr<Pipeline>> pipelinesList;
     std::vector<std::unique_ptr<Buffer>> vertexBufferList;
     std::vector<std::unique_ptr<Buffer>> indexBufferList;
     std::vector<std::unique_ptr<Shader*>> shaderList;
+    */
 
 };
 

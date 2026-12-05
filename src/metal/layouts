@@ -35,5 +35,18 @@ texture
         data* normal = slot(2)
 
 
+
+encoder
+    texture[3]
+        albedo
+        orm
+        normal
+    buffer[2]
+        pncu_vertex
+        index
+    buffer_bytes
+        camera
+        
+
         
         

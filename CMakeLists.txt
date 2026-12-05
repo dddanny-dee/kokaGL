@@ -58,10 +58,10 @@ add_library(fastgltf STATIC
 target_include_directories(fastgltf PUBLIC extern)
 target_link_libraries(fastgltf PRIVATE simdjson)
 
-add_library(stb_img STATIC
-    extern/stb/stb.cpp
+add_library(lodepng STATIC
+    extern/lodepng/lodepng.cpp
 )
-target_include_directories(stb_img PUBLIC extern)
+target_include_directories(lodepng PUBLIC extern)
 
 add_executable(kokaGL)
 target_sources(kokaGL PRIVATE
@@ -70,14 +70,14 @@ target_sources(kokaGL PRIVATE
     # src/window/input.cpp
     # src/window/ui.cpp
     src/math/transform.cpp
-    src/engine/parsers/gltf.cpp
-    src/engine/parsers/png.cpp
+    # src/engine/parsers/gltf.cpp
+    # src/engine/parsers/png.cpp
     src/engine/runtime/framepacer.cpp
-    src/engine/scene/model.cpp
-    src/engine/scene/gizmo.cpp
-    src/engine/scene/lamp.cpp
-    src/engine/scene/scene.cpp
-    src/engine/scene/camera.cpp
+    # src/engine/scene/model.cpp
+    # src/engine/scene/gizmo.cpp
+    #src/engine/scene/lamp.cpp
+    # src/engine/scene/scene.cpp
+    # src/engine/scene/camera.cpp
 )
 target_compile_features(kokaGL PRIVATE cxx_std_23)
 target_include_directories(kokaGL PRIVATE
@@ -87,7 +87,7 @@ target_link_libraries(kokaGL PRIVATE
     SDL3::SDL3
     imgui
     fastgltf
-    stb_img
+    lodepng
 )
 set_target_properties(kokaGL PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_SOURCE_DIR}>
