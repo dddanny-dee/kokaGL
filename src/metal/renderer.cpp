@@ -22,3 +22,8 @@ float Renderer::GetFbHeight() const
 {
     return fbSize.height;
 }
+
+void Renderer::ClearScreen(MTL::ClearColor color)
+{
+    
+}

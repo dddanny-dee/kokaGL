@@ -4,7 +4,8 @@
 // #include "window/input.h"
 
 #include "engine/runtime/framepacer.h"
-#include "engine/scene/scene.h"
+// #include "engine/scene/scene.h"
+// #include "metal/renderer.h"
 
 // #include "window/ui.h"
 
@@ -14,10 +15,11 @@ int main() {
     ErrorCheck::RequireAssetDir();
 
     Window window(800, 600, "kokaGL", GfxAPI::Metal4);
+
 	// Input input(window);
     Framepacer framepacer;
-	Scene scene("data/scene.json", true);
-    scene.SetPrimaryCamera(0);
+	// Scene scene("data/scene.json", true);
+    // scene.SetPrimaryCamera(0);
     
     // DearUI ui(window);
 	
