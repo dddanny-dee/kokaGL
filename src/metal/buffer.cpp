@@ -24,6 +24,8 @@ Buffer::Buffer(MTL::Device &device, VertexFormat::PNUVertex* data, NS::UInteger 
 
     MTL::VertexBufferLayoutDescriptor* layout0 = vertexDescriptor->layouts()->object(0);
     layout0->setStride(sizeof(VertexFormat::PNUVertex));
+
+    
 }
 
 Buffer::Buffer(MTL::Device &device, NS::UInteger *data, NS::UInteger size)

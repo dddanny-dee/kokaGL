@@ -4,7 +4,7 @@
 
 ParsePNG::ParsePNG(const std::string &pngDir, bool flipVertically)
 {
-    stbi_set_flip_vertically_on_load(flipVertically);
+    stbi_set_flip_vertically_on_load(flipVertically);)
 
     data.reset(stbi_load(pngDir.c_str(), &width, &height, nullptr, colorChannels));
 

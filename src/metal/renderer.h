@@ -4,15 +4,23 @@
 #include "window.h"
 
 #include "instance.h"
+#include "buffer.h"
+#include "pipeline.h"
+
+#include <vector>
+#include <memory>
 
 class Renderer {
 public:
     Renderer(Window& window, NS::UInteger layercount);
 
-    // PNU and PNCU
+    // Query from drawable texture
+    float GetFbWidth() const;
+    float GetFbHeight() const;
+
     MTL::Buffer* CreateVertexBuffer();
-    // Literally just a buffer of uints
     MTL::Buffer* CreateIndexBuffer();
+
     // RGBA, RGB, and HDR preset
     MTL::Texture* CreateTexture();
 
@@ -23,23 +31,23 @@ public:
     // Also only really need one right now but need to find out how to chain theim into other buffers
     MTL::RenderPassDescriptor& CreateRenderPass();
 
-    // Thank god Metal has shared memory so I dont have to do any semaphore shit lolol
-    // Uniform blocks predefined in shader layout but maybe i wanna add more or soemthin
     void UpdateUniformBlocks();
-
-    // Query from drawable texture
-    float GetFbWidth() const;
-    float GetFbWidth() const; 
+    
+    void Draw(Pipeline& rps, Buffer& vertexBuffer);
+    //void DrawInstanced();
 
     ~Renderer();
 private:
 
     CA::MetalLayer* layer;
+    CGSize fbSize;
 
     MetalInstance instance;
 
-    float fbWidth = 0;
-    float fbHeight = 0;
+    std::vector<std::unique_ptr<Pipeline>> pipelinesList;
+    std::vector<std::unique_ptr<Buffer>> vertexBufferList;
+    std::vector<std::unique_ptr<Buffer>> indexBufferList;
+    std::vector<std::unique_ptr<Shader*>> shaderList;
 
 };
 

@@ -1,6 +1,9 @@
+#include "formats/vertex.hpp"
+#include "formats/texture.hpp"
+
 // Default missing cube vertices
-inline const std::vector<PNUVertex> errorVertices = {
-    // position              // normal           // color (magenta)    // uv
+// position              // normal           // color (magenta)    // uv
+inline const std::vector<VertexFormat::PNUVertex> errorVertices = {
     // Front
     {{ 0.5f,  0.5f,  0.5f}, { 0.f,  0.f,  1.f}, {1.f, 1.f}},
     {{-0.5f,  0.5f,  0.5f}, { 0.f,  0.f,  1.f}, {0.f, 1.f}},
@@ -43,10 +46,23 @@ inline const std::vector<unsigned int> errorIndices = {
     20, 22, 21,  20, 23, 22, // bottom
 };
 
-inline std::vector<RenderFormat::PNUVertex> quadVerts = {
+inline std::vector<VertexFormat::PNUVertex> quadVerts = {
 // position                  normal             uv
 {{ 0.5f,  0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}}, // top right
 {{-0.5f,  0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}}, // top left
 {{-0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f}}, // bottom left
 {{ 0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 0.0f}}, // bottom right
 };
+
+    // Default missing texture.
+    inline std::vector<unsigned char> fallbackTexture = {
+        227, 66, 107, 255,  
+        66, 94, 135, 255,
+        66, 94, 135, 255,
+        227, 66, 107, 255
+    };
+
+    inline std::vector<unsigned int> quadIndices = {
+        0, 1, 2,
+        2, 3, 0
+    };
