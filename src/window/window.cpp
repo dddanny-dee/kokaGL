@@ -66,22 +66,22 @@ bool Window::ShouldClose() const
     }
 }
 
-int Window::GetWidth() const
+int Window::Width() const
 {
     return width;
 }
 
-int Window::GetHeight() const
+int Window::Height() const
 {
     return height;
 }
 
-int Window::GetCursorPosX() const
+int Window::CursorPosX() const
 {
     return cursorPosX;
 }
 
-int Window::GetCursorPosY() const
+int Window::CursorPosY() const
 {
     return cursorPosY;
 }

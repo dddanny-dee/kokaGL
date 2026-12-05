@@ -13,10 +13,10 @@ public:
 
     void SetTargetFramerate(unsigned int fpsTarget);
 
-    float GetAvgFPS() const;
-    float GetDeltaTime() const;
+    float AvgFPS() const;
+    float DeltaTime() const;
     // Returns time since program start in milliseconds.
-    unsigned int GetTime() const;
+    unsigned int Time() const;
 private:
     std::chrono::time_point<std::chrono::steady_clock> programEpoch;
     std::chrono::time_point<std::chrono::steady_clock> frameTimeStart;

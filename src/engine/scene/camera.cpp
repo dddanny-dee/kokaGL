@@ -15,7 +15,7 @@ void Camera::SetFOV(float eulerFOV)
     this->eulerFOV = eulerFOV;
 }
 
-glm::mat4 Camera::GetCameraMatrix(int fbWidth, int fbHeight) const
+glm::mat4 Camera::CameraMatrix(int fbWidth, int fbHeight) const
 {
     return MatrixOps::PerspectiveView(
         eulerFOV,
@@ -28,7 +28,7 @@ glm::mat4 Camera::GetCameraMatrix(int fbWidth, int fbHeight) const
     );
 }
 
-glm::mat4 Camera::GetRotationMatrix() const
+glm::mat4 Camera::RotationMatrix() const
 {
     return MatrixOps::RotationInverseMatrix(orientation);
 }

@@ -41,8 +41,8 @@ void Scene::SaveCurrentArrangement()
     const auto& srcModels = source.at("models");
     for (size_t i = 0; i < models.size(); ++i) {
         nlohmann::ordered_json m = srcModels.at(i);
-        glm::vec3 p = models[i]->GetPosition();
-        glm::vec3 r = models[i]->GetEulerRotation();
+        glm::vec3 p = models[i]->Position();
+        glm::vec3 r = models[i]->EulerRotation();
         m["position"] = { p.x, p.y, p.z };
         m["rotation"] = { r.x, r.y, r.z };
         data["models"].push_back(std::move(m));
@@ -50,7 +50,7 @@ void Scene::SaveCurrentArrangement()
     const auto& srcGizmos = source.at("gizmos");
     for(size_t i = 0; i < gizmos.size(); ++i) {
         nlohmann::ordered_json g = srcGizmos.at(i);
-        glm::vec3 p = gizmos[i]->GetPosition();
+        glm::vec3 p = gizmos[i]->Position();
         g["position"] = { p.x, p.y, p.z };
         data["gizmos"].push_back(std::move(g));
     }
@@ -73,27 +73,27 @@ void Scene::SetPrimaryCamera(int cameraIndex)
     this->cameraIndex = cameraIndex; 
 }
 
-Camera& Scene::GetPrimaryCamera()
+Camera& Scene::PrimaryCamera()
 {
     return *cameras.at(cameraIndex).get();
 }
 
-const std::vector<std::unique_ptr<Camera>>& Scene::GetCameraList() const
+const std::vector<std::unique_ptr<Camera>>& Scene::CameraList() const
 {
     return cameras;
 }
 
-const std::vector<std::unique_ptr<Model>>& Scene::GetModelList() const
+const std::vector<std::unique_ptr<Model>>& Scene::ModelList() const
 {
     return models;
 }
 
-const std::vector<std::unique_ptr<Gizmo>>& Scene::GetGizmoList() const
+const std::vector<std::unique_ptr<Gizmo>>& Scene::GizmoList() const
 {
     return gizmos;
 }
 
-const std::vector<std::unique_ptr<Lamp>> &Scene::GetLampList() const
+const std::vector<std::unique_ptr<Lamp>> &Scene::LampList() const
 {
     return lamps;
 }

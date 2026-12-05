@@ -10,7 +10,7 @@ void Transform::AddPosition(glm::vec3 position)
 	this->position += position;
 }
 
-glm::vec3 Transform::GetPosition() const
+glm::vec3 Transform::Position() const
 {
     return position;
 }
@@ -28,7 +28,7 @@ void Transform::SetOrientation(glm::quat orientation)
 	this->orientation = orientation;
 }
 
-glm::quat Transform::GetOrientation() const
+glm::quat Transform::Orientation() const
 {
     return orientation;
 }
@@ -42,17 +42,17 @@ void Transform::AddEulerRotation(glm::vec3 rotation)
 	orientation *=  delta;
 }
 
-glm::vec3 Transform::GetEulerRotation() const
+glm::vec3 Transform::EulerRotation() const
 {
     return glm::degrees(glm::eulerAngles(orientation));
 }
 
-glm::vec3 Transform::GetLocalAxis(glm::vec3 axis) const
+glm::vec3 Transform::LocalAxis(glm::vec3 axis) const
 {
     return orientation * glm::normalize(axis);
 }
 
-glm::vec3 Transform::GetForwardAxis() const
+glm::vec3 Transform::ForwardAxis() const
 {
     return orientation * up;
 }

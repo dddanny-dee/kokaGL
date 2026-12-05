@@ -7,23 +7,23 @@ class Lamp : private Transform {
 public:
     using Transform::SetPosition;
     using Transform::AddPosition;
-    using Transform::GetPosition;
+    using Transform::Position;
 
     using Transform::SetOrientation;
-    using Transform::GetOrientation;
+    using Transform::Orientation;
     using Transform::SetEulerRotation;
-    using Transform::GetEulerRotation;
+    using Transform::EulerRotation;
     using Transform::AddEulerRotation;
-    using Transform::GetLocalAxis;
-    using Transform::GetForwardAxis;
+    using Transform::LocalAxis;
+    using Transform::ForwardAxis;
 
     Lamp();
     Lamp(glm::vec4 color);
     // Kind of pointless when shaders exist, but whatever.
     void SetColor(glm::vec4 color);
-    glm::vec4 GetColor();
+    glm::vec4 Color();
     void SetType(int type);
-    int GetType();
+    int Type();
 
 private:
     int type = 0;
