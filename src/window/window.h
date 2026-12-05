@@ -29,10 +29,10 @@ public:
     
     bool ShouldClose() const;
 
-    int GetWidth() const;
-    int GetHeight()  const;
-    int GetCursorPosX() const;
-    int GetCursorPosY() const;
+    int Width() const;
+    int Height()  const;
+    int CursorPosX() const;
+    int CursorPosY() const;
 
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;

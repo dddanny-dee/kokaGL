@@ -22,12 +22,12 @@ public:
     void PurgeModels();
 
     void SetPrimaryCamera(int cameraIndex);
-    Camera &GetPrimaryCamera();
+    Camera &PrimaryCamera();
 
-    const std::vector<std::unique_ptr<Camera>>& GetCameraList() const;
-    const std::vector<std::unique_ptr<Lamp>>& GetLampList() const;
-    const std::vector<std::unique_ptr<Model>>& GetModelList() const;
-    const std::vector<std::unique_ptr<Gizmo>>& GetGizmoList() const;
+    const std::vector<std::unique_ptr<Camera>>& CameraList() const;
+    const std::vector<std::unique_ptr<Lamp>>& LampList() const;
+    const std::vector<std::unique_ptr<Model>>& ModelList() const;
+    const std::vector<std::unique_ptr<Gizmo>>& GizmoList() const;
     ~Scene();
 protected:
     // TODO: Only one cameras supported

@@ -23,7 +23,9 @@ int main() {
     Framepacer framepacer;
 	Scene scene("data/scene.json", true);
     scene.SetPrimaryCamera(0);
-    
+
+    glm::mat4 cameraMatrix = scene.PrimaryCamera().CameraMatrix(window.Width(), window.Height());
+
     // DearUI ui(window);
 	
 	while (!window.ShouldClose())
@@ -32,7 +34,7 @@ int main() {
 		// input.Update(scene.GetPrimaryCamera(), framepacer.GetDeltaTime());
 	    framepacer.Start();
 
-        renderer.Draw();
+        renderer.Draw(cameraMatrix);
 
         /*
         ui.NewFrame();

@@ -7,7 +7,7 @@
 class Model : public Transform {
 public:
     Model(const std::string& modelDir);
-    const std::vector<PrimitiveRenderData>* GetRenderData() const;
+    const std::vector<PrimitiveRenderData>* RenderData() const;
 
     void DeleteRenderData();
     

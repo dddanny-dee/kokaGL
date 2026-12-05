@@ -9,21 +9,21 @@ class Camera : public Transform
 public:
     using Transform::SetPosition;
 	using Transform::AddPosition;
-	using Transform::GetPosition;
+	using Transform::Position;
 
 	using Transform::SetOrientation;
-	using Transform::GetOrientation;
+	using Transform::Orientation;
 	using Transform::SetEulerRotation;
 	using Transform::AddEulerRotation;
-	using Transform::GetEulerRotation;
-	using Transform::GetLocalAxis;
-	using Transform::GetForwardAxis;
+	using Transform::EulerRotation;
+	using Transform::LocalAxis;
+	using Transform::ForwardAxis;
 
 	void SetNearPlane(float nearPlane);
 	void SetFarPlane(float farPlane);
 	void SetFOV(float eulerFOV);
-    glm::mat4 GetCameraMatrix(int fbWidth, int fbHeight) const;
-    glm::mat4 GetRotationMatrix() const;
+    glm::mat4 CameraMatrix(int fbWidth, int fbHeight) const;
+    glm::mat4 RotationMatrix() const;
 
 private:
 	float eulerFOV = 70.f;

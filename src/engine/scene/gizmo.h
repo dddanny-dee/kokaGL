@@ -11,13 +11,13 @@ class Gizmo : private Transform {
 public:
     using Transform::SetPosition;
     using Transform::AddPosition;
-    using Transform::GetPosition;
+    using Transform::Position;
 
     using Transform::SetScale;
     using Transform::GetScale;
 
     Gizmo(const std::string& imgDir);
-    const ProgressR::TextureData* GetTexData() const;
+    const ProgressR::TextureData* TexData() const;
 private:
     ProgressR::TextureData textureData;
 };

@@ -10,15 +10,15 @@ class Transform {
 public:
 	void SetPosition(glm::vec3 position);
 	void AddPosition(glm::vec3 position);
-	glm::vec3 GetPosition() const;
+	glm::vec3 Position() const;
 
 	void SetOrientation(glm::quat orientation);
-	glm::quat GetOrientation() const;
+	glm::quat Orientation() const;
 	void SetEulerRotation(glm::vec3 rotation);
 	void AddEulerRotation(glm::vec3 rotation);
-	glm::vec3 GetEulerRotation() const;
-	glm::vec3 GetLocalAxis(glm::vec3 axis) const;
-	glm::vec3 GetForwardAxis() const;
+	glm::vec3 EulerRotation() const;
+	glm::vec3 LocalAxis(glm::vec3 axis) const;
+	glm::vec3 ForwardAxis() const;
 
 	void SetScale(glm::vec3 scale);
 	glm::vec3 GetScale() const;

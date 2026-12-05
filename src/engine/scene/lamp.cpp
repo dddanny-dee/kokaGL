@@ -14,7 +14,7 @@ void Lamp::SetColor(glm::vec4 color)
     this->color = color;
 }
 
-glm::vec4 Lamp::GetColor()
+glm::vec4 Lamp::Color()
 {
     return color;
 }
@@ -24,7 +24,7 @@ void Lamp::SetType(int type)
     this->type = type;
 }
 
-int Lamp::GetType()
+int Lamp::Type()
 {
     return this->type;
 }
