@@ -21,7 +21,7 @@ public:
 	glm::vec3 ForwardAxis() const;
 
 	void SetScale(glm::vec3 scale);
-	glm::vec3 GetScale() const;
+	glm::vec3 Scale() const;
 protected:
 	glm::vec3 up = {0.0, 1.f, 0.f};
 	glm::vec3 position = {0.f, 0.f, 0.f};

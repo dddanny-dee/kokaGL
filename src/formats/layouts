@@ -34,8 +34,6 @@ texture
         data* orm    = slot(1)
         data* normal = slot(2)
 
-
-
 encoder
     texture[3]
         albedo

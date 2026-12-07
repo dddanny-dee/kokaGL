@@ -62,7 +62,7 @@ void Transform::SetScale(glm::vec3 scale)
     this->scale = scale;
 }
 
-glm::vec3 Transform::GetScale() const
+glm::vec3 Transform::Scale() const
 {
     return scale;
 }

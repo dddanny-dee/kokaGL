@@ -9,7 +9,7 @@ window(window)
 	ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = ".imgui.ini";
 
-    fontSize = int(fontSize) * (float(window.GetFbHeight()) / float(window.GetHeight()));
+    fontSize = int(fontSize) * (float(window.FbHeight()) / float(window.Height()));
 
 	ImFont* font1 = io.Fonts->AddFontFromFileTTF("assets/fonts/Fredoka.ttf", fontSize);
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
@@ -40,10 +40,10 @@ void DearUI::Draw()
 void DearUI::SubmitWindowDimensionStats() const
 {
     double cursorPosX, cursorPosY;
-    ImGui::Text("Window: %i, /  %i", (int)window.GetWidth(),(int)window.GetHeight());
+    ImGui::Text("Window: %i, /  %i", (int)window.Width(),(int)window.Height());
     glfwGetCursorPos(window.Get(), &cursorPosX, &cursorPosY);
     ImGui::Text("Cursor Position X: %.i  Y: %.i", (int)cursorPosX, (int)cursorPosY);
-    ImGui::Text("Framebuffer: %i, / %i", (int)window.GetFbWidth(), (int)window.GetFbHeight());
+    ImGui::Text("Framebuffer: %i, / %i", (int)window.FbWidth(), (int)window.FbHeight());
 }
 
 void DearUI::SubmitWindowVsyncToggle()
@@ -66,7 +66,7 @@ void DearUI::SubmitWindowFullscreenToggle()
 void DearUI::SubmitFramepacerStats(const Framepacer &framepacer) const
 {
     ImGui::Text("FPS: %.2f",
-        framepacer.GetAvgFPS()
+        framepacer.AvgFPS()
     );
 }
 
@@ -81,14 +81,14 @@ void DearUI::SubmitFramepacerEnterTargetFPS(Framepacer& framepacer)
 void DearUI::SubmitCameraStats(const Camera& camera) const
 {
     ImGui::Text("X: %.2f  Y: %.2f  Z: %.2f", 
-    camera.GetPosition().x, 
-    camera.GetPosition().y, 
-    camera.GetPosition().z
+    camera.Position().x, 
+    camera.Position().y, 
+    camera.Position().z
     );
     ImGui::Text("rX: %.2f  rY: %.2f  rZ: %.2f", 
-        camera.GetEulerRotation().x, 
-        camera.GetEulerRotation().y, 
-        camera.GetEulerRotation().z
+        camera.EulerRotation().x, 
+        camera.EulerRotation().y, 
+        camera.EulerRotation().z
     );
 }
 

@@ -3,16 +3,14 @@
 
 #include "glm/glm.hpp"
 
-namespace ProgressR {
-    // Vertex struct that contains Position, Normal, UV 
-    struct PNUVertex {
+namespace ProgressR::Vertex {
+    struct PNU {
         glm::vec3 position;
         glm::vec3 normal;
         glm::vec2 uv;
     };  
 
-    // Vertex struct that contains Position, Normal, Color, UV 
-    struct PNCUVertex {
+    struct PNCU {
         glm::vec3 position;
         glm::vec3 normal;
         glm::vec3 color;

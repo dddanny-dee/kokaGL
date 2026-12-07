@@ -24,7 +24,7 @@ void Input::HandleMouseInput(Camera &camera, const float dt)
 		float pitch = -scrollY * trackpadSensitivity;
 		glm::quat qYaw = glm::angleAxis((float)yaw, glm::vec3(0.f,1.f,0.f));
 		glm::quat qPitch = glm::angleAxis((float)pitch, glm::vec3(1.f,0.f,0.f));
-		camera.SetOrientation(qYaw * camera.GetOrientation() * qPitch);
+		camera.SetOrientation(qYaw * camera.Orientation() * qPitch);
 		return;
 	}
 
@@ -51,7 +51,7 @@ void Input::HandleMouseInput(Camera &camera, const float dt)
 		float pitch = cursorDelta.y * mouseSensitivity;
 		glm::quat qYaw = glm::angleAxis((float)yaw, glm::vec3(0.f,1.f,0.f));
 		glm::quat qPitch = glm::angleAxis((float)pitch, glm::vec3(1.f,0.f,0.f));
-		camera.SetOrientation(qYaw * camera.GetOrientation() * qPitch);
+		camera.SetOrientation(qYaw * camera.Orientation() * qPitch);
 	} else {
 		glfwSetInputMode(window.Get(), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 		firstClick = true;
@@ -71,20 +71,20 @@ void Input::HandleKeyboardInput(Camera &camera, const float dt)
 	// Forward and back, along Z from camera's pov.
 	if (glfwGetKey(window.Get(), GLFW_KEY_E) == GLFW_PRESS)
 	{
-		camera.AddPosition(camera.GetLocalAxis({0.0f, 0.0f, -1.0f}) * dt * movementSpeed);
+		camera.AddPosition(camera.LocalAxis({0.0f, 0.0f, -1.0f}) * dt * movementSpeed);
 	}
 	if (glfwGetKey(window.Get(), GLFW_KEY_D) == GLFW_PRESS)
 	{
-		camera.AddPosition(camera.GetLocalAxis({0.0f, 0.0f, 1.0f}) * dt * movementSpeed);
+		camera.AddPosition(camera.LocalAxis({0.0f, 0.0f, 1.0f}) * dt * movementSpeed);
 	}
 	// Left and right, along X from camera's pov.
 	if (glfwGetKey(window.Get(), GLFW_KEY_S) == GLFW_PRESS)
 	{
-		camera.AddPosition(camera.GetLocalAxis({-1.0f, 0.0f, 0.0f}) * dt * movementSpeed);
+		camera.AddPosition(camera.LocalAxis({-1.0f, 0.0f, 0.0f}) * dt * movementSpeed);
 	}
 	if (glfwGetKey(window.Get(), GLFW_KEY_F) == GLFW_PRESS)
 	{
-		camera.AddPosition(camera.GetLocalAxis({1.0f, 0.0f, 0.0f}) * dt * movementSpeed);
+		camera.AddPosition(camera.LocalAxis({1.0f, 0.0f, 0.0f}) * dt * movementSpeed);
 	}
 	// Up and down, along Y from world space.
 	if (glfwGetKey(window.Get(), GLFW_KEY_SPACE) == GLFW_PRESS)
