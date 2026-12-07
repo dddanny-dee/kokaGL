@@ -1,26 +1,21 @@
-#ifndef TEXTUREFORMAT_H
-#define TEXTUREFORMAT_H
-
+#pragma once
 #include <string>
 #include <vector>
+#include <cstdint>
 
-namespace ProgressR {
+namespace ProgressR::Texture {
 
-    enum class TexType {
+    enum class PBRType {
         BaseColor,
         ORM,
         Normal
     };
 
-    struct TextureData {
-        int width;
-        int height;
-        unsigned int hash;
-        TexType type;
-        std::string name;
+    struct PBRImage {
+        int32_t width;
+        int32_t height;
+        uint32_t hash;
+        PBRType type;
         std::vector<unsigned char> bytes;
     };
-    
 };
-
-#endif

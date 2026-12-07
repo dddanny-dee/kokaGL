@@ -13,12 +13,12 @@ Renderer::Renderer(Window &window, NS::UInteger layercount)
     fbSize = layer->drawableSize();
 }
 
-float Renderer::GetFbWidth() const
+float Renderer::FbWidth() const
 {
     return fbSize.width;
 }
 
-float Renderer::GetFbHeight() const
+float Renderer::FbHeight() const
 {
     return fbSize.height;
 }
@@ -33,7 +33,7 @@ void Renderer::Init()
 
     vertexBuffer = instance.device->newBuffer(
         parser.data[0].vertices.data(),
-        sizeof(ProgressR::PNUVertex) * parser.data[0].vertices.size(),
+        sizeof(ProgressR::Vertex::PNU) * parser.data[0].vertices.size(),
         MTL::ResourceStorageModeShared
     );
 
@@ -55,7 +55,7 @@ void Renderer::Init()
     uvAttr->setBufferIndex(0);
 
     MTL::VertexBufferLayoutDescriptor* layout0 = vertexDescriptor->layouts()->object(0);
-    layout0->setStride(sizeof(ProgressR::PNUVertex));
+    layout0->setStride(sizeof(ProgressR::Vertex::PNU));
 
     indexBuffer = instance.device->newBuffer(
         parser.data[0].indices.data(),

@@ -7,12 +7,12 @@
 class Model : public Transform {
 public:
     Model(const std::string& modelDir);
-    const std::vector<PrimitiveRenderData>* RenderData() const;
+    const std::vector<ProgressR::Primitive::PBR>* RenderData() const;
 
     void DeleteRenderData();
     
 private:
-    std::vector<PrimitiveRenderData> data;
+    std::vector<ProgressR::Primitive::PBR> data;
 };
 
 #endif

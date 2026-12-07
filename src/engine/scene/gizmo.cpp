@@ -11,7 +11,7 @@ Gizmo::Gizmo(const std::string& imgDir)
     textureData.bytes = std::move(png.bytes);
 }
 
-const ProgressR::TextureData *Gizmo::TexData() const
+const ProgressR::Texture::PBRImage *Gizmo::TexData() const
 {
     return &textureData;
 }

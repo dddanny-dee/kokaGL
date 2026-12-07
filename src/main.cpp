@@ -29,12 +29,12 @@ int main() {
 	while (!window.ShouldClose())
 	{
 		window.PollEvents();
-		// input.Update(scene.GetPrimaryCamera(), framepacer.GetDeltaTime());
+		// input.Update(scene.PrimaryCamera(), framepacer.DeltaTime());
 	    framepacer.Start();
 
         renderer.Draw(
             scene.PrimaryCamera().ViewMatrix(),
-            scene.PrimaryCamera().ProjectionMatrix(window.Width(), window.Height())
+            scene.PrimaryCamera().ProjectionMatrix(renderer.FbWidth(), renderer.FbHeight())
         );
 
         /*
@@ -44,8 +44,8 @@ int main() {
         ui.SubmitWindowVsyncToggle();
         ui.SubmitFramepacerStats(framepacer);
         ui.SubmitFramepacerEnterTargetFPS(framepacer);
-        ui.SubmitCameraStats(scene.GetPrimaryCamera());
-        ui.SubmitCameraEnterPlanes(scene.GetPrimaryCamera());
+        ui.SubmitCameraStats(scene.PrimaryCamera());
+        ui.SubmitCameraEnterPlanes(scene.PrimaryCamera());
 
         ui.Draw();
         */

@@ -1,9 +1,10 @@
+#pragma once
 #include "formats/vertex.hpp"
 #include "formats/texture.hpp"
 
 // Default missing cube vertices
 // position              // normal           // color (magenta)    // uv
-inline const std::vector<ProgressR::PNUVertex> errorVertices = {
+inline const std::vector<ProgressR::Vertex::PNU> errorVertices = {
     // Front
     {{ 0.5f,  0.5f,  0.5f}, { 0.f,  0.f,  1.f}, {1.f, 1.f}},
     {{-0.5f,  0.5f,  0.5f}, { 0.f,  0.f,  1.f}, {0.f, 1.f}},
@@ -46,7 +47,7 @@ inline const std::vector<unsigned int> errorIndices = {
     20, 22, 21,  20, 23, 22, // bottom
 };
 
-inline std::vector<ProgressR::PNUVertex> quadVerts = {
+inline std::vector<ProgressR::Vertex::PNU> quadVerts = {
     // position                  normal             uv
     {{ 0.5f,  0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}}, // top right
     {{-0.5f,  0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}}, // top left

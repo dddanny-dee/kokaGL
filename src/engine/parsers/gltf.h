@@ -2,6 +2,7 @@
 #define GLTF_H
 
 #include "formats/placeholders.hpp"
+#include "formats/primitive.hpp"
 
 #include "engine/parsers/png.h"
 
@@ -20,38 +21,27 @@
 #include <utility>
 #include <variant>
 
-struct PrimitiveRenderData {
-    std::vector<ProgressR::PNUVertex> vertices;
-    std::vector<unsigned int> indices;
-    std::vector<ProgressR::TextureData> texData;
-    glm::vec3 position = {0.f, 0.f, 0.f};
-    glm::quat orientation = {1.f, 0.f, 0.f, 0.f};
-    glm::vec3 scale = {1.f, 1.f, 1.f};
-    // float pbrRoughness;
-    // float pbrMetallic;
-};
-
 class ParseGLTF {
 public:
     ParseGLTF(const std::string& modelDir);
-    std::vector<PrimitiveRenderData> data;
+    std::vector<ProgressR::Primitive::PBR> data;
 protected:
-    ProgressR::TextureData GetShameTexture(ProgressR::TexType texType);
+    ProgressR::Texture::PBRImage ShameTexture(ProgressR::Texture::PBRType type);
     void LoadShameModel();
 
     bool FilePathCheck();
     bool DataBufferCheck(const fastgltf::Expected<fastgltf::GltfDataBuffer>& databuffer);
     bool AssetCheck(const fastgltf::Expected<fastgltf::Asset>& loadedAsset);
     
-    const std::vector<ProgressR::PNUVertex> ParseVertices(const fastgltf::Primitive& primitive);
+    const std::vector<ProgressR::Vertex::PNU> ParseVertices(const fastgltf::Primitive& primitive);
     const std::vector<unsigned int> ParseIndices(const fastgltf::Primitive& primitive);
-    const std::vector<ProgressR::TextureData> ParseTextureList(const fastgltf::Primitive& primitive);
+    const std::vector<ProgressR::Texture::PBRImage> ParseTextureList(const fastgltf::Primitive& primitive);
 
     const glm::vec3 ParsePosition(const fastgltf::Node &node) const;
     const glm::quat ParseOrientation(const fastgltf::Node &node) const;
     const glm::vec3 ParseScale(const fastgltf::Node &node) const;
 
-    void LoadTextureFromEmbedded(const std::size_t materialIndex, ProgressR::TexType type, std::vector<ProgressR::TextureData>& textures);
+    void LoadTextureFromEmbedded(const std::size_t materialIndex, ProgressR::Texture::PBRType type, std::vector<ProgressR::Texture::PBRImage>& textures);
 private:
     std::string modelDir;
     std::filesystem::path path;

@@ -14,11 +14,11 @@ public:
     using Transform::Position;
 
     using Transform::SetScale;
-    using Transform::GetScale;
+    using Transform::Scale;
 
     Gizmo(const std::string& imgDir);
-    const ProgressR::TextureData* TexData() const;
+    const ProgressR::Texture::PBRImage* TexData() const;
 private:
-    ProgressR::TextureData textureData;
+    ProgressR::Texture::PBRImage textureData;
 };
 #endif

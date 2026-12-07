@@ -19,8 +19,8 @@ public:
     Renderer(Window& window, NS::UInteger layercount);
 
     // Query from drawable texture
-    float GetFbWidth() const;
-    float GetFbHeight() const;
+    float FbWidth() const;
+    float FbHeight() const;
 
     void Init();
 
