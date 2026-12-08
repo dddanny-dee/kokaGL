@@ -1,8 +1,8 @@
 #include "renderer.h"
 
-Renderer::Renderer(Window &window, NS::UInteger layercount)
+Renderer::Renderer(WindowMetal &window, NS::UInteger layercount)
 {
-    layer = static_cast<CA::MetalLayer*>(window.GetMetalLayer());
+    layer = static_cast<CA::MetalLayer*>(window.Layer());
     layer->setDevice(instance.device);
 
     layer->setMaximumDrawableCount(2);

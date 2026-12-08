@@ -16,7 +16,7 @@
 
 class Renderer {
 public:
-    Renderer(Window& window, NS::UInteger layercount);
+    Renderer(WindowMetal& window, NS::UInteger layercount);
 
     // Query from drawable texture
     float FbWidth() const;
@@ -63,8 +63,8 @@ private:
     MTL::Function* fragFn;
 
     /*
-        std::vector<std::unique_ptr<Buffer>> vertexBufferList;
-        std::vector<std::unique_ptr<Buffer>> indexBufferList;
+    std::vector<std::unique_ptr<Buffer>> vertexBufferList;
+    std::vector<std::unique_ptr<Buffer>> indexBufferList;
     */
 
     /*

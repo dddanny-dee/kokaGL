@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 4.0.0)
 
-project(kokaGL LANGUAGES C CXX)
+project(kokaGL LANGUAGES C CXX OBJCXX) 
+project(kokaGL VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -31,8 +32,6 @@ if (Git_FOUND)
 endif()
 set(KOKAGL_RELEASE_DIR "kokaGL-${KOKAGL_VERSION}")
 
-find_package(SDL3 REQUIRED CONFIG)
-
 add_library(metal-cpp INTERFACE)
 target_include_directories(metal-cpp INTERFACE
     extern
@@ -44,6 +43,15 @@ target_link_libraries(metal-cpp INTERFACE
     "-framework QuartzCore"
 )
 
+add_library(stb_img STATIC
+    extern/stb/stb.cpp
+)
+target_include_directories(stb_img PUBLIC extern)
+
+set(SDL_STATIC ON CACHE BOOL "" FORCE)
+set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+add_subdirectory(extern/SDL3)
+
 add_library(imgui STATIC
     extern/imgui/imgui.cpp
     extern/imgui/imgui_draw.cpp
@@ -51,10 +59,11 @@ add_library(imgui STATIC
     extern/imgui/imgui_widgets.cpp
     extern/imgui/imgui_demo.cpp
     extern/imgui/backends/imgui_impl_sdl3.cpp
-    extern/imgui/backends/imgui_impl_sdlrenderer3.cpp
+    extern/imgui/backends/imgui_impl_metal.mm
 )
 target_include_directories(imgui PUBLIC extern/imgui extern/imgui/backends)
-target_link_libraries(imgui PUBLIC SDL3::SDL3)
+target_compile_definitions(imgui PUBLIC IMGUI_IMPL_METAL_CPP)
+target_link_libraries(imgui PUBLIC SDL3::SDL3 metal-cpp)
 
 add_library(simdjson STATIC
     extern/simdjson/simdjson.cpp
@@ -69,16 +78,15 @@ add_library(fastgltf STATIC
 target_include_directories(fastgltf PUBLIC extern)
 target_link_libraries(fastgltf PRIVATE simdjson)
 
-add_library(stb_img STATIC
-    extern/stb/stb.cpp
-)
-target_include_directories(stb_img PUBLIC extern)
-
 add_executable(kokaGL)
+
+# add_subdirectory(extern/box3d/src)
+# target_link_libraries(kokaGL PUBLIC box3d)
+
 target_sources(kokaGL PRIVATE
     src/main.cpp
     src/window/window.cpp
-    # src/window/input.cpp
+    src/window/input.cpp
     # src/window/ui.cpp
     src/math/transform.cpp
     src/engine/parsers/gltf.cpp

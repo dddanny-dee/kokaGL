@@ -1,56 +1,53 @@
 #include "errorchecks.h"
 
 #include "window/window.h"
-// #include "window/input.h"
+#include "window/input.h"
+// #include "window/ui.h"
 
 #include "engine/runtime/framepacer.h"
 #include "engine/scene/scene.h"
 
 #include "metal/renderer.h"
 
-// #include "window/ui.h"
+#if (__APPLE__)
+    using PlatformWindow = WindowMetal;
+    #else
+    using PlatformWindow = WindowOGL;
+#endif
 
 int main() {
+
+    SDL_Init(SDL_INIT_VIDEO);
 
     ErrorCheck::RequireMacDir();
     ErrorCheck::RequireAssetDir();
 
-    Window window(800, 600, "kokaGL", GfxAPI::Metal4);
+    PlatformWindow window(800, 600, "kokaGL");
     Renderer renderer(window, 2);
     renderer.Init();
 
-	// Input input(window);
+	Input input(window);
     Framepacer framepacer;
-	Scene scene("data/scene.json", true);
+	Scene scene("data/scene.json", false);
     scene.SetPrimaryCamera(0);
-
-    // DearUI ui(window);
 	
-	while (!window.ShouldClose())
+	while (window.Running())
 	{
+        framepacer.Start();
+
 		window.PollEvents();
-		// input.Update(scene.PrimaryCamera(), framepacer.DeltaTime());
-	    framepacer.Start();
+
+		input.Update(scene.PrimaryCamera(), framepacer.DeltaTime());
 
         renderer.Draw(
             scene.PrimaryCamera().ViewMatrix(),
             scene.PrimaryCamera().ProjectionMatrix(renderer.FbWidth(), renderer.FbHeight())
         );
 
-        /*
-        ui.NewFrame();
-        ui.SubmitWindowDimensionStats();
-        ui.SubmitWindowFullscreenToggle();
-        ui.SubmitWindowVsyncToggle();
-        ui.SubmitFramepacerStats(framepacer);
-        ui.SubmitFramepacerEnterTargetFPS(framepacer);
-        ui.SubmitCameraStats(scene.PrimaryCamera());
-        ui.SubmitCameraEnterPlanes(scene.PrimaryCamera());
-
-        ui.Draw();
-        */
-
 		framepacer.End();
 	}
+
+    SDL_Quit();
+
     return 0;
 }

@@ -1,34 +1,22 @@
 #ifndef WINDOW_H
 #define WINDOW_H
 
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_metal.h>
+#include "SDL3/SDL.h"
 
-#include <iostream>
 #include <stdexcept>
-
-enum class GfxAPI {
-    OpenGL460,
-    Metal4
-};
 
 class Window {
 public:
-    Window(unsigned int width, unsigned int height, const char* title, GfxAPI backend);
-
     SDL_Window* Get() const;
-
-    void* GetMetalLayer();
+    SDL_Event& Event();
 
     void PollEvents();
-
-    void VerticalSync(bool state) const;
-    void RenameWindow(const char* title) const;
-    void EnableFullscreen() const;
-    void DisableFullscreen() const;
+    void SetVSync(bool state);
+    void SetTitle(const char* title);
+    void SetFullscreen(bool state);
+    void SetRunning(bool state);
     
-    bool ShouldClose() const;
-
+    bool Running() const;   
     int Width() const;
     int Height()  const;
     int CursorPosX() const;
@@ -36,21 +24,42 @@ public:
 
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
-    ~Window();
 
-private:
-    const int minWidth = 320;
-    const int minHeight = 240;
-    SDL_Window* window = nullptr;
+protected:
+    Window() = default;
+    virtual ~Window();
 
-    SDL_MetalView metalView;
-
+    SDL_Window* window = NULL;
     SDL_Event event;
 
-    int width;
-    int height;
+    const int minWidth = 320;
+    const int minHeight = 240;
+    int width = 0;
+    int height = 0;
     float cursorPosX = 0;
     float cursorPosY = 0;
+    bool shouldRun = true;
 };
 
-#endif      
+#if(__APPLE__)
+    #include "SDL3/SDL_metal.h"
+    class WindowMetal : public Window {
+    public:
+        WindowMetal(int width, int height, const char* title);
+        void* Layer() const;
+        ~WindowMetal();
+    private:
+        SDL_MetalView metalView;
+    };
+#else
+    #include "SDL3/SDL_opengl.h"
+    class WindowOGL : public Window {
+    public:
+        WindowOGL(int widith, int height, const char* title);
+        ~WindowOGL();
+    private:
+        SDL_GLContext* glContext = NULL;
+    }
+#endif
+
+#endif
