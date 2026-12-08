@@ -2,54 +2,30 @@
 #define UI_H
 
 #include "imgui.h"
-#include "imgui/backends/imgui_impl_sdl3.cpp"
-#include "imgui/backends/imgui_impl_sdlrenderer3.cpp"
+#include "imgui_impl_sdl3.h"
 
 #include "window/window.h"
-#include "engine/scene/scene.h"
-#include "engine/runtime/framepacer.h"
 
 class DearUI {
 public:
-    DearUI(Window &window);
-    void NewFrame();
-    void QueueEntries();
-    void Draw();
-
-    // Immutable window entries
-    void SubmitWindowDimensionStats() const;
-    // Mutable window entries
-    void SubmitWindowVsyncToggle();
-    void SubmitWindowFullscreenToggle();
-    
-    // Immutable framepacer entries
-    void SubmitFramepacerStats(const Framepacer& framepacer) const;
-    // Mutable framepacer entries
-    void SubmitFramepacerEnterTargetFPS(Framepacer& framepacer);
-
-    // Immutable camera entries
-    void SubmitCameraStats(const Camera& camera) const;
-    // Mutable camera entries
-    void SubmitCameraEnterPlanes(Camera& camera);
-
-    ~DearUI();
-
-private:
-
-    Window &window;
-    int fontSize = 9;
-
-    // Window
-	bool desired_vsync = true;
-
-    // Framepacer
-	int desired_fps = 0;
-
-    // Camera
-	float nearPlane = 1.f;
-	float farPlane = 40.f;
-	float fov = 70.f;
-
+    DearUI() = default;
+    virtual void NewFrame() = 0;
+    virtual void Draw() = 0;
+    ~DearUI() = default;
+protected:
+    Window* window = nullptr;
 };
+
+#if(__APPLE__)
+#include "imgui_impl_metal.h"
+#include "metal/renderer.h"
+class DearUIMetal : public DearUI {
+public:
+    DearUIMetal(Window& window, MetalInstance& instance);
+    void NewFrame();
+    void Draw();
+    ~DearUIMetal();
+};
+#endif
 
 #endif

@@ -1,12 +1,12 @@
 #include <filesystem>
 
-#ifdef __APPLE__
-	#include <mach-o/dyld.h>  // macOS specific
+#if (__APPLE__)
+	#include <mach-o/dyld.h>
 #endif
 
 namespace ErrorCheck {
 inline void RequireMacDir() {
-    #ifdef __APPLE__
+    #if (__APPLE__)
         uint32_t size = PATH_MAX;
         char exePath[PATH_MAX];
         _NSGetExecutablePath(exePath, &size);

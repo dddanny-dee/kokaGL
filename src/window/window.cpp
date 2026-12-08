@@ -1,50 +1,30 @@
 #include "window.h"
 
-Window::Window(unsigned int width, unsigned int height, const char *title, GfxAPI backend) : 
-width(width),
-height(height)
-{
-    SDL_Init(SDL_INIT_VIDEO);
-
-    if (backend == GfxAPI::Metal4) {
-        window = SDL_CreateWindow(title, width, height, SDL_WINDOW_METAL | SDL_WINDOW_RESIZABLE);
-
-        if (!window) throw std::runtime_error("Failed to create a window");
-
-        metalView = SDL_Metal_CreateView(window);
-    }
-
-    SDL_SetWindowMinimumSize(window, minWidth, minHeight);
-
-}
-
 void Window::PollEvents()
 {
     SDL_PollEvent(&event);
-
     SDL_GetWindowSize(window, &width, &height);
     SDL_GetMouseState(&cursorPosX, &cursorPosY);
 }
 
-void Window::RenameWindow(const char* title) const
+void Window::SetVSync(bool state)
+{
+    SDL_SetWindowSurfaceVSync(window, state);
+}
+
+void Window::SetTitle(const char* title)
 {
     SDL_SetWindowTitle(window, title);
 }
 
-void Window::EnableFullscreen() const
-{
-    SDL_SetWindowFullscreen(window, true);
-}
-
-void Window::DisableFullscreen() const
+void Window::SetFullscreen(bool state)
 {
     SDL_SetWindowFullscreen(window, false); 
 }
 
-void Window::VerticalSync(bool state) const
+void Window::SetRunning(bool state)
 {
-    // TODO: May or may not work as intended
-    SDL_SetWindowSurfaceVSync(window, state);
+    shouldRun = state;
 }
 
 SDL_Window *Window::Get() const
@@ -52,18 +32,14 @@ SDL_Window *Window::Get() const
     return window;
 }
 
-void *Window::GetMetalLayer()
+SDL_Event& Window::Event()
 {
-    return SDL_Metal_GetLayer(metalView);
+    return event;
 }
 
-bool Window::ShouldClose() const
+bool Window::Running() const
 {
-    if (event.type == SDL_EVENT_QUIT) {
-        return true;
-    } else {
-        return false;
-    }
+    return shouldRun;
 }
 
 int Window::Width() const
@@ -90,3 +66,53 @@ Window::~Window()
 {
     SDL_DestroyWindow(window);
 }
+
+#if(__APPLE__)
+    WindowMetal::WindowMetal(int width, int height, const char *title)
+    {
+        window = SDL_CreateWindow(
+            title, 
+            width, 
+            height, 
+            SDL_WINDOW_METAL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
+        );
+        if (!window) throw std::runtime_error("Failed to create a window and renderer");
+
+        metalView = SDL_Metal_CreateView(window);
+
+        SDL_SetWindowMinimumSize(window, minWidth, minHeight);
+    }
+
+    void *WindowMetal::Layer() const
+    {
+        return SDL_Metal_GetLayer(metalView);
+    }
+
+    WindowMetal::~WindowMetal()
+    {
+        SDL_Metal_DestroyView(metalView);
+    }
+#else
+    WindowOGL::WindowOGL(int width, int height, const char* title) {
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+        
+        window = SDL_CreateWindow(
+            title, 
+            width, 
+            height, 
+            SDL_WINDOW_OPENGLs | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
+        );
+        if (!window) throw std::runtime_error("Failed to create a window and renderer");
+
+        glContext = SDL_GL_CreateContext(window);
+        if (!glContext) throw std::runtime_error("Failed to create an OpenGL context");
+
+        SDL_GL_MakeCurrent(window, glContext);
+    }
+    ~WindowOGL::WindowOGL() {
+        SDL_GL_DestroyContext(glContext);
+    }
+#endif
+
