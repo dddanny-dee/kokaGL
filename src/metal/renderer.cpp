@@ -8,9 +8,6 @@ Renderer::Renderer(WindowMetal &window, NS::UInteger layercount)
     layer->setMaximumDrawableCount(2);
     layer->setPixelFormat(MTL::PixelFormat::PixelFormatBGRA8Unorm);
     layer->setWantsExtendedDynamicRangeContent(false);
-
-    // TODO: This is only set once.
-    fbSize = layer->drawableSize();
 }
 
 float Renderer::FbWidth() const

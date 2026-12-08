@@ -3,15 +3,28 @@
 
 #include "engine/scene/scene.h"
 
-// I am not familiar with Vulkan, so I am using OGL paradigms
+struct ResIndx {
+    string uuid
+    int vertex
+    int index
+    int[] texture
+    int pipeline
+};
+
 class RenderInterface {
 public:
-    // Pass read only reference to Renderer
-    void AssignScene(const Scene& const scene);
-    void DrawModels();
-    void ReloadModels();
+    RenderQueuePush(Model)
+    RenderQueueDraw()
+    RenderQueueClear()
+protected:
+    ResourceIndex LoadMeshResources()
+    ResourceIndex PurgeMeshResources()
+
 private:
-    void AllocateModels();
+    vec<VertexBuffer>
+    vec<IndexBuffer>
+    vec<TextureBuffer>
+    vec<PipelineBuffer>
 };
 
 #endif
