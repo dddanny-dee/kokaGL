@@ -1,16 +1,13 @@
-#ifndef INSTANCE_H
-#define INSTANCE_H
+#ifndef METAL_INSTANCE_H
+#define METAL_INSTANCE_H
 
 #include "extern/Foundation/Foundation.hpp"
 #include "extern/Metal/Metal.hpp"
 #include "extern/QuartzCore/QuartzCore.hpp"
 
-#include <print>
-
 class MetalInstance {
 public:
     MetalInstance();
-    void PrintSpecs();
     ~MetalInstance();
 
     MTL::Device* device;

@@ -1,13 +1,12 @@
 #pragma once
-#include <glm.hpp>
 
 namespace ProgressR::Uniform {
-    struct Camera {
+    struct CameraMat {
         glm::mat4 view;
         glm::mat4 proj;
     };
 
-    struct Model {
+    struct ModelMat {
         glm::mat4 model;
     };
     

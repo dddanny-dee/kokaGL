@@ -146,14 +146,14 @@ const std::vector<ProgressR::Vertex::PNU> ParseGLTF::ParseVertices(const fastglt
     return vertices;
 }
 
-const std::vector<unsigned int> ParseGLTF::ParseIndices(const fastgltf::Primitive &primitive)
+const std::vector<uint32_t> ParseGLTF::ParseIndices(const fastgltf::Primitive &primitive)
 {
-    std::vector<unsigned int> indices;
+    std::vector<uint32_t> indices;
 
     const fastgltf::Accessor& idxAccessor = asset.accessors[primitive.indicesAccessor.value()];
 
     for (size_t i = 0; i < idxAccessor.count; ++i) {
-        auto index = fastgltf::getAccessorElement<unsigned int>(asset, idxAccessor, i);
+        auto index = fastgltf::getAccessorElement<uint32_t>(asset, idxAccessor, i);
         indices.push_back(index);
     }
     

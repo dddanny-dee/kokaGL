@@ -7,7 +7,7 @@
 #include "engine/runtime/framepacer.h"
 #include "engine/scene/scene.h"
 
-#include "metal/renderer.h"
+#include "engine/renderer/metal/renderer.h"
 
 #if (__APPLE__)
     using PlatformWindow = WindowMetal;
@@ -23,13 +23,14 @@ int main() {
     ErrorCheck::RequireAssetDir();
 
     PlatformWindow window(800, 600, "kokaGL");
-    Renderer renderer(window, 2);
-    renderer.Init();
+    RendererMetal renderer(window, 2);
 
 	Input input(window);
     Framepacer framepacer;
 	Scene scene("data/scene.json", false);
     scene.SetPrimaryCamera(0);
+
+    renderer.Init(*scene.ModelList()[0].get());
 	
 	while (window.Running())
 	{

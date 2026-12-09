@@ -97,8 +97,16 @@ target_sources(kokaGL PRIVATE
     src/engine/scene/gizmo.cpp
     src/engine/scene/lamp.cpp
     src/engine/scene/scene.cpp
-    src/metal/instance.cpp
-    src/metal/renderer.cpp
+
+    src/engine/renderer/metal/renderer.cpp
+    src/engine/renderer/metal/context/instance.cpp
+    src/engine/renderer/metal/context/surface.cpp
+    src/engine/renderer/metal/resources/buffer.cpp
+    src/engine/renderer/metal/resources/texture.cpp
+    src/engine/renderer/metal/state/pipeline.cpp
+    src/engine/renderer/metal/state/renderpass.cpp
+    src/engine/renderer/metal/state/sampler.cpp
+    src/engine/renderer/metal/state/shader.cpp
 )
 target_compile_features(kokaGL PRIVATE cxx_std_23)
 target_include_directories(kokaGL PRIVATE

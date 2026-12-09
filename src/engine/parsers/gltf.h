@@ -34,7 +34,7 @@ protected:
     bool AssetCheck(const fastgltf::Expected<fastgltf::Asset>& loadedAsset);
     
     const std::vector<ProgressR::Vertex::PNU> ParseVertices(const fastgltf::Primitive& primitive);
-    const std::vector<unsigned int> ParseIndices(const fastgltf::Primitive& primitive);
+    const std::vector<uint32_t> ParseIndices(const fastgltf::Primitive& primitive);
     const std::vector<ProgressR::Texture::PBRImage> ParseTextureList(const fastgltf::Primitive& primitive);
 
     const glm::vec3 ParsePosition(const fastgltf::Node &node) const;
