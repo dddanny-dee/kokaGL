@@ -10,11 +10,6 @@ MetalInstance::MetalInstance() {
     cmdq = device->newCommandQueue();
 }
 
-void MetalInstance::PrintSpecs()
-{
-
-}
-
 MetalInstance::~MetalInstance()
 {
     pool->release();

@@ -34,6 +34,11 @@
   "modelDir": "assets/models/",
   "imgDir": "assets/images/",
   "models": [
+    {
+      "name": "pbr_hydrant.glb",
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0]
+    }
   ],
   "gizmos": [
   ]
