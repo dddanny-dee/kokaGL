@@ -7,18 +7,6 @@ Buffer::Buffer(MTL::Device &device, uint32_t* data, NS::UInteger count)
     buffer = device.newBuffer(data, count * sizeof(uint32_t), MTL::ResourceStorageModeShared);
 }
 
-Buffer::Buffer(MTL::Device &device, ProgressR::Uniform::CameraMat* cameraMat)
-{
-    type = BufferType::CameraMat;
-    buffer = device.newBuffer(cameraMat, sizeof(ProgressR::Uniform::CameraMat), MTL::ResourceStorageModeShared);
-}
-
-Buffer::Buffer(MTL::Device &device, ProgressR::Uniform::ModelMat* modelMat)
-{
-    type = BufferType::ModelMat;
-    buffer = device.newBuffer(modelMat, sizeof(ProgressR::Uniform::ModelMat), MTL::ResourceStorageModeShared);
-}
-
 Buffer::Buffer(MTL::Device &device, ProgressR::Uniform::Light* light)
 {
     type = BufferType::Light;

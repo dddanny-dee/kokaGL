@@ -164,8 +164,10 @@ void Scene::LoadModels()
         );
         const auto& p = entry.at("position");
         const auto& r = entry.at("rotation");
+        const auto& s = entry.at("scale");
         m->SetPosition({p[0], p[1], p[2]});
         m->SetEulerRotation({r[0], r[1], r[2]});
+        m->SetScale({s[0], s[1], s[2]});
     }
 
     if (verbose) std::cerr << "[VERBOSE][Scene] Loaded: " << models.size() << " models. \n";

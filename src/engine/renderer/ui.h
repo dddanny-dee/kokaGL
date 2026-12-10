@@ -18,7 +18,7 @@ protected:
 
 #if(__APPLE__)
 #include "imgui_impl_metal.h"
-#include "engine/renderer/metal/renderer.h"
+#include "engine/renderer/metal/metalrenderer.h"
 class DearUIMetal : public DearUI {
 public:
     DearUIMetal(Window& window, MetalInstance& instance);
@@ -26,6 +26,8 @@ public:
     void Draw();
     ~DearUIMetal();
 };
+#elif
+// OpenGl here
 #endif
 
 #endif

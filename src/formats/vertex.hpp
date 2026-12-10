@@ -1,5 +1,4 @@
-#ifndef RENDERFORMAT_H
-#define RENDERFORMAT_H
+#pragma once
 
 #include "glm/glm.hpp"
 
@@ -16,6 +15,4 @@ namespace ProgressR::Vertex {
         glm::vec3 color;
         glm::vec2 uv;
     };
-};
-
-#endif
+}

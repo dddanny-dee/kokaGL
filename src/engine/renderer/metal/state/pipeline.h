@@ -8,6 +8,7 @@ public:
     Pipeline(
         MTL::Device& device,
         MTL::PixelFormat pf,
+        MTL::PixelFormat dspf,
         MTL::VertexDescriptor* vd,
         MTL::Function* vert,
         MTL::Function* frag,

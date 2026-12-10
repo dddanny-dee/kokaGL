@@ -1,4 +1,5 @@
 #pragma once
+
 #include "formats/vertex.hpp"
 #include "formats/texture.hpp"
 

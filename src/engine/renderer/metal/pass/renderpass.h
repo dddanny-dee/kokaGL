@@ -6,6 +6,8 @@
 class Renderpass {
 public:
     Renderpass(MTL::ClearColor color);
+    void setColor(MTL::ClearColor color);
+    void setDepthAttatchment(MTL::RenderPassDepthAttachmentDescriptor* rpdad);
     ~Renderpass();
 
     MTL::RenderPassDescriptor* descriptor;

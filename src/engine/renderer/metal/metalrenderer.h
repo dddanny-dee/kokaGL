@@ -4,22 +4,24 @@
 #include "engine/scene/scene.h"
 
 #include "engine/renderer/metal/context/surface.h"
-#include "engine/renderer/metal/state/renderpass.h"
+#include "engine/renderer/metal/pass/renderpass.h"
+#include "engine/renderer/metal/pass/attachment.h"
 #include "engine/renderer/metal/resources/buffer.h"
 #include "engine/renderer/metal/resources/texture.h"
 #include "engine/renderer/metal/state/sampler.h"
 #include "engine/renderer/metal/state/shader.h"
 #include "engine/renderer/metal/state/pipeline.h"
+#include "engine/renderer/metal/state/depthstencil.h"
 
 #include <vector>
 
-class RendererMetal {
+class MetalRenderer {
 public:
-    RendererMetal(WindowMetal& window, NS::UInteger layerCount);
+    MetalRenderer(WindowMetal& window, NS::UInteger layerCount);
 
     void Init(Model& model);
     
-    void Draw(const glm::mat4& view, const glm::mat4& proj);
+    void Draw(const glm::mat4& view, const glm::mat4& proj, const glm::mat4 model);
 
     float FbWidth() const;
     float FbHeight() const;
@@ -30,14 +32,16 @@ private:
 
     std::unique_ptr<Surface> surface;
     std::unique_ptr<Renderpass> renderpass;
+    std::unique_ptr<DepthAttachment> depth;
 
     std::unique_ptr<VertexBuffer> vertex;
     std::unique_ptr<Buffer> index;
     std::unique_ptr<Texture> texture;
 
     std::unique_ptr<Sampler> sampler;
-    std::unique_ptr<Shader> shader;
+    std::unique_ptr<DepthStencil> dstencil;
 
+    std::unique_ptr<Shader> shader;
     std::unique_ptr<Pipeline> pipeline;
 
     NS::Error* error = nullptr;

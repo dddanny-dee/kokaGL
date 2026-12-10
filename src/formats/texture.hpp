@@ -1,4 +1,5 @@
 #pragma once
+
 #include <string>
 #include <vector>
 #include <cstdint>
@@ -18,4 +19,4 @@ namespace ProgressR::Texture {
         PBRType type;
         std::vector<unsigned char> bytes;
     };
-};
+}
