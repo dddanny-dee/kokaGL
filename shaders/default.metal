@@ -21,11 +21,13 @@ struct VertexOut {
 vertex VertexOut vertMain(
     VertexIn in [[stage_in]],
     constant float4x4& view [[buffer(1)]],
-    constant float4x4& proj [[buffer(2)]]
+    constant float4x4& proj [[buffer(2)]],
+    constant float4x4& model [[buffer(3)]]
     ) {
     VertexOut out;
-    out.position = proj * view * float4(in.position, 1.0f);
+    out.position = proj * view * model * float4(in.position, 1.0f);
     out.position.z = (out.position.z + out.position.w) * 0.5;
+    out.normal = in.normal;
     out.uv = in.uv;
     return out;
 }
@@ -35,5 +37,6 @@ fragment float4 fragMain(
     texture2d<float> tex [[texture(0)]],
     sampler s [[sampler(0)]]
 ) {
-    return tex.sample(s, in.uv);
+    float d = in.position.z;          // same value the depth test uses
+    return float4(pow(d, 50.0), pow(d, 50.0), pow(d, 50.0), 1.0);
 }

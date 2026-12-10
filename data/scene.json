@@ -37,7 +37,8 @@
     {
       "name": "pbr_hydrant.glb",
       "position": [0.0, 0.0, 0.0],
-      "rotation": [0.0, 0.0, 0.0]
+      "rotation": [0.0, 0.0, 0.0],
+      "scale": [10.0, 10.0, 10.0]
     }
   ],
   "gizmos": [

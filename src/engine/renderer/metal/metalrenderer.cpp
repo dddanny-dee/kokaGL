@@ -1,35 +1,41 @@
-#include "renderer.h"
+#include "metalrenderer.h"
 
-RendererMetal::RendererMetal(WindowMetal &window, NS::UInteger layerCount) : 
+MetalRenderer::MetalRenderer(WindowMetal &window, NS::UInteger layerCount) : 
 device(*instance.device)
 {
     surface = std::make_unique<Surface>(device, window, 2);
     fbSize = surface->layer->drawableSize();
 }
 
-float RendererMetal::FbWidth() const
+float MetalRenderer::FbWidth() const
 {
     return fbSize.width;
 }
 
-float RendererMetal::FbHeight() const
+float MetalRenderer::FbHeight() const
 {
     return fbSize.height;
 }
 
-void RendererMetal::Init(Model& model)
+void MetalRenderer::Init(Model& model)
 {
-
-    renderpass = std::make_unique<Renderpass>(MTL::ClearColor(1.f, 1.f, 1.f, 1.f));
 
     std::vector<ProgressR::Vertex::PNU>& vertices = model.RenderData()[0][0].vertices;
     std::vector<uint32_t>& indices = model.RenderData()[0][0].indices;
     ProgressR::Texture::PBRImage& image = model.RenderData()[0][0].textures[0];
 
+   depth = std::make_unique<DepthAttachment>(
+        device,
+        fbSize.width,
+        fbSize.height,
+        MTL::PixelFormatDepth16Unorm
+    );
+
     vertex = std::make_unique<VertexBuffer>(device, vertices.data(), vertices.size(), 0);
     index = std::make_unique<Buffer>(device, indices.data(), indices.size());
     texture = std::make_unique<Texture>(device, image.bytes.data(), image.height, image.width);
     sampler = std::make_unique<Sampler>(device);
+    dstencil = std::make_unique<DepthStencil>(device);
 
 
     shader = std::make_unique<Shader>(
@@ -43,14 +49,18 @@ void RendererMetal::Init(Model& model)
     pipeline = std::make_unique<Pipeline>(
         device,
         MTL::PixelFormatBGRA8Unorm,
+        MTL::PixelFormatDepth16Unorm,
         vertex->descriptor,
         shader->vert,
         shader->frag,
         &error
     );
+
+    renderpass = std::make_unique<Renderpass>(MTL::ClearColor(1.f, 1.f, 1.f, 1.f));
+    renderpass->setDepthAttatchment(depth->descriptor);
 }
 
-void RendererMetal::Draw(const glm::mat4& view, const glm::mat4& proj)
+void MetalRenderer::Draw(const glm::mat4& view, const glm::mat4& proj, const glm::mat4 model)
 {
     NS::AutoreleasePool* drawPool = NS::AutoreleasePool::alloc()->init();
 
@@ -63,11 +73,15 @@ void RendererMetal::Draw(const glm::mat4& view, const glm::mat4& proj)
 
                 cmdEncoder->setRenderPipelineState(pipeline->state);
                 cmdEncoder->setVertexBuffer(vertex->buffer, 0, 0);
-                cmdEncoder->setVertexBytes(&view, sizeof(glm::mat4), 1);
-                cmdEncoder->setVertexBytes(&proj, sizeof(glm::mat4), 2);
                 cmdEncoder->setFragmentTexture(texture.get()->texture, 0);
                 cmdEncoder->setFragmentSamplerState(sampler->state, 0);
-                cmdEncoder->setCullMode(MTL::CullModeFront);
+                cmdEncoder->setFrontFacingWinding(MTL::WindingCounterClockwise);
+                cmdEncoder->setCullMode(MTL::CullModeBack);
+                cmdEncoder->setDepthStencilState(dstencil->state);
+
+                cmdEncoder->setVertexBytes(&view, sizeof(glm::mat4), 1);
+                cmdEncoder->setVertexBytes(&proj, sizeof(glm::mat4), 2);
+                cmdEncoder->setVertexBytes(&model, sizeof(glm::mat4), 3);
 
                 cmdEncoder->drawIndexedPrimitives(
                     MTL::PrimitiveType::PrimitiveTypeTriangle,

@@ -87,7 +87,6 @@ target_sources(kokaGL PRIVATE
     src/main.cpp
     src/window/window.cpp
     src/window/input.cpp
-    # src/window/ui.cpp
     src/math/transform.cpp
     src/engine/parsers/gltf.cpp
     src/engine/parsers/png.cpp
@@ -98,15 +97,19 @@ target_sources(kokaGL PRIVATE
     src/engine/scene/lamp.cpp
     src/engine/scene/scene.cpp
 
-    src/engine/renderer/metal/renderer.cpp
+    src/engine/renderer/metal/metalrenderer.cpp
     src/engine/renderer/metal/context/instance.cpp
     src/engine/renderer/metal/context/surface.cpp
+    src/engine/renderer/metal/pass/renderpass.cpp
+    src/engine/renderer/metal/pass/attachment.cpp
     src/engine/renderer/metal/resources/buffer.cpp
     src/engine/renderer/metal/resources/texture.cpp
     src/engine/renderer/metal/state/pipeline.cpp
-    src/engine/renderer/metal/state/renderpass.cpp
     src/engine/renderer/metal/state/sampler.cpp
     src/engine/renderer/metal/state/shader.cpp
+    src/engine/renderer/metal/state/depthstencil.cpp
+
+    src/engine/renderer/ui.cpp
 )
 target_compile_features(kokaGL PRIVATE cxx_std_23)
 target_include_directories(kokaGL PRIVATE
