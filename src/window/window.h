@@ -24,7 +24,6 @@ public:
 
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
-
 protected:
     Window() = default;
     virtual ~Window();
@@ -52,14 +51,15 @@ protected:
         SDL_MetalView metalView;
     };
 #else
-    #include "SDL3/SDL_opengl.h"
-    class WindowOGL : public Window {
+    #include "glad/glad.h"
+    class WindowOpenGL : public Window {
     public:
-        WindowOGL(int widith, int height, const char* title);
-        ~WindowOGL();
+        WindowOpenGL(int widith, int height, const char* title);
+        ~WindowOpenGL();
+        const SDL_GLContext& Context();
     private:
-        SDL_GLContext* glContext = NULL;
-    }
+        SDL_GLContext glContext = NULL;
+    };
 #endif
 
 #endif

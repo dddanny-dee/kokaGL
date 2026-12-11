@@ -1,7 +1,17 @@
 cmake_minimum_required(VERSION 4.0.0)
 
-project(kokaGL LANGUAGES C CXX OBJCXX) 
-project(kokaGL VERSION 1.0.0)
+# Bullshit you have to do for Windows 
+if(CMAKE_HOST_WIN32 AND DEFINED ENV{VCPKG_ROOT} AND NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+    set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
+endif()
+
+project(kokaGL VERSION 1.0.0 LANGUAGES C CXX)
+
+if(APPLE)
+    enable_language(OBJCXX)
+    set(CMAKE_OBJCXX_STANDARD 23)
+    set(CMAKE_OBJCXX_STANDARD_REQUIRED ON)
+endif()
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,11 +19,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-set(CMAKE_CXX_FLAGS "-g -O2")
-set(CMAKE_C_FLAGS "-g -O2")
-
-# Development builds keep debug info; -DCMAKE_BUILD_TYPE=Release uses CMake's
-# optimized, no-debug-info flags instead.
 if(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
     set(CMAKE_CXX_FLAGS "-g -O2")
     set(CMAKE_C_FLAGS "-g -O2")
@@ -32,55 +37,74 @@ if (Git_FOUND)
 endif()
 set(KOKAGL_RELEASE_DIR "kokaGL-${KOKAGL_VERSION}")
 
-add_library(metal-cpp INTERFACE)
-target_include_directories(metal-cpp INTERFACE
-    extern
-    ${CMAKE_SOURCE_DIR}   # for includes written as "extern/Metal/Metal.hpp"
-)
-target_link_libraries(metal-cpp INTERFACE
-    "-framework Foundation"
-    "-framework Metal"
-    "-framework QuartzCore"
-)
+if(APPLE)
+    add_library(metal-cpp INTERFACE)
+    target_include_directories(metal-cpp INTERFACE
+        third_party
+        ${CMAKE_SOURCE_DIR}   # for includes written as "third_party/Metal/Metal.hpp"
+    )
+    target_link_libraries(metal-cpp INTERFACE
+        "-framework Foundation"
+        "-framework Metal"
+        "-framework QuartzCore"
+    )
+else()
+    add_library(glad STATIC
+        third_party/glad/src/glad.c
+    )
+    target_include_directories(glad PUBLIC third_party)
+    target_link_libraries(glad PUBLIC ${CMAKE_DL_LIBS})
+endif()
 
 add_library(stb_img STATIC
-    extern/stb/stb.cpp
+    third_party/stb/stb.cpp
 )
-target_include_directories(stb_img PUBLIC extern)
+target_include_directories(stb_img PUBLIC third_party)
 
 set(SDL_STATIC ON CACHE BOOL "" FORCE)
 set(SDL_SHARED OFF CACHE BOOL "" FORCE)
-add_subdirectory(extern/SDL3)
+set(SDL_X11 OFF CACHE BOOL "" FORCE)
+
+add_subdirectory(third_party/SDL3)
 
 add_library(imgui STATIC
-    extern/imgui/imgui.cpp
-    extern/imgui/imgui_draw.cpp
-    extern/imgui/imgui_tables.cpp
-    extern/imgui/imgui_widgets.cpp
-    extern/imgui/imgui_demo.cpp
-    extern/imgui/backends/imgui_impl_sdl3.cpp
-    extern/imgui/backends/imgui_impl_metal.mm
+    third_party/imgui/imgui.cpp
+    third_party/imgui/imgui_draw.cpp
+    third_party/imgui/imgui_tables.cpp
+    third_party/imgui/imgui_widgets.cpp
+    third_party/imgui/imgui_demo.cpp
+    third_party/imgui/backends/imgui_impl_sdl3.cpp
 )
-target_include_directories(imgui PUBLIC extern/imgui extern/imgui/backends)
-target_compile_definitions(imgui PUBLIC IMGUI_IMPL_METAL_CPP)
-target_link_libraries(imgui PUBLIC SDL3::SDL3 metal-cpp)
+target_include_directories(imgui PUBLIC third_party/imgui third_party/imgui/backends)
+target_link_libraries(imgui PUBLIC SDL3::SDL3)
+
+if(APPLE)
+    target_sources(imgui PRIVATE third_party/imgui/backends/imgui_impl_metal.mm)
+    target_compile_definitions(imgui PUBLIC IMGUI_IMPL_METAL_CPP)
+    target_link_libraries(imgui PUBLIC metal-cpp)
+else()
+    target_sources(imgui PRIVATE third_party/imgui/backends/imgui_impl_opengl3.cpp)
+    target_link_libraries(imgui PUBLIC glad)
+endif()
 
 add_library(simdjson STATIC
-    extern/simdjson/simdjson.cpp
+    third_party/simdjson/simdjson.cpp
 )
-target_include_directories(simdjson PUBLIC extern/simdjson)
+target_include_directories(simdjson PUBLIC third_party/simdjson)
 
 add_library(fastgltf STATIC
-    extern/fastgltf/src/fastgltf.cpp
-    extern/fastgltf/src/base64.cpp
-	extern/fastgltf/src/io.cpp
+    third_party/fastgltf/src/fastgltf.cpp
+    third_party/fastgltf/src/base64.cpp
+	third_party/fastgltf/src/io.cpp
 )
-target_include_directories(fastgltf PUBLIC extern)
+target_include_directories(fastgltf PUBLIC third_party)
 target_link_libraries(fastgltf PRIVATE simdjson)
+
+# KokaGL
 
 add_executable(kokaGL)
 
-# add_subdirectory(extern/box3d/src)
+# add_subdirectory(third_party/box3d/src)
 # target_link_libraries(kokaGL PUBLIC box3d)
 
 target_sources(kokaGL PRIVATE
@@ -97,19 +121,43 @@ target_sources(kokaGL PRIVATE
     src/engine/scene/lamp.cpp
     src/engine/scene/scene.cpp
     src/engine/renderer/ui.cpp
-
-    src/engine/renderer/metal/metalrenderer.cpp
-    src/engine/renderer/metal/context/instance.cpp
-    src/engine/renderer/metal/context/surface.cpp
-    src/engine/renderer/metal/pass/renderpass.cpp
-    src/engine/renderer/metal/pass/attachment.cpp
-    src/engine/renderer/metal/resources/buffer.cpp
-    src/engine/renderer/metal/resources/texture.cpp
-    src/engine/renderer/metal/state/pipeline.cpp
-    src/engine/renderer/metal/state/sampler.cpp
-    src/engine/renderer/metal/state/shader.cpp
-    src/engine/renderer/metal/state/depthstencil.cpp
 )
+
+if(APPLE)
+    target_sources(kokaGL PRIVATE
+        src/engine/renderer/metal/metalrenderer.cpp
+        src/engine/renderer/metal/context/instance.cpp
+        src/engine/renderer/metal/context/surface.cpp
+        src/engine/renderer/metal/pass/renderpass.cpp
+        src/engine/renderer/metal/pass/attachment.cpp
+        src/engine/renderer/metal/resources/buffer.cpp
+        src/engine/renderer/metal/resources/texture.cpp
+        src/engine/renderer/metal/state/pipeline.cpp
+        src/engine/renderer/metal/state/sampler.cpp
+        src/engine/renderer/metal/state/shader.cpp
+        src/engine/renderer/metal/state/depthstencil.cpp
+    )
+    target_link_libraries(kokaGL PRIVATE metal-cpp)
+else()
+    target_sources(kokaGL PRIVATE
+        src/engine/renderer/opengl/openglrenderer.cpp
+        src/engine/renderer/opengl/instance.cpp
+        src/engine/renderer/opengl/texturemap.cpp
+        src/engine/renderer/opengl/buffers/vao.cpp
+        src/engine/renderer/opengl/buffers/vbo.cpp
+        src/engine/renderer/opengl/buffers/ebo.cpp
+        src/engine/renderer/opengl/buffers/ubo.cpp
+        src/engine/renderer/opengl/buffers/fbo.cpp
+        src/engine/renderer/opengl/resources/texture.cpp
+        src/engine/renderer/opengl/resources/shader.cpp
+        src/engine/renderer/opengl/resources/viewport.cpp
+        src/engine/renderer/opengl/drawable/mesh.cpp
+        src/engine/renderer/opengl/drawable/billboard.cpp
+        src/engine/renderer/opengl/drawable/framebuffer.cpp
+    )
+    target_link_libraries(kokaGL PRIVATE glad)
+endif()
+
 target_compile_features(kokaGL PRIVATE cxx_std_23)
 target_include_directories(kokaGL PRIVATE
     src
@@ -119,7 +167,6 @@ target_link_libraries(kokaGL PRIVATE
     imgui
     fastgltf
     stb_img
-    metal-cpp
 )
 set_target_properties(kokaGL PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_SOURCE_DIR}>

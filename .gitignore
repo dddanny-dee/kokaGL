@@ -24,10 +24,10 @@
 !/src/**/*.hpp
 !/src/**/*.inl
 
-!/shaders/**/*.vert
-!/shaders/**/*.frag
-!/shaders/**/*.metal
-!/shaders/**/*.slang
+!/shaders/glsl/*.vert
+!/shaders/glsl/*.frag
+!/shaders/metal/*.metal
+!/shaders/slang/*.slang
 
 !/data/**/*.json
 !/.imgui.ini

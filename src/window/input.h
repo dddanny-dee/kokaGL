@@ -1,3 +1,6 @@
+#ifndef INPUT_H
+#define INPUT_H
+
 #include "window/window.h"
 
 #include "engine/scene/scene.h"
@@ -20,3 +23,5 @@ private:
     size_t maxHistory = 2;
     bool firstClick = true;
 };
+
+#endif

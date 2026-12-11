@@ -46,10 +46,9 @@ ProgressR::Texture::PBRImage ParseGLTF::ShameTexture (ProgressR::Texture::PBRTyp
     {
         2,
         2,
-        // TODO: Stupid fucking workaround.
         static_cast<uint32_t>(std::to_underlying(texType)),
         texType,
-        fallbackTexture
+        ProgressR::DefaultAssets::fallbackTexture
     };
     return defaultTexturelist;
 }
@@ -63,8 +62,8 @@ void ParseGLTF::LoadShameModel()
 
     data.emplace_back(
         ProgressR::Primitive::PBR {
-            errorVertices,
-            errorIndices,
+            ProgressR::DefaultAssets::cubeVertex,
+            ProgressR::DefaultAssets::cubeIndex,
             textureList,
             {0.f, 0.f, 0.f},
             {1.f, 0.f, 0.f, 0.f},

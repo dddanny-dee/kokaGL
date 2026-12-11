@@ -1,7 +1,7 @@
 #ifndef GLTF_H
 #define GLTF_H
 
-#include "formats/placeholders.hpp"
+#include "formats/defaultassets.hpp"
 #include "formats/primitive.hpp"
 
 #include "engine/parsers/png.h"
