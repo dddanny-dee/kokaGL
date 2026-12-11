@@ -5,29 +5,32 @@
 #include "imgui_impl_sdl3.h"
 
 #include "window/window.h"
+#include "engine/scene/scene.h"
+#include "engine/runtime/framepacer.h"
 
 class DearUI {
 public:
     DearUI() = default;
-    virtual void NewFrame() = 0;
-    virtual void Draw() = 0;
-    ~DearUI() = default;
+    virtual ~DearUI();
 protected:
-    Window* window = nullptr;
+    Window* window;
 };
 
 #if(__APPLE__)
 #include "imgui_impl_metal.h"
 #include "engine/renderer/metal/metalrenderer.h"
+class MetalRenderer;
 class DearUIMetal : public DearUI {
 public:
-    DearUIMetal(Window& window, MetalInstance& instance);
+    DearUIMetal(Window& window, MetalRenderer& renderer);
     void NewFrame();
-    void Draw();
+    void Begin();
+    void EndFrame();
+    ImDrawData* DrawData();
     ~DearUIMetal();
+
+    MTL::RenderPassDescriptor* rpd;
 };
-#elif
-// OpenGl here
 #endif
 
 #endif

@@ -96,6 +96,7 @@ target_sources(kokaGL PRIVATE
     src/engine/scene/gizmo.cpp
     src/engine/scene/lamp.cpp
     src/engine/scene/scene.cpp
+    src/engine/renderer/ui.cpp
 
     src/engine/renderer/metal/metalrenderer.cpp
     src/engine/renderer/metal/context/instance.cpp
@@ -108,8 +109,6 @@ target_sources(kokaGL PRIVATE
     src/engine/renderer/metal/state/sampler.cpp
     src/engine/renderer/metal/state/shader.cpp
     src/engine/renderer/metal/state/depthstencil.cpp
-
-    src/engine/renderer/ui.cpp
 )
 target_compile_features(kokaGL PRIVATE cxx_std_23)
 target_include_directories(kokaGL PRIVATE

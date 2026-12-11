@@ -2,6 +2,7 @@
 #define METAL_RENDERER_H
 
 #include "engine/scene/scene.h"
+#include "engine/renderer/ui.h"
 
 #include "engine/renderer/metal/context/surface.h"
 #include "engine/renderer/metal/pass/renderpass.h"
@@ -15,9 +16,13 @@
 
 #include <vector>
 
+class DearUIMetal;
+
 class MetalRenderer {
 public:
     MetalRenderer(WindowMetal& window, NS::UInteger layerCount);
+
+    void AttachUI(DearUIMetal& ui);
 
     void Init(Model& model);
     
@@ -25,13 +30,15 @@ public:
 
     float FbWidth() const;
     float FbHeight() const;
-    
-private:
+
     MetalInstance instance;
     MTL::Device& device;
 
+    std::unique_ptr<Renderpass> defaultpass;
+protected:
+    DearUIMetal* ui = nullptr;
+
     std::unique_ptr<Surface> surface;
-    std::unique_ptr<Renderpass> renderpass;
     std::unique_ptr<DepthAttachment> depth;
 
     std::unique_ptr<VertexBuffer> vertex;

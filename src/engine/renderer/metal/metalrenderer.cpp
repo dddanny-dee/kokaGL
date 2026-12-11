@@ -56,20 +56,26 @@ void MetalRenderer::Init(Model& model)
         &error
     );
 
-    renderpass = std::make_unique<Renderpass>(MTL::ClearColor(1.f, 1.f, 1.f, 1.f));
-    renderpass->setDepthAttatchment(depth->descriptor);
+    defaultpass = std::make_unique<Renderpass>(MTL::ClearColor(1.f, 1.f, 1.f, 1.f));
+    defaultpass->setDepthAttatchment(depth->descriptor);
 }
 
-void MetalRenderer::Draw(const glm::mat4& view, const glm::mat4& proj, const glm::mat4 model)
+void MetalRenderer::AttachUI(DearUIMetal& ui)
+{
+    ui.rpd = defaultpass->descriptor;
+    this->ui = &ui;
+}
+
+void MetalRenderer::Draw(const glm::mat4 &view, const glm::mat4 &proj, const glm::mat4 model)
 {
     NS::AutoreleasePool* drawPool = NS::AutoreleasePool::alloc()->init();
 
-        CA::MetalDrawable* mainDrawable = surface->layer->nextDrawable();
-        renderpass->descriptor->colorAttachments()->object(0)->setTexture(mainDrawable->texture());
+        CA::MetalDrawable* drawable = surface->layer->nextDrawable();
+        defaultpass->descriptor->colorAttachments()->object(0)->setTexture(drawable->texture());
 
-        MTL::CommandBuffer* cmdBuffer = instance.cmdq->commandBuffer();
+        MTL::CommandBuffer* cmdBuffer = instance.cmdq->commandBuffer();        
 
-            MTL::RenderCommandEncoder* cmdEncoder = cmdBuffer->renderCommandEncoder(renderpass->descriptor);
+            MTL::RenderCommandEncoder* cmdEncoder = cmdBuffer->renderCommandEncoder(defaultpass->descriptor);
 
                 cmdEncoder->setRenderPipelineState(pipeline->state);
                 cmdEncoder->setVertexBuffer(vertex->buffer, 0, 0);
@@ -91,9 +97,16 @@ void MetalRenderer::Draw(const glm::mat4& view, const glm::mat4& proj, const glm
                     0
                 );
 
+                if (ui) {
+                    ui->NewFrame();
+                    ui->Begin();
+                    ui->EndFrame();
+                    ImGui_ImplMetal_RenderDrawData(ui->DrawData(), cmdBuffer, cmdEncoder);
+                }
+
             cmdEncoder->endEncoding();
 
-        cmdBuffer->presentDrawable(mainDrawable);
+        cmdBuffer->presentDrawable(drawable);
         cmdBuffer->commit();
         cmdBuffer->waitUntilCompleted();
 
