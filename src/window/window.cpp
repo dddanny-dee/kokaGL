@@ -65,6 +65,7 @@ int Window::CursorPosY() const
 Window::~Window()
 {
     SDL_DestroyWindow(window);
+    SDL_Quit();
 }
 
 #if(__APPLE__)
@@ -93,7 +94,8 @@ Window::~Window()
         SDL_Metal_DestroyView(metalView);
     }
 #else
-    WindowOGL::WindowOGL(int width, int height, const char* title) {
+    WindowOpenGL::WindowOpenGL(int width, int height, const char* title)
+    {
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -102,17 +104,26 @@ Window::~Window()
             title, 
             width, 
             height, 
-            SDL_WINDOW_OPENGLs | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
+            SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY
         );
         if (!window) throw std::runtime_error("Failed to create a window and renderer");
 
         glContext = SDL_GL_CreateContext(window);
         if (!glContext) throw std::runtime_error("Failed to create an OpenGL context");
-
         SDL_GL_MakeCurrent(window, glContext);
+
+        if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) std::runtime_error("Failed to initialize GLAD");
+
+        SDL_GL_SwapWindow(window);
     }
-    ~WindowOGL::WindowOGL() {
+
+    WindowOpenGL::~WindowOpenGL()
+    {
         SDL_GL_DestroyContext(glContext);
     }
+    
+    const SDL_GLContext& WindowOpenGL::Context()
+    {
+        return glContext;
+    }
 #endif
-

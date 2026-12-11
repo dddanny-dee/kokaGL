@@ -17,20 +17,30 @@ protected:
 };
 
 #if(__APPLE__)
-#include "imgui_impl_metal.h"
-#include "engine/renderer/metal/metalrenderer.h"
-class MetalRenderer;
-class DearUIMetal : public DearUI {
-public:
-    DearUIMetal(Window& window, MetalRenderer& renderer);
-    void NewFrame();
-    void Begin();
-    void EndFrame();
-    ImDrawData* DrawData();
-    ~DearUIMetal();
+    #include "imgui_impl_metal.h"
+    #include "engine/renderer/metal/metalrenderer.h"
+    class MetalRenderer;
+    class DearUIMetal : public DearUI {
+    public:
+        DearUIMetal(Window& window, MetalRenderer& renderer);
+        void NewFrame();
+        void Begin();
+        void EndFrame();
+        ImDrawData* DrawData();
+        ~DearUIMetal();
 
-    MTL::RenderPassDescriptor* rpd;
-};
+        MTL::RenderPassDescriptor* rpd;
+    };
+#else
+    #include "imgui_impl_opengl3.h"
+    #include "engine/renderer/opengl/openglrenderer.h"
+    class DearUIOpenGL {
+        DearUIOpenGL(WindowOpenGL& window, OpenGLRenderer& renderer);
+        void NewFrame();
+        void Begin();
+        void EndFrame();
+        ~DearUIOpenGL();
+    };
 #endif
 
 #endif

@@ -1,9 +1,9 @@
 #ifndef METAL_INSTANCE_H
 #define METAL_INSTANCE_H
 
-#include "extern/Foundation/Foundation.hpp"
-#include "extern/Metal/Metal.hpp"
-#include "extern/QuartzCore/QuartzCore.hpp"
+#include "third_party/Foundation/Foundation.hpp"
+#include "third_party/Metal/Metal.hpp"
+#include "third_party/QuartzCore/QuartzCore.hpp"
 
 class MetalInstance {
 public:
