@@ -37,15 +37,6 @@ int main() {
     renderer.AttachUI(ui);
     Input input(window);
 
-    glm::vec3 rot = scene.ModelList()[0]->EulerRotation(); // Must be in radians
-
-    glm::mat4 scale = glm::scale(glm::mat4(1.0f), scene.ModelList()[0]->Scale());
-    glm::mat4 rotate = glm::mat4(1.0f);
-    rotate = glm::rotate(rotate, rot.x, glm::vec3(1.0f, 0.0f, 0.0f));
-    rotate = glm::rotate(rotate, rot.y, glm::vec3(0.0f, 1.0f, 0.0f));
-    rotate = glm::rotate(rotate, rot.z, glm::vec3(0.0f, 0.0f, 1.0f));
-    glm::mat4 translate = glm::translate(glm::mat4(1.f), scene.ModelList()[0]->Position());
-
 	while (window.Running())
 	{
         framepacer.Start();
@@ -57,7 +48,7 @@ int main() {
         renderer.Draw(
             scene.PrimaryCamera().ViewMatrix(),
             scene.PrimaryCamera().ProjectionMatrix(renderer.FbWidth(), renderer.FbHeight()),
-            translate * rotate * scale
+            scene.ModelList()[0].get()->WorldModelMatrix()
         );
 
 		framepacer.End();
