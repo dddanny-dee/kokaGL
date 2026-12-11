@@ -1,30 +1,47 @@
 #include "ui.h"
 
-DearUIMetal::DearUIMetal(Window& window, MetalInstance& instance)
+DearUI::~DearUI()
+{
+    ImGui_ImplSDL3_Shutdown();
+    ImGui::DestroyContext();
+}
+
+DearUIMetal::DearUIMetal(Window& window, MetalRenderer& renderer)
 {
     this->window = &window;
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
-    ImGui_ImplMetal_Init(instance.device);
+    ImGui_ImplMetal_Init(&renderer.device);
     ImGui_ImplSDL3_InitForMetal(window.Get());
+    rpd = renderer.defaultpass->descriptor;
 }
 
 void DearUIMetal::NewFrame()
 {
-    // ImGui_ImplMetal_NewFrame();
+    ImGui_ImplMetal_NewFrame(rpd);
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
-    ImGui::Begin("Debug", nullptr);
 }
 
-void DearUIMetal::Draw()
+void DearUIMetal::Begin()
+{
+    ImGui::Begin("Debug");
+    ImGui::ShowDemoWindow();
+
+}
+
+void DearUIMetal::EndFrame()
 {
     ImGui::End();
     ImGui::Render();
-    ImGui::GetDrawData();
+}
+
+ImDrawData* DearUIMetal::DrawData()
+{
+    return ImGui::GetDrawData();
 }
 
 DearUIMetal::~DearUIMetal()
 {
-    
+    ImGui_ImplMetal_Shutdown();
 }

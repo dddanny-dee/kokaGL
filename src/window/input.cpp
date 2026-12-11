@@ -1,24 +1,18 @@
 #include "input.h"
 
-Input::Input(Window &window) :
-window(window),
-event(window.Event())
+Input::Input(Window &window)
 {
-	
+	this->window = &window;
+	this->event = &window.Event();
 }
 
-void Input::Update(Camera &camera, const float dt)
+void Input::UpdateCamera(Camera &camera, const float dt)
 {
-	HandleKeyboardInput(camera, dt);
-	HandleMouseInput(camera, dt);
-}
 
-void Input::HandleKeyboardInput(Camera &camera, const float dt)
-{
-	const bool* keys = SDL_GetKeyboardState(nullptr);
+	keys = SDL_GetKeyboardState(nullptr);
 
 	if (keys[SDL_SCANCODE_ESCAPE]) {
-		window.SetRunning(false);
+		window->SetRunning(false);
 	}
 
 	if (keys[SDL_SCANCODE_E]) {
@@ -52,17 +46,13 @@ void Input::HandleKeyboardInput(Camera &camera, const float dt)
 	if (keys[SDL_SCANCODE_H]) {
 		camera.SetEulerRotation({0.f, 0.f, 0.f});
 	}
-}
 
-void Input::HandleMouseInput(Camera &camera, const float dt)
-{
-
-    double scrollX = 0;
+	double scrollX = 0;
     double scrollY = 0;
 
-	if (event.type == SDL_EVENT_MOUSE_WHEEL) {
-		scrollX = event.wheel.x;
-		scrollY = event.wheel.y;
+	if (event->type == SDL_EVENT_MOUSE_WHEEL) {
+		scrollX = event->wheel.x;
+		scrollY = event->wheel.y;
 	}
 
     if (scrollX != 0.0) {

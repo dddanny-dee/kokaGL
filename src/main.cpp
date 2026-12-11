@@ -2,17 +2,19 @@
 
 #include "window/window.h"
 #include "window/input.h"
-// #include "window/ui.h"
 
 #include "engine/runtime/framepacer.h"
 #include "engine/scene/scene.h"
 
 #include "engine/renderer/metal/metalrenderer.h"
+#include "engine/renderer/ui.h"
 
 #if (__APPLE__)
 using PlatformWindow = WindowMetal;
+using PlatformUI = DearUIMetal;
 #else
 using PlatformWindow = WindowOGL;
+using PlatformWinow = DearUIOGL;
 #endif
 
 int main() {
@@ -23,15 +25,18 @@ int main() {
     ErrorCheck::RequireAssetDir();
 
     PlatformWindow window(800, 600, "kokaGL");
-    MetalRenderer renderer(window, 2);
 
-	Input input(window);
-    Framepacer framepacer;
-	Scene scene("data/scene.json", false);
+    Scene scene("data/scene.json", false);
     scene.SetPrimaryCamera(0);
 
+    Framepacer framepacer;
+    MetalRenderer renderer(window, 2);
+    // TODO: RPD is not initialized until Init() is called. UI crash!
     renderer.Init(*scene.ModelList()[0].get());
-    
+    DearUIMetal ui(window, renderer);
+    renderer.AttachUI(ui);
+    Input input(window);
+
     glm::vec3 rot = scene.ModelList()[0]->EulerRotation(); // Must be in radians
 
     glm::mat4 scale = glm::scale(glm::mat4(1.0f), scene.ModelList()[0]->Scale());
@@ -47,7 +52,7 @@ int main() {
 
 		window.PollEvents();
 
-		input.Update(scene.PrimaryCamera(), framepacer.DeltaTime());
+		input.UpdateCamera(*scene.CameraList().at(0), framepacer.DeltaTime());
 
         renderer.Draw(
             scene.PrimaryCamera().ViewMatrix(),
