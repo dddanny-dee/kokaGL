@@ -18,6 +18,7 @@ DearUIMetal::DearUIMetal(Window& window, MetalRenderer& renderer)
 
 void DearUIMetal::NewFrame()
 {
+    ImGui_ImplSDL3_ProcessEvent(&window->Event());
     ImGui_ImplMetal_NewFrame(rpd);
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
