@@ -3,28 +3,29 @@
 
 #include "engine/scene/scene.h"
 
-struct ResIndx {
-    string uuid
-    int vertex
-    int index
-    int[] texture
-    int pipeline
+#include <array>
+#include <vector>
+#include <memory>
+
+struct ResourceIndex {
+    unsigned int id;
+    unsigned int vertexbufferindex;
+    unsigned int indexbufferindex;
+    std::array<unsigned int, 3> texturebufferindex;
 };
 
 class RenderInterface {
 public:
-    RenderQueuePush(Model)
-    RenderQueueDraw()
-    RenderQueueClear()
-protected:
-    ResourceIndex LoadMeshResources()
-    ResourceIndex PurgeMeshResources()
+    RenderInterface(Scene& scene);
+
+    void Allocate(ProgressR::Primitive::PBR& primitive);
+
+    void DrawFrustrumCull();
+
+    ~RenderInterface(); 
 
 private:
-    vec<VertexBuffer>
-    vec<IndexBuffer>
-    vec<TextureBuffer>
-    vec<PipelineBuffer>
+    std::vector<ResourceIndex> drawable;
 };
 
 #endif

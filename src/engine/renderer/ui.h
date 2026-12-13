@@ -5,8 +5,6 @@
 #include "imgui_impl_sdl3.h"
 
 #include "window/window.h"
-#include "engine/scene/scene.h"
-#include "engine/runtime/framepacer.h"
 
 class DearUI {
 public:

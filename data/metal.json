@@ -1,0 +1,45 @@
+{
+    "layerCount": 2,
+    "renderPass":
+    {
+        "type": "default",
+        "depthStencil": 1
+    },
+    "shaderPath": "shaders/metal/",
+    "shaderConfig": [
+        {
+            "name": "default.metal",
+            "vertFn": "vertMain",
+            "fragFn": "fragMain",
+            "vertex_stage_in": "default", "buffer": 0,
+            "vertex": [
+            ],
+            "uniforms": [
+                {
+                    "type": "CAM_VIEW", "buffer": 1
+                },
+                {
+                    "type": "CAM_PROJ", "buffer": 2
+                },
+                {
+                    "type": "MODEL", "buffer": 3
+                }
+            ],
+            "textures": [
+                {
+                    "type": "default", "texture": 0
+                }
+            ],
+            "samplers": [
+                {
+                    "type": "default", "sampler": 0 
+                }
+            ]
+        }
+    ],
+    "renderPipeline": {
+        "FrontFacingWinding": "CounterClockwise",
+        "CullMode": "Back"
+    }
+
+}

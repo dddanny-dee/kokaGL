@@ -1,4 +1,4 @@
-#include "texturemap.h"
+#include "texturecache.h"
 
 TextureMap::TextureMap(const bool verbose)
 :
@@ -7,7 +7,7 @@ verbose(verbose)
 
 }
 
-std::shared_ptr<Texture> TextureMap::GetOrAdd(const RenderFormat::TextureData &textureData)
+std::shared_ptr<ProgressR::Texture::PBRImage> TextureMap::GetOrAdd(const ProgressR::Texture::PBRImage &textureData)
 {
     if (isCachedAndAlive(textureData.hash)) {
         return Get(textureData.hash);
@@ -30,11 +30,12 @@ bool TextureMap::isCachedAndAlive(unsigned int texHash)
 	return true;
 }
 
+/*
 // Adds a texture to be observed by the pool while buffering it to the GPU
-std::shared_ptr<Texture> TextureMap::Add(const RenderFormat::TextureData& textureData)
+std::shared_ptr<ProgressR::Texture::PBRImage> TextureMap::Add(const ProgressR::Texture::PBRImage& textureData)
 {
 	if (cache.find(textureData.hash) == cache.end()) {
-		std::shared_ptr<Texture> buffer = std::make_shared<Texture>();
+		std::shared_ptr<ProgressR::Texture::PBRImage> buffer = std::make_shared<ProgressR::Texture::PBRImage>();
 		buffer->GenRGBATexture(textureData.type, textureData.bytes.data(), textureData.width, textureData.height);
 		cache.insert({textureData.hash, buffer});
 
@@ -45,15 +46,16 @@ std::shared_ptr<Texture> TextureMap::Add(const RenderFormat::TextureData& textur
 
     throw std::runtime_error("[ERROR][TextureMap] Attempted to add a texture whose texHash already exists");
 }
+*/
 
 // Gets a live Texture for the hash, or the fallback if missing/expired.
-std::shared_ptr<Texture> TextureMap::Get(unsigned int texHash)
+std::shared_ptr<ProgressR::Texture::PBRImage> TextureMap::Get(unsigned int texHash)
 {
 	if (!texHash) std::cerr << "[WARN][TextureMap] A model requested a hash of 0, this is likely from a failed parse." << std::endl; 
 
     auto it = cache.find(texHash);
     if (it != cache.end()) {
-        std::shared_ptr<Texture> tex = it->second.lock();
+        std::shared_ptr<ProgressR::Texture::PBRImage> tex = it->second.lock();
         
 		if (verbose) std::cout << "[VERBOSE][TextureMap] Hit cache: " << texHash << std::endl;
 

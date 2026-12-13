@@ -1,9 +1,13 @@
 #include "metalrenderer.h"
 
-MetalRenderer::MetalRenderer(WindowMetal &window, NS::UInteger layerCount) : 
-device(*instance.device)
+MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path) : 
+device(*instance.device),
+file(path)
 {
-    surface = std::make_unique<Surface>(device, window, 2);
+    config = nlohmann::ordered_json::parse(file);
+    NS::UInteger layerCount = config.at("layerCount");
+
+    surface = std::make_unique<Surface>(device, window, layerCount);
     fbSize = surface->layer->drawableSize();
 }
 
@@ -19,6 +23,21 @@ float MetalRenderer::FbHeight() const
 
 void MetalRenderer::Init(Model& model)
 {
+
+    auto shaderPath = std::filesystem::path(config.at("shaderPath"));
+
+    auto cfg = config.at("shaderConfig").at(0);
+    std::string name = shaderPath / cfg.at("name");
+    std::string vertFn = cfg.at("vertFn");
+    std::string fragFn = cfg.at("fragFn");
+
+    shader = std::make_unique<Shader>(
+        device,
+        name.c_str(),
+        vertFn.c_str(),
+        fragFn.c_str(),
+        &error
+    );
 
     std::vector<ProgressR::Vertex::PNU>& vertices = model.RenderData()[0][0].vertices;
     std::vector<uint32_t>& indices = model.RenderData()[0][0].indices;
@@ -36,15 +55,6 @@ void MetalRenderer::Init(Model& model)
     texture = std::make_unique<Texture>(device, image.bytes.data(), image.height, image.width);
     sampler = std::make_unique<Sampler>(device);
     dstencil = std::make_unique<DepthStencil>(device);
-
-
-    shader = std::make_unique<Shader>(
-        device, 
-        "shaders/default.metal",
-        "vertMain",
-        "fragMain",
-        &error
-    );
 
     pipeline = std::make_unique<Pipeline>(
         device,
