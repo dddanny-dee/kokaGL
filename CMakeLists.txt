@@ -114,12 +114,15 @@ target_sources(kokaGL PRIVATE
     src/math/transform.cpp
     src/engine/parsers/gltf.cpp
     src/engine/parsers/png.cpp
-    src/engine/runtime/framepacer.cpp
     src/engine/scene/camera.cpp
     src/engine/scene/model.cpp
     src/engine/scene/gizmo.cpp
     src/engine/scene/lamp.cpp
     src/engine/scene/scene.cpp
+    src/engine/runtime/framepacer.cpp
+    # src/engine/runtime/messagebuffer.cpp
+    # src/engine/runtime/texturecache.cpp
+    src/engine/renderer/renderinterface.cpp
     src/engine/renderer/ui.cpp
 )
 

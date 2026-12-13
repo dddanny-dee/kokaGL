@@ -15,12 +15,15 @@
 #include "engine/renderer/metal/state/depthstencil.h"
 
 #include <vector>
+#include <filesystem>
+#include <fstream>
+#include "nlohmann/json.hpp"
 
 class DearUIMetal;
 
 class MetalRenderer {
 public:
-    MetalRenderer(WindowMetal& window, NS::UInteger layerCount);
+    MetalRenderer(WindowMetal& window, std::filesystem::path path);
 
     void AttachUI(DearUIMetal& ui);
 
@@ -36,7 +39,10 @@ public:
 
     std::unique_ptr<Renderpass> defaultpass;
 protected:
-    DearUIMetal* ui = nullptr;
+
+    std::filesystem::path path;
+    std::ifstream file;
+    nlohmann::json config;
 
     std::unique_ptr<Surface> surface;
     std::unique_ptr<DepthAttachment> depth;
@@ -53,6 +59,8 @@ protected:
 
     NS::Error* error = nullptr;
     CGSize fbSize = {0,0};
+
+    DearUIMetal* ui = nullptr;
 };
 
 #endif

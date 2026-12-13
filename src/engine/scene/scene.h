@@ -17,6 +17,7 @@ class Scene {
 public:
     Scene(const std::string& manifestDir, const bool verbose = false);
     void Reload();
+    
     // TODO: Not finished.
     void SaveCurrentArrangement();
     void PurgeModels();
@@ -29,6 +30,7 @@ public:
     const std::vector<std::unique_ptr<Model>>& ModelList() const;
     const std::vector<std::unique_ptr<Gizmo>>& GizmoList() const;
     ~Scene();
+    
 protected:
     // TODO: Only one cameras supported
     void LoadCameras();

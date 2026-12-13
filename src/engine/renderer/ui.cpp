@@ -27,8 +27,9 @@ DearUI::~DearUI()
 
     void DearUIMetal::Begin()
     {
-        ImGui::Begin("Debug");
-        ImGui::ShowDemoWindow();
+        ImGui::Begin("ProgressR");
+        if (ImGui::Button("Send message to scene")) {
+        }
     }
 
     void DearUIMetal::EndFrame()

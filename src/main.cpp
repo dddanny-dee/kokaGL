@@ -33,11 +33,11 @@ int main() {
     scene.SetPrimaryCamera(0);
 
     Framepacer framepacer;
-    // PlatformRenderer renderer(window, 2);
+    PlatformRenderer renderer(window, "data/metal.json");
     // TODO: RPD is not initialized until Init() is called. UI crash!
-    // renderer.Init(*scene.ModelList()[0].get());
-    // PlatformUI ui(window, renderer);
-    //renderer.AttachUI(ui);
+    renderer.Init(*scene.ModelList()[0].get());
+    PlatformUI ui(window, renderer);
+    renderer.AttachUI(ui);
     Input input(window);
 
 	while (window.Running())
@@ -47,14 +47,12 @@ int main() {
 		window.PollEvents();
 
 		input.UpdateCamera(*scene.CameraList().at(0), framepacer.DeltaTime());
-
-        /*
+    
         renderer.Draw(
             scene.PrimaryCamera().ViewMatrix(),
             scene.PrimaryCamera().ProjectionMatrix(renderer.FbWidth(), renderer.FbHeight()),
             scene.ModelList()[0].get()->WorldModelMatrix()
         );
-        */
 
 		framepacer.End();
 	}

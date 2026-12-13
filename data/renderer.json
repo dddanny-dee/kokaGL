@@ -1,5 +1,5 @@
 {
-"shaderDir": "shaders/",
+"shaderDir": "shaders/opengl/",
 "mesh_fallback": "mesh_fallback",
 "shaders": [
     {
