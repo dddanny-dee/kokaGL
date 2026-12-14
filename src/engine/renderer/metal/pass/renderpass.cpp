@@ -1,9 +1,10 @@
 #include "renderpass.h"
 
-Renderpass::Renderpass(MTL::ClearColor color)
+Renderpass::Renderpass(MTL::ClearColor color, MTL::RenderPassDepthAttachmentDescriptor* rpdad)
 {
     descriptor = MTL::RenderPassDescriptor::alloc()->init();
     descriptor->colorAttachments()->object(0)->setLoadAction(MTL::LoadActionClear);
+    descriptor->setDepthAttachment(rpdad);
 }
 
 void Renderpass::setColor(MTL::ClearColor color)

@@ -34,12 +34,9 @@ int main() {
 
     Framepacer framepacer;
     PlatformRenderer renderer(window, "data/metal.json");
-    // TODO: RPD is not initialized until Init() is called. UI crash!
-    renderer.Init(*scene.ModelList()[0].get());
-    PlatformUI ui(window, renderer);
-    renderer.AttachUI(ui);
     Input input(window);
-
+    
+    auto modelResource = renderer.AllocateModel(*scene.ModelList()[0].get());
 	while (window.Running())
 	{
         framepacer.Start();
@@ -48,7 +45,8 @@ int main() {
 
 		input.UpdateCamera(*scene.CameraList().at(0), framepacer.DeltaTime());
     
-        renderer.Draw(
+        renderer.DrawModel(
+            modelResource,
             scene.PrimaryCamera().ViewMatrix(),
             scene.PrimaryCamera().ProjectionMatrix(renderer.FbWidth(), renderer.FbHeight()),
             scene.ModelList()[0].get()->WorldModelMatrix()

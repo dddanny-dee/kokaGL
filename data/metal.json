@@ -19,9 +19,6 @@
                     "type": "CAM_VIEW", "buffer": 1
                 },
                 {
-                    "type": "CAM_PROJ", "buffer": 2
-                },
-                {
                     "type": "MODEL", "buffer": 3
                 }
             ],

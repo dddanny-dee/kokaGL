@@ -37,6 +37,6 @@ fragment float4 fragMain(
     texture2d<float> tex [[texture(0)]],
     sampler s [[sampler(0)]]
 ) {
-    float d = in.position.z;          // same value the depth test uses
-    return float4(pow(d, 50.0), pow(d, 50.0), pow(d, 50.0), 1.0);
+    float d = in.position.z;
+    return float4(tex.sample(s, in.uv));
 }

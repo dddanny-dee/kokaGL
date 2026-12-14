@@ -8,10 +8,10 @@
 #include <memory>
 
 struct ResourceIndex {
-    unsigned int id;
-    unsigned int vertexbufferindex;
-    unsigned int indexbufferindex;
-    std::array<unsigned int, 3> texturebufferindex;
+    std::pair<unsigned int, unsigned int> id;
+    std::pair<unsigned int, unsigned int> vertexbufferindex;
+    std::pair<unsigned int, unsigned int> indexbufferindex;
+    std::array<std::pair<unsigned int, unsigned int>, 3> texturebufferindex;
 };
 
 class RenderInterface {
