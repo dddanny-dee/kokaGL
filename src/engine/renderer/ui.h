@@ -6,9 +6,11 @@
 
 #include "window/window.h"
 
+#include <fstream>
+
 class DearUI {
 public:
-    DearUI() = default;
+    DearUI(Window& window, std::filesystem::path fontPath);
     virtual ~DearUI();
 protected:
     Window* window;
@@ -17,10 +19,11 @@ protected:
 #if(__APPLE__)
     #include "imgui_impl_metal.h"
     #include "engine/renderer/metal/metalrenderer.h"
+
     class MetalRenderer;
     class DearUIMetal : public DearUI {
     public:
-        DearUIMetal(Window& window, MetalRenderer& renderer);
+        DearUIMetal(Window& window, std::filesystem::path fontPath, MetalRenderer& renderer);
         void NewFrame();
         void Begin();
         void EndFrame();

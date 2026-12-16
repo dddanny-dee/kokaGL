@@ -69,6 +69,10 @@ public:
 
     NS::Error* error = nullptr;
 
+    std::unique_ptr<Renderpass> primitivePass;
+    MTL::CommandBuffer* commandBuffer;
+    MTL::RenderCommandEncoder* primitiveEncoder = nullptr;
+
 private:
 
     std::filesystem::path path;
@@ -88,7 +92,6 @@ private:
     std::unique_ptr<Sampler> sampler;
     std::unique_ptr<DepthStencil> depthStencil;
 
-    std::unique_ptr<Renderpass> primitivePass;
     std::unique_ptr<DepthAttachment> primitiveDepth;
 
     std::unique_ptr<Renderpass> shadowPass;
@@ -96,8 +99,7 @@ private:
     NS::AutoreleasePool* drawPool = nullptr;
     // Window's framebuffer
     CA::MetalDrawable* drawable;
-    MTL::CommandBuffer* commandBuffer;
-    MTL::RenderCommandEncoder* primitiveEncoder = nullptr;
+
 
     void UpdateLocals();
     
