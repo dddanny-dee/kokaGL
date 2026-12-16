@@ -52,15 +52,31 @@ int main() {
 		window.PollEvents();
 
 		input.UpdateCamera(*scene.CameraList().at(0), framepacer.DeltaTime());
-    
+
+        ProgressR::Uniform::Camera cameraUniforms = {
+            scene.PrimaryCamera().View(),
+            scene.PrimaryCamera().Projection(renderer.FbWidth(), renderer.FbHeight()),
+            glm::mat4(1.f),
+            glm::mat4(1.f),
+        };
+        renderer.setCameraUniforms(cameraUniforms);
+
+        ProgressR::Uniform::Window windowUniforms = {
+            input.cursorX,
+            input.cursorY,
+            static_cast<uint32_t>(framepacer.Time()),
+            0,
+            renderer.FbWidth(),
+            renderer.FbWidth()
+        };
+        renderer.setWindowUniforms(windowUniforms);
+        
         renderer.BeginFrame();
             for (int i = 0; i < handles.size(); ++i) {
                 for (int j = 0; j < handles.at(i).size(); ++j) {
                     renderer.EncodePrimitive(
                         handles.at(i).at(j),
-                        scene.PrimaryCamera().ViewMatrix(),
-                        scene.PrimaryCamera().ProjectionMatrix(renderer.FbWidth(), renderer.FbHeight()),
-                        scene.ModelList().at(i)->LocalModelMatrix()
+                        scene.ModelList().at(i)->WorldModelMatrix()
                     );
                 }
             }

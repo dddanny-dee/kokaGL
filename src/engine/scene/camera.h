@@ -23,8 +23,10 @@ public:
 	void SetFarPlane(float farPlane);
 	void SetFOV(float eulerFOV);
 
-	glm::mat4 ViewMatrix() const;
-    glm::mat4 ProjectionMatrix(unsigned int fbWidth, unsigned int fbHeight) const;
+	glm::mat4 View() const;
+    glm::mat4 Projection(unsigned int fbWidth, unsigned int fbHeight) const;
+	// glm::mat4 InverseView() const;
+	// glm::mat4 InverseProjection() const;
 
 private:
 	float eulerFOV = 70.f;

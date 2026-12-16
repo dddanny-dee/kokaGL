@@ -142,6 +142,8 @@ if(APPLE)
         src/engine/renderer/metal/state/depthstencil.cpp
     )
     target_link_libraries(kokaGL PRIVATE metal-cpp)
+    
+    target_compile_definitions(kokaGL PRIVATE GLM_FORCE_DEPTH_ZERO_TO_ONE)
 else()
     target_sources(kokaGL PRIVATE
         src/engine/renderer/opengl/openglrenderer.cpp

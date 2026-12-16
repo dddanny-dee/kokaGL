@@ -1,11 +1,15 @@
 #include <metal_stdlib>
 #include <metal_types.h>
+
 using namespace metal;
+
+#include "src/formats/uniforms.hpp"
+using namespace ProgressR::Uniform;
 
 struct VertexIn {
     float3 position
     [[attribute(0)]];
-    float3 normal
+    float normal
     [[attribute(1)]];
     float2 uv
     [[attribute(2)]];
@@ -18,15 +22,15 @@ struct VertexOut {
     float2 uv;
 };
 
+
 vertex VertexOut vertMain(
     VertexIn in [[stage_in]],
-    constant float4x4& view [[buffer(1)]],
-    constant float4x4& proj [[buffer(2)]],
-    constant float4x4& model [[buffer(3)]]
+    constant float4x4& model [[buffer(1)]],
+    constant Camera& camera [[buffer(2)]],
+    constant Window& window [[buffer(3)]]
     ) {
     VertexOut out;
-    out.position = proj * view * model * float4(in.position, 1.0f);
-    out.position.z = (out.position.z + out.position.w) * 0.5;
+    out.position = camera.proj * camera.view * model * float4(in.position, 1.0f);
     out.normal = in.normal;
     out.uv = in.uv;
     return out;
@@ -35,8 +39,13 @@ vertex VertexOut vertMain(
 fragment float4 fragMain(
     VertexOut in [[stage_in]],
     texture2d<float> tex [[texture(0)]],
+    constant Window& window [[buffer(0)]],
     sampler s [[sampler(0)]]
 ) {
-    float d = in.position.z;
-    return float4(tex.sample(s, in.uv));
+    float cursorNormalizedX = window.cursorX * 2 / window.fbWidth;
+    float cursorNormalizedY = window.cursorY * 2 / window.fbHeight;
+    float4 texture  = (tex.sample(s, in.uv));
+    texture.r *= cursorNormalizedX;
+    texture.g *= cursorNormalizedY;
+    return texture;
 }

@@ -1,28 +1,33 @@
 #pragma once
 
 namespace ProgressR::Uniform {
-    struct CameraMat {
-        glm::mat4 view;
-        glm::mat4 proj;
-        glm::mat4 inv_view;
-        glm::mat4 inv_proj;
+
+#if !defined(__METAL_VERSION__) && !defined(__clangd__)
+using float4x4 = glm::mat4;
+using float4 = glm::vec4;
+#endif
+
+    struct Camera {
+        float4x4 view;
+        float4x4 proj;
+        float4x4 inv_view;
+        float4x4 inv_proj;
     };
 
-    struct ModelMat {
-        glm::mat4 model;
-    };
-    
     struct Window {
-        glm::f32 time;
-        glm::f32 cursorx;
-        glm::f32 cursory;
-        glm::f32 pad;
+        float cursorX;
+        float cursorY;
+        uint32_t time;
+        uint32_t shaderControl;
+        float fbWidth;
+        float fbHeight;
+        uint32_t pad[2];
     };
 
     struct Light
     {
-        glm::vec4 color_draw;
-        glm::vec4 pos_type;
-        glm::vec4 orientation_unused;
+        float4 color_draw;
+        float4 pos_type;
+        float4 orientation_unused;
     };
 }

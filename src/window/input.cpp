@@ -8,7 +8,7 @@ Input::Input(Window &window)
 
 void Input::UpdateCamera(Camera &camera, const float dt)
 {
-
+	SDL_GetMouseState(&cursorX, &cursorY);
 	keys = SDL_GetKeyboardState(nullptr);
 
 	if (keys[SDL_SCANCODE_ESCAPE]) {
