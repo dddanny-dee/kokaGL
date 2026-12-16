@@ -27,7 +27,7 @@ public:
 
     const std::vector<std::unique_ptr<Camera>>& CameraList() const;
     const std::vector<std::unique_ptr<Lamp>>& LampList() const;
-    const std::vector<std::unique_ptr<Model>>& ModelList() const;
+    std::vector<std::unique_ptr<Model>>& ModelList();
     const std::vector<std::unique_ptr<Gizmo>>& GizmoList() const;
     ~Scene();
     

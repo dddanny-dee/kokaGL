@@ -7,8 +7,8 @@ file(path)
     config = nlohmann::ordered_json::parse(file);
     NS::UInteger layerCount = config.at("layerCount");
 
-    surface = std::make_unique<Surface>(device, window, layerCount);
-    fbSize = surface->layer->drawableSize();
+    windowSurface = std::make_unique<Surface>(device, window, layerCount);
+    fbSize = windowSurface->layer->drawableSize();
 
     auto shaderPath = std::filesystem::path(config.at("shaderPath"));
 
@@ -27,20 +27,28 @@ file(path)
         )
     );
 
-   depth.emplace_back(
-        std::make_unique<DepthAttachment>(
-            device,
-            fbSize.width,
-            fbSize.height,
-            MTL::PixelFormatDepth16Unorm
-        )
-   );
+   primitiveDepth = std::make_unique<DepthAttachment>(
+        device,
+        fbSize.width,
+        fbSize.height,
+        MTL::PixelFormatDepth16Unorm
+    );
 
-    pass.emplace_back(
-        std::make_unique<Renderpass>(
-            MTL::ClearColor(1.f, 1.f, 1.f, 1.f),
-            depth[0]->descriptor
-        )
+    vd = std::make_unique<VertexDescriptor>(0);
+
+    pipeline = std::make_unique<Pipeline>(
+        device,
+        MTL::PixelFormatBGRA8Unorm,
+        MTL::PixelFormatDepth16Unorm,
+        vd->descriptor,
+        shader.at(0)->vert,
+        shader.at(0)->frag,
+        &error
+    );
+
+    primitivePass = std::make_unique<Renderpass>(
+        MTL::ClearColor(1.f, 1.f, 1.f, 1.f),
+        primitiveDepth->descriptor
     );
 
     sampler = std::make_unique<Sampler>(device);
@@ -57,136 +65,124 @@ float MetalRenderer::FbHeight() const
     return fbSize.height;
 }
 
-std::vector<DrawableResources> MetalRenderer::AllocateModel(Model &model)
+PrimitiveHandles MetalRenderer::AllocatePrimitive(ProgressR::Primitive::PBR& primitive)
 {
-    
+    PrimitiveHandles handles;
 
-    std::vector<DrawableResources> resources;
-    resources.reserve(model.RenderData()->size());
-
-    // Handles are 1-based so that a zeroed DrawableResources means "unset".
-    for (auto& primitive : *model.RenderData()) {
-
-        DrawableResources resource;
-
-        this->vertex.emplace_back(
-            std::make_unique<VertexBuffer>(
-                device,
-                primitive.vertices.data(),
-                primitive.vertices.size(),
-                0
-            )
-        );
-        resource.vertex = static_cast<uint32_t>(this->vertex.size());
-
-        this->index.emplace_back(
-            std::make_unique<Buffer>(
-                device,
-                primitive.indices.data(),
-                primitive.indices.size()
-            )
-        );
-        resource.index = static_cast<uint32_t>(this->index.size());
-
-        // PBRType is the fragment slot: BaseColor 0, ORM 1, Normal 2.
-        for (auto& texture : primitive.textures) {
-            const size_t slot = static_cast<size_t>(texture.type);
-            if (slot >= resource.texture.size()) {
-                continue;
-            }
-
-            this->texture.emplace_back(
-                std::make_unique<Texture>(
-                    device,
-                    texture.bytes.data(),
-                    texture.width,
-                    texture.height
-                )
-            );
-            resource.texture[slot] = static_cast<uint32_t>(this->texture.size());
-        }
-
-        resources.push_back(resource);
-    }
-
-    pipeline.emplace_back(
-        std::make_unique<Pipeline>(
+    this->vertex.emplace_back(
+        std::make_unique<Buffer>(
             device,
-            MTL::PixelFormatBGRA8Unorm,
-            MTL::PixelFormatDepth16Unorm,
-            vertex[0]->descriptor,
-            shader[0]->vert,
-            shader[0]->frag,
-            &error
+            primitive.vertices.data(),
+            primitive.vertices.size() * sizeof(ProgressR::Vertex::PNU)
         )
     );
+    handles.vertex = static_cast<uint32_t>(this->vertex.size() - 1);
 
-    return resources;
+    this->index.emplace_back(
+        std::make_unique<Buffer>(
+            device,
+            primitive.indices.data(),
+            primitive.indices.size()
+        )
+    );
+    handles.index = static_cast<uint32_t>(this->index.size() - 1);
+
+    for (auto& texture : primitive.textures) {
+        const size_t slot = static_cast<size_t>(texture.type);
+        if (slot >= handles.texture.size()) {
+            continue;
+        }
+
+        this->texture.emplace_back(
+            std::make_unique<Texture>(
+                device,
+                texture.bytes.data(),
+                texture.width,
+                texture.height
+            )
+        );
+        handles.texture[slot] = static_cast<uint32_t>(this->texture.size() - 1);
+    }
+
+    return handles;
 }
 
-void MetalRenderer::DrawModel(
-    std::vector<DrawableResources>& models,
+void MetalRenderer::BeginFrame()
+{
+    assert(drawPool == nullptr && "BeginFrame called twice without closing EndFrame");
+
+    drawPool = NS::AutoreleasePool::alloc()->init();
+    drawable = windowSurface->layer->nextDrawable();
+    commandBuffer = instance.cmdq->commandBuffer();
+
+    primitivePass->setRenderTarget(drawable);
+    primitiveEncoder = commandBuffer->renderCommandEncoder(primitivePass->descriptor);
+}
+
+void MetalRenderer::EncodePrimitive(
+    const PrimitiveHandles &handle,
     const glm::mat4 &view,
     const glm::mat4 &proj,
-    const glm::mat4 modelMat
+    const glm::mat4 &modelMat
 )
 {
-    NS::AutoreleasePool* drawPool = NS::AutoreleasePool::alloc()->init();
+    assert(primitiveEncoder != nullptr && "Likely EncodePrimitive called before BeginFrame");
+     
+    primitiveEncoder->setRenderPipelineState(pipeline->state);
 
-        CA::MetalDrawable* drawable = surface->layer->nextDrawable();
-        pass[0]->descriptor->colorAttachments()->object(0)->setTexture(drawable->texture());
+    primitiveEncoder->setVertexBuffer(this->vertex.at(handle.vertex)->buffer, 0, 0);
+    primitiveEncoder->setFragmentTexture(texture.at(handle.texture[0])->texture, 0);
+    primitiveEncoder->setVertexBytes(&view, sizeof(glm::mat4), 1);
+    primitiveEncoder->setVertexBytes(&proj, sizeof(glm::mat4), 2);
+    primitiveEncoder->setVertexBytes(&modelMat, sizeof(glm::mat4), 3);
 
-        MTL::CommandBuffer* cmdBuffer = instance.cmdq->commandBuffer();        
+    primitiveEncoder->setFragmentSamplerState(sampler->state, 0);
+    primitiveEncoder->setDepthStencilState(depthStencil->state);
 
-            MTL::RenderCommandEncoder* cmdEncoder = cmdBuffer->renderCommandEncoder(pass[0]->descriptor);
+    primitiveEncoder->setFrontFacingWinding(MTL::WindingCounterClockwise);
+    primitiveEncoder->setCullMode(MTL::CullModeBack);
 
-                cmdEncoder->setRenderPipelineState(pipeline[0]->state);
-
-                cmdEncoder->setFragmentSamplerState(sampler->state, 0);
-                cmdEncoder->setFragmentSamplerState(sampler->state, 1);
-                cmdEncoder->setFragmentSamplerState(sampler->state, 2);
-                cmdEncoder->setDepthStencilState(depthStencil->state);
-
-                for (const auto& model : models) {
-
-                    if (model.vertex == 0 || model.index == 0) {
-                        continue;
-                    }
-
-                    cmdEncoder->setVertexBuffer(this->vertex.at(model.vertex - 1)->buffer, 0, 0);
-
-                    for (size_t slot = 0; slot < model.texture.size(); ++slot) {
-                        const uint32_t handle = model.texture[slot];
-                        if (handle == 0) {
-                            continue;
-                        }
-                        cmdEncoder->setFragmentTexture(this->texture.at(handle - 1)->texture, slot);
-                    }
-
-                    cmdEncoder->setFrontFacingWinding(MTL::WindingCounterClockwise);
-                    cmdEncoder->setCullMode(MTL::CullModeBack);
-
-                    cmdEncoder->setVertexBytes(&view, sizeof(glm::mat4), 1);
-                    cmdEncoder->setVertexBytes(&proj, sizeof(glm::mat4), 2);
-                    cmdEncoder->setVertexBytes(&modelMat, sizeof(glm::mat4), 3);
-
-                    cmdEncoder->drawIndexedPrimitives(
-                        MTL::PrimitiveType::PrimitiveTypeTriangle,
-                        this->index.at(model.index - 1)->count,
-                        MTL::IndexType::IndexTypeUInt32,
-                        this->index.at(model.index - 1)->buffer,
-                        0
-                    );
-                }
-
-            cmdEncoder->endEncoding();
-
-        cmdBuffer->presentDrawable(drawable);
-        cmdBuffer->commit();
-        cmdBuffer->waitUntilCompleted();
-
-        fbSize = surface->layer->drawableSize();
-
-    drawPool->release();
+    primitiveEncoder->drawIndexedPrimitives(
+        MTL::PrimitiveTypeTriangle,
+        index.at(handle.index)->buffer->allocatedSize() / sizeof(uint32_t),
+        MTL::IndexTypeUInt32,
+        index.at(handle.index)->buffer,
+        0
+    );
 }
 
+void MetalRenderer::EndEncodePrimitive()
+{
+    primitiveEncoder->endEncoding();
+}
+
+void MetalRenderer::EndFrame()
+{
+    assert(commandBuffer != nullptr && "Likely EndFrame called without preceeding BeginFrame");
+
+    commandBuffer->presentDrawable(drawable);
+    commandBuffer->commit();
+    commandBuffer->waitUntilCompleted();
+    drawPool->release();
+
+    commandBuffer = nullptr;
+    drawPool = nullptr;
+
+    UpdateLocals();
+}
+
+void MetalRenderer::UpdateLocals()
+{
+    // If different, update the framebuffer size and reallocate the depth attatchments.
+    auto currSize = windowSurface->layer->drawableSize();
+    if ((fbSize.width != currSize.width) || (fbSize.height != currSize.height)) {
+        fbSize = currSize;
+        primitiveDepth.release();
+        primitiveDepth = std::make_unique<DepthAttachment>(
+            device,
+            fbSize.height,
+            fbSize.height,
+            MTL::PixelFormatDepth16Unorm
+        );
+    }
+}

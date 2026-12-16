@@ -4,38 +4,24 @@
 #include "engine/renderer/metal/context/instance.h"
 
 #include "formats/vertex.hpp"
-#include "formats/uniforms.hpp"
-
-enum class BufferType {
-    PNU,
-    PNCU,
-    Index,
-    ModelMat,
-    CameraMat,
-    Light
-};
 
 class Buffer {
 public:
-    Buffer() = default;
-
+    // Ideal for index
     Buffer(MTL::Device& device, uint32_t* data, NS::UInteger count);
+    // Ideal for vertex, but good luck getting a count out of this.
+    Buffer(MTL::Device& device, void* data, uint32_t byteCount);
 
-    Buffer(MTL::Device& device, ProgressR::Uniform::Light* light);
+    ~Buffer();
 
-    virtual ~Buffer();
-
-    BufferType type;
-    NS::UInteger count = 1;
     MTL::Buffer* buffer;
 };
 
-class VertexBuffer : public Buffer {
+class VertexDescriptor {
 public:
-    VertexBuffer(MTL::Device& device, ProgressR::Vertex::PNU* data, NS::UInteger count, NS::UInteger bufferIndex);
-    // VertexBuffer(MTL::Device& device, ProgressR::Vertex::PNCU* data, NS::UInteger size);
-    ~VertexBuffer();
-
+    // Creates a default PNU layout
+    VertexDescriptor(NS::UInteger bufferIndex);
+    ~VertexDescriptor();
     MTL::VertexDescriptor* descriptor;
 };
 

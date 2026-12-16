@@ -8,6 +8,7 @@ public:
     Renderpass(MTL::ClearColor color, MTL::RenderPassDepthAttachmentDescriptor* rpdad);
     void setColor(MTL::ClearColor color);
     void setDepthAttatchment(MTL::RenderPassDepthAttachmentDescriptor* rpdad);
+    void setRenderTarget(CA::MetalDrawable* drawable);
     ~Renderpass();
 
     MTL::RenderPassDescriptor* descriptor;

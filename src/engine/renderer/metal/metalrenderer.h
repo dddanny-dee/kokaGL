@@ -1,8 +1,8 @@
 #ifndef METAL_RENDERER_H
 #define METAL_RENDERER_H
 
-#include "engine/scene/scene.h"
 #include "engine/renderer/ui.h"
+#include "engine/scene/scene.h"
 
 #include "engine/renderer/metal/context/surface.h"
 #include "engine/renderer/metal/pass/renderpass.h"
@@ -14,13 +14,15 @@
 #include "engine/renderer/metal/state/pipeline.h"
 #include "engine/renderer/metal/state/depthstencil.h"
 
+#include "formats/uniforms.hpp"
+
+#include "nlohmann/json.hpp"
+
 #include <vector>
 #include <filesystem>
 #include <fstream>
 #include <array>
-#include "nlohmann/json.hpp"
-
-#include "formats/uniforms.hpp"
+#include <cassert>
 
 // Many classes exist just for me to sort out 
 // the frequency of which resources bind
@@ -35,7 +37,7 @@ struct RendererState {
     uint32_t samplerState = 0;
 };
 
-struct DrawableResources {
+struct PrimitiveHandles {
     uint32_t vertex = 0;
     uint32_t index = 0;
     std::array<uint32_t, 3> texture = {0,0,0};
@@ -45,52 +47,60 @@ class MetalRenderer {
 public:
     MetalRenderer(WindowMetal& window, std::filesystem::path path);
 
-    std::vector<DrawableResources> AllocateModel(Model& model);
+PrimitiveHandles AllocatePrimitive(ProgressR::Primitive::PBR& primitive);
 
-    void DrawModel(
-        std::vector<DrawableResources>& primitives,
-        const glm::mat4& view,
-        const glm::mat4& proj,
-        const glm::mat4 modelMat
+    void BeginFrame();
+    void EncodePrimitive(
+        const PrimitiveHandles& primitive,
+        const glm::mat4 &view,
+        const glm::mat4 &proj,
+        const glm::mat4 &modelMat
     );
+    void EndEncodePrimitive();
+    void EndFrame();
 
+    
     float FbWidth() const;
     float FbHeight() const;
 
     MetalInstance instance;
     MTL::Device& device;
 
-protected:
+    NS::Error* error = nullptr;
 
-    // Not changeable at runtime yet
+private:
+    void UpdateLocals();
+    
+    CGSize fbSize = {0,0};
+
     std::filesystem::path path;
     std::ifstream file;
     nlohmann::json config;
 
-    CGSize fbSize = {0,0};
+    std::unique_ptr<Surface> windowSurface;
 
-    // Basically never changes, even if the window is resized, so is the drawable
-    std::unique_ptr<Surface> surface;
+    std::unique_ptr<VertexDescriptor> vd;
+    std::vector<std::unique_ptr<Shader>> shader;
+    std::unique_ptr<Pipeline> pipeline;
 
-    // Absolutely change per object
-    std::vector<std::unique_ptr<VertexBuffer>> vertex;
+    std::vector<std::unique_ptr<Buffer>> vertex;
     std::vector<std::unique_ptr<Buffer>> index;
     std::vector<std::unique_ptr<Texture>> texture;
-
-    std::unique_ptr<VertexBuffer> v;
-
-    // Does not need to change per object.
-    std::vector<std::unique_ptr<Renderpass>> pass;
-    // TODO: needs to be re-allocated on a size change
-    std::vector<std::unique_ptr<DepthAttachment>> depth;
-    std::vector<std::unique_ptr<Shader>> shader;
-    std::vector<std::unique_ptr<Pipeline>> pipeline;
-
-    // Encoder settings that usually do not need to change
+    
     std::unique_ptr<Sampler> sampler;
     std::unique_ptr<DepthStencil> depthStencil;
 
-    NS::Error* error = nullptr;
+    std::unique_ptr<Renderpass> primitivePass;
+    std::unique_ptr<DepthAttachment> primitiveDepth;
+
+    std::unique_ptr<Renderpass> shadowPass;
+
+
+    NS::AutoreleasePool* drawPool = nullptr;
+    // Window's framebuffer
+    CA::MetalDrawable* drawable;
+    MTL::CommandBuffer* commandBuffer;
+    MTL::RenderCommandEncoder* primitiveEncoder = nullptr;
 };
 
 #endif

@@ -2,15 +2,12 @@
 
 Buffer::Buffer(MTL::Device &device, uint32_t* data, NS::UInteger count)
 {
-    type = BufferType::Index;
-    this->count = count;
     buffer = device.newBuffer(data, count * sizeof(uint32_t), MTL::ResourceStorageModeShared);
 }
 
-Buffer::Buffer(MTL::Device &device, ProgressR::Uniform::Light* light)
+Buffer::Buffer(MTL::Device &device, void* data, uint32_t byteCount)
 {
-    type = BufferType::Light;
-    buffer = device.newBuffer(light, sizeof(ProgressR::Uniform::Light), MTL::ResourceStorageModeShared);
+    buffer = device.newBuffer(data, byteCount, MTL::ResourceStorageModeShared);
 }
 
 Buffer::~Buffer()
@@ -18,12 +15,8 @@ Buffer::~Buffer()
     buffer->release();
 }
 
-VertexBuffer::VertexBuffer(MTL::Device &device, ProgressR::Vertex::PNU* data, NS::UInteger count, NS::UInteger bufferIndex)
+VertexDescriptor::VertexDescriptor(NS::UInteger bufferIndex)
 {
-    type = BufferType::PNU;
-    this->count = count;
-    buffer = device.newBuffer(data, count * sizeof(ProgressR::Vertex::PNU), MTL::ResourceStorageModeShared);
-    
     descriptor = MTL::VertexDescriptor::alloc()->init();
 
     MTL::VertexAttributeDescriptor* posAttr = descriptor->attributes()->object(0);
@@ -50,7 +43,7 @@ VertexBuffer::VertexBuffer(MTL::Device &device, ProgressR::Vertex::PNU* data, NS
     layoutPNU->setStride(sizeof(ProgressR::Vertex::PNU));
 }
 
-VertexBuffer::~VertexBuffer()
+VertexDescriptor::~VertexDescriptor()
 {
     descriptor->release();
 }
