@@ -1,5 +1,20 @@
 #include "ui.h"
 
+DearUI::DearUI(Window& window, std::filesystem::path fontPath)
+{
+    this->window = &window;
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+
+    ImGuiIO& io = ImGui::GetIO();
+    io.IniFilename = ".imgui.ini";
+    
+    if (std::filesystem::exists(fontPath)) {
+        ImFont* font = io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 18);
+    }
+
+}
+
 DearUI::~DearUI()
 {
     ImGui_ImplSDL3_Shutdown();
@@ -7,14 +22,11 @@ DearUI::~DearUI()
 }
 
 #if(__APPLE__)
-    DearUIMetal::DearUIMetal(Window& window, MetalRenderer& renderer)
+    DearUIMetal::DearUIMetal(Window& window, std::filesystem::path fontPath, MetalRenderer& renderer) : DearUI(window, fontPath)
     {
-        this->window = &window;
-        IMGUI_CHECKVERSION();
-        ImGui::CreateContext();
         ImGui_ImplMetal_Init(&renderer.device);
         ImGui_ImplSDL3_InitForMetal(window.Get());
-        rpd = renderer.defaultpass->descriptor;
+        rpd = renderer.primitivePass->descriptor;
     }
 
     void DearUIMetal::NewFrame()
@@ -34,7 +46,6 @@ DearUI::~DearUI()
 
     void DearUIMetal::EndFrame()
     {
-        ImGui::End();
         ImGui::Render();
     }
 

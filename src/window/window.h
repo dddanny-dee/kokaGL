@@ -33,6 +33,7 @@ protected:
 
     const int minWidth = 320;
     const int minHeight = 240;
+
     int width = 0;
     int height = 0;
     float cursorPosX = 0;
