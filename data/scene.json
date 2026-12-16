@@ -36,14 +36,26 @@
   "models": [
     {
       "name": "pbr_hydrant.glb",
-      "position": [0.0, 0.0, 0.0],
-      "rotation": [0.0, 0.0, 0.0],
+      "position": [10.0, 0.0, 0.0],
+      "rotation": [90.0, 0.0, 0.0],
       "scale": [10.0, 10.0, 10.0]
     },
     {
-      "name": "sponza_split.glb",
-      "position": [30.0, 0.0, 0.0],
-      "rotation": [0.0, 0.0, 0.0],
+      "name": "pbr_hydrant.glb",
+      "position": [-10.0, 0.0, 0.0],
+      "rotation": [90.0, 0.0, 0.0],
+      "scale": [10.0, 10.0, 10.0]
+    },
+    {
+      "name": "pbr_hydrant.glb",
+      "position": [0.0, 0.0, 10.0],
+      "rotation": [90.0, 0.0, 0.0],
+      "scale": [10.0, 10.0, 10.0]
+    },
+    {
+      "name": "pbr_hydrant.glb",
+      "position": [0.0, 0.0, -10.0],
+      "rotation": [90.0, 0.0, 0.0],
       "scale": [10.0, 10.0, 10.0]
     }
   ],

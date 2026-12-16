@@ -9,7 +9,10 @@ class Input {
 public:
     Input(Window& window);
     void UpdateCamera(Camera& camera, const float dt);
-private:
+
+    float cursorX;
+    float cursorY;
+    private:
 
     Window* window;
     SDL_Event* event;
@@ -19,9 +22,6 @@ private:
     float movementSpeed = 10.f;
     double mouseSensitivity = 0.001f;
     double trackpadSensitivity = 0.025f;
-
-    size_t maxHistory = 2;
-    bool firstClick = true;
 };
 
 #endif

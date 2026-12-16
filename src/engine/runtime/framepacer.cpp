@@ -48,10 +48,9 @@ float Framepacer::DeltaTime() const
     return deltatime;
 }
 
-// Returns time since program started in seconds. 
-unsigned int Framepacer::Time() const
+long unsigned int Framepacer::Time() const
 {
-    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - programEpoch).count();
+    return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - programEpoch).count();
 }
 
 void Framepacer::SetTargetFramerate(unsigned int fpsTarget) {

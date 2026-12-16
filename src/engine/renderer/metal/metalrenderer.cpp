@@ -121,8 +121,6 @@ void MetalRenderer::BeginFrame()
 
 void MetalRenderer::EncodePrimitive(
     const PrimitiveHandles &handle,
-    const glm::mat4 &view,
-    const glm::mat4 &proj,
     const glm::mat4 &modelMat
 )
 {
@@ -132,9 +130,10 @@ void MetalRenderer::EncodePrimitive(
 
     primitiveEncoder->setVertexBuffer(this->vertex.at(handle.vertex)->buffer, 0, 0);
     primitiveEncoder->setFragmentTexture(texture.at(handle.texture[0])->texture, 0);
-    primitiveEncoder->setVertexBytes(&view, sizeof(glm::mat4), 1);
-    primitiveEncoder->setVertexBytes(&proj, sizeof(glm::mat4), 2);
-    primitiveEncoder->setVertexBytes(&modelMat, sizeof(glm::mat4), 3);
+    primitiveEncoder->setVertexBytes(&modelMat, sizeof(glm::mat4), 1);
+    primitiveEncoder->setVertexBytes(&cameraUniform, sizeof(cameraUniform), 2);
+    primitiveEncoder->setVertexBytes(&windowUniform, sizeof(windowUniform), 3);
+    primitiveEncoder->setFragmentBytes(&windowUniform, sizeof(windowUniform), 0);
 
     primitiveEncoder->setFragmentSamplerState(sampler->state, 0);
     primitiveEncoder->setDepthStencilState(depthStencil->state);
@@ -154,6 +153,16 @@ void MetalRenderer::EncodePrimitive(
 void MetalRenderer::EndEncodePrimitive()
 {
     primitiveEncoder->endEncoding();
+}
+
+void MetalRenderer::setCameraUniforms(ProgressR::Uniform::Camera& uniform)
+{
+    cameraUniform = uniform;
+}
+
+void MetalRenderer::setWindowUniforms(ProgressR::Uniform::Window& uniform)
+{
+    windowUniform = uniform;
 }
 
 void MetalRenderer::EndFrame()
@@ -177,10 +186,9 @@ void MetalRenderer::UpdateLocals()
     auto currSize = windowSurface->layer->drawableSize();
     if ((fbSize.width != currSize.width) || (fbSize.height != currSize.height)) {
         fbSize = currSize;
-        primitiveDepth.release();
         primitiveDepth = std::make_unique<DepthAttachment>(
             device,
-            fbSize.height,
+            fbSize.width,
             fbSize.height,
             MTL::PixelFormatDepth16Unorm
         );
