@@ -36,7 +36,15 @@ int main() {
     PlatformRenderer renderer(window, "data/metal.json");
     Input input(window);
     
-    auto modelResource = renderer.AllocateModel(*scene.ModelList()[0].get());
+    std::vector<std::vector<PrimitiveHandles>> handles;
+    for (auto& model : scene.ModelList()) {
+        std::vector<PrimitiveHandles> primitives;
+        for (auto& primitive : *model->RenderData()) {
+            primitives.emplace_back(renderer.AllocatePrimitive(primitive));
+        }
+        handles.push_back(primitives);
+    }
+
 	while (window.Running())
 	{
         framepacer.Start();
@@ -45,16 +53,23 @@ int main() {
 
 		input.UpdateCamera(*scene.CameraList().at(0), framepacer.DeltaTime());
     
-        renderer.DrawModel(
-            modelResource,
-            scene.PrimaryCamera().ViewMatrix(),
-            scene.PrimaryCamera().ProjectionMatrix(renderer.FbWidth(), renderer.FbHeight()),
-            scene.ModelList()[0].get()->WorldModelMatrix()
-        );
-
+        renderer.BeginFrame();
+            for (int i = 0; i < handles.size(); ++i) {
+                for (int j = 0; j < handles.at(i).size(); ++j) {
+                    renderer.EncodePrimitive(
+                        handles.at(i).at(j),
+                        scene.PrimaryCamera().ViewMatrix(),
+                        scene.PrimaryCamera().ProjectionMatrix(renderer.FbWidth(), renderer.FbHeight()),
+                        scene.ModelList().at(i)->LocalModelMatrix()
+                    );
+                }
+            }
+            renderer.EndEncodePrimitive();
+            
+        renderer.EndFrame();
+        
 		framepacer.End();
 	}
-
     SDL_Quit();
 
     return 0;

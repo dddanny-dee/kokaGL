@@ -83,7 +83,7 @@ const std::vector<std::unique_ptr<Camera>>& Scene::CameraList() const
     return cameras;
 }
 
-const std::vector<std::unique_ptr<Model>>& Scene::ModelList() const
+std::vector<std::unique_ptr<Model>>& Scene::ModelList()
 {
     return models;
 }

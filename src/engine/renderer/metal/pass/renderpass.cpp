@@ -17,6 +17,11 @@ void Renderpass::setDepthAttatchment(MTL::RenderPassDepthAttachmentDescriptor* r
     descriptor->setDepthAttachment(rpdad);
 }
 
+void Renderpass::setRenderTarget(CA::MetalDrawable *drawable)
+{
+    descriptor->colorAttachments()->object(0)->setTexture(drawable->texture());
+}
+
 Renderpass::~Renderpass()
 {
     descriptor->release();
