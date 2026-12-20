@@ -29,7 +29,7 @@ int main() {
 
     PlatformWindow window(800, 600, "kokaGL");
 
-    Scene scene("data/scene.json", false);
+    Scene scene("data/scene.json");
     scene.SetPrimaryCamera(0);
 
     Framepacer framepacer;
@@ -60,7 +60,7 @@ int main() {
             glm::mat4(1.f),
             glm::mat4(1.f),
         };
-        renderer.setCameraUniforms(cameraUniforms);
+        renderer.SetCameraUniforms(cameraUniforms);
 
         ProgressR::Uniform::Window windowUniforms = {
             input.cursorX,
@@ -70,7 +70,7 @@ int main() {
             renderer.FbWidth(),
             renderer.FbWidth()
         };
-        renderer.setWindowUniforms(windowUniforms);
+        renderer.SetWindowUniforms(windowUniforms);
         
         renderer.BeginFrame();
 
@@ -83,7 +83,7 @@ int main() {
                 }
             }
 
-            renderer.EndEncodePrimitive();
+            renderer.EndEncode();
             
             ui.NewFrame();
                 if (ImGui::BeginMainMenuBar()) {

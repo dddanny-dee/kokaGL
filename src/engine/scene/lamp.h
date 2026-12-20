@@ -17,17 +17,15 @@ public:
     using Transform::LocalAxis;
     using Transform::ForwardAxis;
 
-    Lamp();
-    Lamp(glm::vec4 color);
-    // Kind of pointless when shaders exist, but whatever.
-    void SetColor(glm::vec4 color);
-    glm::vec4 Color();
-    void SetType(int type);
-    int Type();
+    Lamp() = default;
+    Lamp(const glm::vec4& color);
 
+    void SetColor(const glm::vec4& color);
+    const glm::vec4& Color();
+
+    ~Lamp() = default;
 private:
-    int type = 0;
-    glm::vec4 color = {1.f, 1.f, 1.f,  1.f};
+    glm::vec4 color = {1.f, 1.f, 1.f, 1.f};
 };
 
 #endif

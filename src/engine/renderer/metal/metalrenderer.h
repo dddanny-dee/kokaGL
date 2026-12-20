@@ -47,7 +47,7 @@ class MetalRenderer {
 public:
     MetalRenderer(WindowMetal& window, std::filesystem::path path);
 
-    PrimitiveHandles AllocatePrimitive(ProgressR::Primitive::PBR& primitive);
+    PrimitiveHandles AllocatePrimitive(ProgressR::Primitive ::PBR& primitive);
 
     void BeginFrame();
     void EndFrame();
@@ -56,11 +56,11 @@ public:
         const PrimitiveHandles& primitive,
         const glm::mat4 &modelMat
     );
-    void EndEncodePrimitive();
+    void EndEncode();
 
-    void setCameraUniforms(ProgressR::Uniform::Camera& uniform);
-    void setWindowUniforms(ProgressR::Uniform::Window& uniform);
-    
+    void SetCameraUniforms(const ProgressR::Uniform::Camera& uniform);
+    void SetWindowUniforms(const ProgressR::Uniform::Window& uniform);
+
     float FbWidth() const;
     float FbHeight() const;
 
@@ -70,7 +70,7 @@ public:
     NS::Error* error = nullptr;
 
     std::unique_ptr<Renderpass> primitivePass;
-    MTL::CommandBuffer* commandBuffer;
+    MTL::CommandBuffer* commandBuffer = nullptr;
     MTL::RenderCommandEncoder* primitiveEncoder = nullptr;
 
 private:
@@ -96,7 +96,7 @@ private:
 
     std::unique_ptr<Renderpass> shadowPass;
 
-    NS::AutoreleasePool* drawPool = nullptr;
+    NS::AutoreleasePool* drawPool;
     // Window's framebuffer
     CA::MetalDrawable* drawable;
 

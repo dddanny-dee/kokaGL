@@ -1,11 +1,22 @@
 #include "scene.h"
 
-Scene::Scene(const std::string& manifestDir, const bool verbose)
-:
-verbose(verbose)
+#include <cassert>
+#include <print>
+
+using namespace nlohmann;
+using namespace std;
+
+Scene::Scene(const std::filesystem::path sceneDir)
 {
-    this->manifestDir = manifestDir;
-    Reload();
+    if (!std::filesystem::exists(sceneDir)) assert("[Scene] File not found");
+
+    file.open(sceneDir);
+    source = ordered_json::parse(file);
+
+    LoadCameras();
+    LoadLamps();
+    LoadModels();
+    LoadGizmos();
 }
 
 void Scene::Reload()
@@ -15,19 +26,16 @@ void Scene::Reload()
     models.clear();
     gizmos.clear();
 
-    std::ifstream file(manifestDir);
-    if (!file.is_open())
-        throw std::runtime_error("[Scene] can't open manifest: " + manifestDir);
-
     source = nlohmann::ordered_json::parse(file);
-    modelDir = source.at("modelDir");
-    imgDir = source.at("imgDir");
+    modelDir = source.at("model_directory");
+    imgDir = source.at("image_directory");
 
     LoadCameras();
     LoadLamps();
     LoadModels();
     LoadGizmos();
 }
+/*
 void Scene::SaveCurrentArrangement()
 {
     nlohmann::ordered_json data;
@@ -55,10 +63,11 @@ void Scene::SaveCurrentArrangement()
         data["gizmos"].push_back(std::move(g));
     }
 
-    std::ofstream file(manifestDir);
-    if (!file) throw std::runtime_error("[Scene] can't write manifest: " + manifestDir);
+    std::ofstream file(sceneDir);
+    if (!file) throw std::runtime_error("[Scene] can't write manifest: " +   sceneDir);
     file << data.dump(2);
 }
+*/
 
 // Saves some memory by clearing out CPU copy of parsed models.
 void Scene::PurgeModels()
@@ -83,7 +92,7 @@ const std::vector<std::unique_ptr<Camera>>& Scene::CameraList() const
     return cameras;
 }
 
-std::vector<std::unique_ptr<Model>>& Scene::ModelList()
+const std::vector<std::unique_ptr<Model>>& Scene::ModelList() const
 {
     return models;
 }
@@ -98,61 +107,53 @@ const std::vector<std::unique_ptr<Lamp>> &Scene::LampList() const
     return lamps;
 }
 
-Scene::~Scene()
-{
-}
-
 void Scene::LoadCameras()
 {
-
-    if (source.at("camera").empty()) {
-        std::cerr << "[WARNING][Scene] Camera list empty. \n";
+    if (source.at("cameras").empty()) {
+        std::println("[Scene] No cameras found, created one at origin.");
+        cameras.emplace_back(std::make_unique<Camera>());
         return;
     }
 
-    for (const auto& entry : source.at("camera")) {
+    for (const auto& camera : source.at("cameras")) {
         cameras.emplace_back(std::make_unique<Camera>());
-        auto& p = entry.at("position");
-        auto& r = entry.at("rotation");
-        cameras[0]->SetPosition({p[0], p[1], p[2]});
-        cameras[0]->SetEulerRotation({r[0], r[1], r[2]});
+        auto& p = camera.at("position");
+        auto& r = camera.at("rotation");
+
+        auto& l = cameras.emplace_back(std::make_unique<Camera>());
+        l->SetPosition({p[0], p[1], p[2]});
+        l->SetEulerRotation({r[0], r[1], r[2]});
     }
     
-    if (verbose) std::cerr << "[VERBOSE][Scene] Loaded: " << cameras.size() << " cameras. \n";
+    std::println("[Scene] Loaded: {} cameras.", cameras.size());
 }
 
 void Scene::LoadLamps()
 {
-
     if (source.at("lamps").empty()) {
-        std::cerr << "[WARNING][Scene] Lamp list empty. \n";
+        std::println("[Scene] Lamps were read as empty.");
         return;
     }
 
-    if (source.at("lamps").size() > 4) {
-        std::cerr << "[WARNING][Scene] More than four lamps found. Ignoring >4" << "\n";
-        return;
-    }
+    if (source.at("lamps").size() > 4) std::println("[Scene] More than 4 lights were found, only the first 4 are being passed to the renderer.");
 
-    for (const auto& entry : source.at("lamps")) {
+    for (const auto& lamp : source.at("lamps")) {
+        auto& c = lamp.at("color");
+        auto& p = lamp.at("position");
+        auto& r = lamp.at("rotation");
+
         auto& l = lamps.emplace_back(std::make_unique<Lamp>());
-        auto& c = entry.at("color");
-        auto& p = entry.at("position");
-        auto& r = entry.at("rotation");
-        auto& t = entry.at("type");
         l->SetColor({c[0], c[1], c[2], c[3]});
         l->SetPosition({p[0], p[1], p[2]});
         l->SetEulerRotation({r[0], r[1], r[2]});
-        l->SetType(t);
     }
 
-    if (verbose) std::cerr << "[VERBOSE][Scene] Loaded: " << lamps.size() << " lamps. \n";
+    std::println("[Scene] Loaded: {} lamps.", lamps.size());
 }
 
 void Scene::LoadModels()
 {
     if (source.at("models").empty()) {
-        std::cerr << "[WARNING][Scene] Model list empty. \n";
         return;
     }
 
@@ -170,13 +171,12 @@ void Scene::LoadModels()
         m->SetScale({s[0], s[1], s[2]});
     }
 
-    if (verbose) std::cerr << "[VERBOSE][Scene] Loaded: " << models.size() << " models. \n";
+    std::println("[Scene] Loaded: {} models.", models.size());
 }
 
 void Scene::LoadGizmos()
 {
     if (source.at("gizmos").empty()) {
-        std::cerr << "[WARNING][Scene] Gizmo list empty. \n";
         return;
     }
 
@@ -190,5 +190,5 @@ void Scene::LoadGizmos()
         g->SetPosition({p[0], p[1], p[2]});
     }
 
-    if (verbose) std::cerr << "[VERBOSE][Scene] Loaded: " << gizmos.size() << " gizmos. \n";
+    std::println("[Scene] Loaded: {} gizmos.", gizmos.size());
 }

@@ -9,9 +9,11 @@ DearUI::DearUI(Window& window, std::filesystem::path fontPath)
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = ".imgui.ini";
     
+    /*
     if (std::filesystem::exists(fontPath)) {
         ImFont* font = io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 18);
     }
+    */
 
 }
 

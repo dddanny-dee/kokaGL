@@ -109,7 +109,7 @@ PrimitiveHandles MetalRenderer::AllocatePrimitive(ProgressR::Primitive::PBR& pri
 
 void MetalRenderer::BeginFrame()
 {
-    assert(drawPool == nullptr && "BeginFrame called twice without closing EndFrame");
+    assert(commandBuffer == nullptr && "Attempted to create new command buffer when not null. Maybe missing EndFrame?");
 
     drawPool = NS::AutoreleasePool::alloc()->init();
     drawable = windowSurface->layer->nextDrawable();
@@ -119,12 +119,26 @@ void MetalRenderer::BeginFrame()
     primitiveEncoder = commandBuffer->renderCommandEncoder(primitivePass->descriptor);
 }
 
+void MetalRenderer::EndFrame()
+{
+    assert(drawPool != nullptr && "Attempted to delete null command buffer. Maybe missing BeginFrame?");
+
+    commandBuffer->presentDrawable(drawable);
+    commandBuffer->commit();
+    commandBuffer->waitUntilCompleted();
+    drawPool->release();
+
+    commandBuffer = nullptr;
+
+    UpdateLocals();
+}
+
 void MetalRenderer::EncodePrimitive(
     const PrimitiveHandles &handle,
     const glm::mat4 &modelMat
 )
 {
-    assert(primitiveEncoder != nullptr && "Likely EncodePrimitive called before BeginFrame");
+    assert(primitiveEncoder != nullptr && "Attempted to submit to unititalized encoder. Maybe missing BeginFrame?");
      
     primitiveEncoder->setRenderPipelineState(pipeline->state);
 
@@ -150,34 +164,23 @@ void MetalRenderer::EncodePrimitive(
     );
 }
 
-void MetalRenderer::EndEncodePrimitive()
+void MetalRenderer::EndEncode()
 {
+    assert(primitiveEncoder != nullptr && "Attempted to end encoding on null. Maybe missing BeginFrame?");
+
     primitiveEncoder->endEncoding();
+
+    primitiveEncoder = nullptr;
 }
 
-void MetalRenderer::setCameraUniforms(ProgressR::Uniform::Camera& uniform)
+void MetalRenderer::SetCameraUniforms(const ProgressR::Uniform::Camera& uniform)
 {
     cameraUniform = uniform;
 }
 
-void MetalRenderer::setWindowUniforms(ProgressR::Uniform::Window& uniform)
+void MetalRenderer::SetWindowUniforms(const ProgressR::Uniform::Window& uniform)
 {
     windowUniform = uniform;
-}
-
-void MetalRenderer::EndFrame()
-{
-    assert(commandBuffer != nullptr && "Likely EndFrame called without preceeding BeginFrame");
-
-    commandBuffer->presentDrawable(drawable);
-    commandBuffer->commit();
-    commandBuffer->waitUntilCompleted();
-    drawPool->release();
-
-    commandBuffer = nullptr;
-    drawPool = nullptr;
-
-    UpdateLocals();
 }
 
 void MetalRenderer::UpdateLocals()
