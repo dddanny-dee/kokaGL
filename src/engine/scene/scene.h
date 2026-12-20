@@ -8,16 +8,13 @@
 #include "engine/scene/gizmo.h"
 #include "engine/scene/lamp.h"
 
-#include "formats/uniforms.hpp"
-
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <vector>
-#include <filesystem>
 
 class Scene {
 public:
-    Scene();
     Scene(const std::filesystem::path sceneDir);
     void Reload();
     
@@ -34,7 +31,6 @@ public:
 
     ~Scene() = default;
 protected:
-    // TODO: Only one cameras supported
     void LoadCameras();
     void LoadLamps();
     void LoadModels();
@@ -44,8 +40,8 @@ private:
     std::ifstream file;
     nlohmann::ordered_json source;
 
-    std::string modelDir;
-    std::string imgDir;
+    std::filesystem::path modelDir;
+    std::filesystem::path imgDir;
 
     std::vector<std::unique_ptr<Camera>> cameras;
     std::vector<std::unique_ptr<Lamp>> lamps;

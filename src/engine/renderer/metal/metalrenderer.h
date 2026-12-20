@@ -99,8 +99,7 @@ private:
     NS::AutoreleasePool* drawPool;
     // Window's framebuffer
     CA::MetalDrawable* drawable;
-
-
+    
     void UpdateLocals();
     
     CGSize fbSize = {0,0};

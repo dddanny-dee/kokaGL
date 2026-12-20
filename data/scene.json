@@ -2,7 +2,6 @@
   "name": "Scene",
   "model_directory": "assets/models/",
   "image_directory": "assets/images/",
-  
   "cameras": [
     {
       "position": [-13.0, 8.0, 13.0],
