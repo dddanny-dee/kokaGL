@@ -1,5 +1,8 @@
 #include "window.h"
 
+#include <filesystem>
+        #include <print>
+
 void Window::PollEvents()
 {
     SDL_PollEvent(&event);
@@ -71,6 +74,11 @@ Window::~Window()
 #if(__APPLE__)
     WindowMetal::WindowMetal(int width, int height, const char *title)
     {
+        // XNU Runs programs from the root for whatever reason.
+        const char* cwd = SDL_GetBasePath();
+        std::println("{}", cwd);
+        std::filesystem::current_path(cwd);
+
         window = SDL_CreateWindow(
             title, 
             width, 
