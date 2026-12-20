@@ -2,7 +2,7 @@
 
 namespace ProgressR::Uniform {
 
-#if !defined(__METAL_VERSION__) && !defined(__clangd__)
+#if !defined(__METAL_VERSION__)
 using float4x4 = glm::mat4;
 using float4 = glm::vec4;
 #endif

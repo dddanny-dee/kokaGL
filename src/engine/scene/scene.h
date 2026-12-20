@@ -8,18 +8,20 @@
 #include "engine/scene/gizmo.h"
 #include "engine/scene/lamp.h"
 
+#include "formats/uniforms.hpp"
+
 #include <fstream>
 #include <memory>
 #include <vector>
-#include <thread>
+#include <filesystem>
 
 class Scene {
 public:
-    Scene(const std::string& manifestDir, const bool verbose = false);
+    Scene();
+    Scene(const std::filesystem::path sceneDir);
     void Reload();
     
-    // TODO: Not finished.
-    void SaveCurrentArrangement();
+    // void SaveCurrentArrangement();
     void PurgeModels();
 
     void SetPrimaryCamera(int cameraIndex);
@@ -27,10 +29,10 @@ public:
 
     const std::vector<std::unique_ptr<Camera>>& CameraList() const;
     const std::vector<std::unique_ptr<Lamp>>& LampList() const;
-    std::vector<std::unique_ptr<Model>>& ModelList();
+    const std::vector<std::unique_ptr<Model>>& ModelList() const;
     const std::vector<std::unique_ptr<Gizmo>>& GizmoList() const;
-    ~Scene();
-    
+
+    ~Scene() = default;
 protected:
     // TODO: Only one cameras supported
     void LoadCameras();
@@ -38,10 +40,10 @@ protected:
     void LoadModels();
     void LoadGizmos();
 private:
-    const bool verbose;
-
-    std::string manifestDir;
+    std::filesystem::path sceneDir;
+    std::ifstream file;
     nlohmann::ordered_json source;
+
     std::string modelDir;
     std::string imgDir;
 
