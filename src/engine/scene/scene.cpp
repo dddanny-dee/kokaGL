@@ -17,6 +17,8 @@ Scene::Scene(const std::filesystem::path sceneDir)
     LoadLamps();
     LoadModels();
     LoadGizmos();
+
+    file.close();
 }
 
 void Scene::Reload()
@@ -26,14 +28,16 @@ void Scene::Reload()
     models.clear();
     gizmos.clear();
 
+    // Skipping checking if path exists because constructors checks this already.
+    file.open(sceneDir);
     source = nlohmann::ordered_json::parse(file);
-    modelDir = source.at("model_directory");
-    imgDir = source.at("image_directory");
 
     LoadCameras();
     LoadLamps();
     LoadModels();
     LoadGizmos();
+
+    file.close();
 }
 /*
 void Scene::SaveCurrentArrangement()
@@ -116,11 +120,9 @@ void Scene::LoadCameras()
     }
 
     for (const auto& camera : source.at("cameras")) {
-        cameras.emplace_back(std::make_unique<Camera>());
+        auto& l = cameras.emplace_back(std::make_unique<Camera>());
         auto& p = camera.at("position");
         auto& r = camera.at("rotation");
-
-        auto& l = cameras.emplace_back(std::make_unique<Camera>());
         l->SetPosition({p[0], p[1], p[2]});
         l->SetEulerRotation({r[0], r[1], r[2]});
     }
@@ -138,11 +140,10 @@ void Scene::LoadLamps()
     if (source.at("lamps").size() > 4) std::println("[Scene] More than 4 lights were found, only the first 4 are being passed to the renderer.");
 
     for (const auto& lamp : source.at("lamps")) {
+        auto& l = lamps.emplace_back(std::make_unique<Lamp>());
         auto& c = lamp.at("color");
         auto& p = lamp.at("position");
         auto& r = lamp.at("rotation");
-
-        auto& l = lamps.emplace_back(std::make_unique<Lamp>());
         l->SetColor({c[0], c[1], c[2], c[3]});
         l->SetPosition({p[0], p[1], p[2]});
         l->SetEulerRotation({r[0], r[1], r[2]});
@@ -153,19 +154,19 @@ void Scene::LoadLamps()
 
 void Scene::LoadModels()
 {
+    if (!std::filesystem::exists(std::filesystem::path(source.at("model_directory")))) println("(Scene) Invalid model path.");
+    modelDir = std::filesystem::path(source.at("model_directory"));
+
     if (source.at("models").empty()) {
+        println("(Scene) No models found.");
         return;
-    }
+    };
 
     for (const auto& entry : source.at("models")) {
-        auto& m = models.emplace_back(
-            std::make_unique<Model> (
-                modelDir + std::string(entry.at("name"))
-            )
-        );
-        const auto& p = entry.at("position");
-        const auto& r = entry.at("rotation");
-        const auto& s = entry.at("scale");
+        auto& m = models.emplace_back(std::make_unique<Model>(modelDir / std::filesystem::path(entry.at("name"))));
+        auto& p = entry.at("position");
+        auto& r = entry.at("rotation");
+        auto& s = entry.at("scale");
         m->SetPosition({p[0], p[1], p[2]});
         m->SetEulerRotation({r[0], r[1], r[2]});
         m->SetScale({s[0], s[1], s[2]});
@@ -176,17 +177,17 @@ void Scene::LoadModels()
 
 void Scene::LoadGizmos()
 {
+    if (!std::filesystem::exists(std::filesystem::path(source.at("image_directory")))) println("(Scene) Invalid image directory.");
+    imgDir = std::filesystem::path(source.at("image_directory"));
+
     if (source.at("gizmos").empty()) {
+        println("(Scene) No billboards found.");
         return;
     }
 
     for (const auto& entry : source.at("gizmos")) {
-        auto& g = gizmos.emplace_back(
-            std::make_unique<Gizmo>(
-                imgDir + std::string(entry.at("name"))
-            )
-        );
-        const auto& p = entry.at("position");
+        auto& g = gizmos.emplace_back(std::make_unique<Gizmo>(imgDir / std::filesystem::path(entry.at("name"))));
+        auto& p = entry.at("position");
         g->SetPosition({p[0], p[1], p[2]});
     }
 
