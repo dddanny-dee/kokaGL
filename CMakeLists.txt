@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.0.0)
 
 # Bullshit you have to do for Windows 
-if(CMAKE_HOST_WIN32 AND DEFINED ENV{VCPKG_ROOT} AND NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+if(CMAKE_HOST_WIN32  AND DEFINED ENV{VCPKG_ROOT} AND NOT DEFINED CMAKE_TOOLCHAIN_FILE)
     set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
 endif()
 
@@ -13,7 +13,7 @@ if(APPLE)
     set(CMAKE_OBJCXX_STANDARD_REQUIRED ON)
 endif()
 
-set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD 23)  
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_C_STANDARD 23)
@@ -41,7 +41,7 @@ if(APPLE)
     add_library(metal-cpp INTERFACE)
     target_include_directories(metal-cpp INTERFACE
         third_party
-        ${CMAKE_SOURCE_DIR}   # for includes written as "third_party/Metal/Metal.hpp"
+        ${CMAKE_SOURCE_DIR}
     )
     target_link_libraries(metal-cpp INTERFACE
         "-framework Foundation"
@@ -75,7 +75,8 @@ add_library(imgui STATIC
     third_party/imgui/imgui_demo.cpp
     third_party/imgui/backends/imgui_impl_sdl3.cpp
 )
-target_include_directories(imgui PUBLIC third_party/imgui third_party/imgui/backends)
+target_include_directories(imgui PUBLIC third_party/imgui)
+target_include_directories(imgui PUBLIC third_party/imgui/backends)
 target_link_libraries(imgui PUBLIC SDL3::SDL3)
 
 if(APPLE)
@@ -144,6 +145,25 @@ if(APPLE)
     target_link_libraries(kokaGL PRIVATE metal-cpp)
 
     target_compile_definitions(kokaGL PRIVATE GLM_FORCE_DEPTH_ZERO_TO_ONE)
+
+    # IOS Bundle Configuration
+    if(IOS)
+    set(IOS_BUNDLE_RESOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/load"
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+        "${CMAKE_CURRENT_SOURCE_DIR}/shaders"
+    )
+    target_sources(kokaGL PRIVATE ${IOS_BUNDLE_RESOURCES})
+
+    # Copies assets to root of 
+    set_source_files_properties(${IOS_BUNDLE_RESOURCES} PROPERTIES
+        MACOSX_PACKAGE_LOCATION "."
+    )
+    set_target_properties(kokaGL PROPERTIES
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/Info.plist"
+        XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
+    )
+    endif()
 else()
     target_sources(kokaGL PRIVATE
         src/engine/renderer/opengl/openglrenderer.cpp
@@ -174,9 +194,11 @@ target_link_libraries(kokaGL PRIVATE
     fastgltf
     stb_img
 )
-set_target_properties(kokaGL PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_SOURCE_DIR}>
-)
+
+if(NOT IOS)
+    set_target_properties(kokaGL PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_SOURCE_DIR}>)
+endif()
 
 # Installation
 install(TARGETS kokaGL DESTINATION ${KOKAGL_RELEASE_DIR})

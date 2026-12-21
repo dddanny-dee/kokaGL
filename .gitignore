@@ -2,34 +2,20 @@
 
 !*/
 
-/build/
-/temp/
-/release/
-/assets/
-.vscode/
-.idea/
+!.gitignore
+!.gitmodules
+!LICENSE.txt
+!README.md
+!CMakeLists.txt
 
-!/.gitignore
-!/.gitmodules
-!/LICENSE.txt
-!/README.md
+!platform/ios/*.plist
 
-!/CMakeLists.txt
-!/src/
-!/shaders/
+!third_party/**
+!src/
+!.imgui.ini
+!load/**/*.json
 
-!/src/**/*.c
-!/src/**/*.cpp
-!/src/**/*.h
-!/src/**/*.hpp
-!/src/**/*.inl
-
-!/shaders/glsl/*.vert
-!/shaders/glsl/*.frag
-!/shaders/metal/*.metal
-!/shaders/slang/*.slang
-
-!/data/**/*.json
-!/.imgui.ini
-
-!/third_party/**
+!shaders/glsl/*.vert
+!shaders/glsl/*.frag
+!shaders/metal/*.metal
+!shaders/metal/.clangd

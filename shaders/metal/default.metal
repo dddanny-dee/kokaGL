@@ -3,9 +3,6 @@
 
 using namespace metal;
 
-#include "src/formats/uniforms.hpp"
-using namespace ProgressR::Uniform;
-
 struct VertexIn {
     float3 position
     [[attribute(0)]];
@@ -22,6 +19,29 @@ struct VertexOut {
     float2 uv;
 };
 
+struct Camera {
+    float4x4 view;
+    float4x4 proj;
+    float4x4 inv_view;
+    float4x4 inv_proj;
+};
+
+struct Window {
+    float cursorX;
+    float cursorY;
+    uint32_t time;
+    uint32_t shaderControl;
+    float fbWidth;
+    float fbHeight;
+    uint32_t pad[2];
+};
+
+struct Light
+{
+    float4 color_draw;
+    float4 pos_type;
+    float4 orientation_unused;
+};
 
 vertex VertexOut vertMain(
     VertexIn in [[stage_in]],
@@ -42,10 +62,6 @@ fragment float4 fragMain(
     constant Window& window [[buffer(0)]],
     sampler s [[sampler(0)]]
 ) {
-    float cursorNormalizedX = window.cursorX * 2 / window.fbWidth;
-    float cursorNormalizedY = window.cursorY * 2 / window.fbHeight;
     float4 texture  = (tex.sample(s, in.uv));
-    texture.r *= cursorNormalizedX;
-    texture.g *= cursorNormalizedY;
     return texture;
 }

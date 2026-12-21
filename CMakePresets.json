@@ -7,19 +7,41 @@
   },
   "configurePresets": [
     {
-        "name": "debug",
-        "binaryDir": "${sourceDir}/build/debug",
-        "cacheVariables": {
-            "CMAKE_BUILD_TYPE": "Debug"
-        }
+      "name": "debug",
+      "displayName": "Desktop Debugging (Linux, MacOS, Windows)",
+      "binaryDir": "${sourceDir}/build/debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
     },
     {
-        "name": "release",
-        "binaryDir": "${sourceDir}/build/release",
-        "cacheVariables": {
-            "CMAKE_BUILD_TYPE": "Release",  
-            "CMAKE_INSTALL_PREFIX": "${sourceDir}/release"
-        }
+      "name": "release",
+      "displayName": "Desktop Release (Linux, MacOS, Windows)",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",  
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/release"
+      }
+    },
+    {
+      "name": "debug-ios",
+      "displayName": "Xcode iOS Debugging (iOS, iPadOS)",
+      "binaryDir": "${sourceDir}/build/debug-ios",
+      "generator": "Xcode",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_SYSTEM_NAME": "iOS"
+      }
+    },
+    {
+      "name": "release-ios",
+      "displayName": "Xcode iOS Release (iOS, iPadOS)",
+      "binaryDir": "${sourceDir}/build/release-ios",
+      "generator": "Xcode",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_SYSTEM_NAME": "iOS"
+      }
     }
   ]
 }

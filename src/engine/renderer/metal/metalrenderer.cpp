@@ -157,7 +157,7 @@ void MetalRenderer::EncodePrimitive(
 
     primitiveEncoder->drawIndexedPrimitives(
         MTL::PrimitiveTypeTriangle,
-        index.at(handle.index)->buffer->allocatedSize() / sizeof(uint32_t),
+        index.at(handle.index).get()->buffer->length() / sizeof(uint32_t),
         MTL::IndexTypeUInt32,
         index.at(handle.index)->buffer,
         0
