@@ -11,7 +11,7 @@ using float4 = glm::vec4;
         float4x4 proj;
         float4x4 inv_view;
         float4x4 inv_proj;
-    };
+        };
 
     struct Window {
         float cursorX;

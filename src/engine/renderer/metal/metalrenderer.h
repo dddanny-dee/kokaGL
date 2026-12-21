@@ -18,22 +18,37 @@
 
 #include "nlohmann/json.hpp"
 
-#include <vector>
+#include <vector>   
 #include <filesystem>
 #include <fstream>
 #include <array>
 
-// Many classes exist just for me to sort out 
-// the frequency of which resources bind
-// This class is meant to contain the state of the renderer that doesn't 
-// change too often, that would be the vertices and indices which change 
-// constantly assuming the current render resources are what they want.
+enum class BindingSlot : uint32_t
+{
+    Model  = 1,
+    Camera = 2,
+    Window  = 3,
+    Invalid = 0
+};
 
-struct RendererState {
-    uint32_t pass = 0;
-    uint32_t pipeline = 0;
-    uint32_t depthStectilState = 0;
-    uint32_t samplerState = 0;
+NLOHMANN_JSON_SERIALIZE_ENUM(BindingSlot, {
+    {BindingSlot::Invalid, nullptr},
+    {BindingSlot::Camera, "CAMERA"},
+    {BindingSlot::Model,  "MODEL"},
+    {BindingSlot::Window,  "WINDOW"}
+})
+
+struct UniformBindings {
+    BindingSlot type = BindingSlot::Invalid;
+    uint32_t buffer = 0;
+};
+
+struct ShaderBindings {
+    uint32_t vertexStageIn = 0;
+    std::array<uint32_t, 3> vertexBuffer = {0,0,0};
+    std::array<UniformBindings, 4> vertexUniform;
+    std::array<UniformBindings, 4> fragmentUniform;
+    std::array<uint32_t, 4> sampler = {0,0,0,0};
 };
 
 struct PrimitiveHandles {
@@ -73,23 +88,31 @@ public:
     MTL::RenderCommandEncoder* primitiveEncoder = nullptr;
 
 private:
-
     std::filesystem::path path;
     std::ifstream file;
-    nlohmann::json config;
+    nlohmann::json source;
+    std::filesystem::path shaderPath;
 
     std::unique_ptr<Surface> windowSurface;
-
     std::unique_ptr<VertexDescriptor> vd;
+
+    void LoadShaders();
     std::vector<std::unique_ptr<Shader>> shader;
-    std::unique_ptr<Pipeline> pipeline;
+    std::vector<ShaderBindings> shaderBinding;
+
+    void LoadPipelines();
+    std::vector<std::unique_ptr<Pipeline>> pipeline;
+
+    void LoadDepthStencil();
+    std::unique_ptr<DepthStencil> depthStencil;
+
+    void LoadSamplers();
+    std::vector<std::unique_ptr<Sampler>> sampler;
+
 
     std::vector<std::unique_ptr<Buffer>> vertex;
     std::vector<std::unique_ptr<Buffer>> index;
     std::vector<std::unique_ptr<Texture>> texture;
-    
-    std::unique_ptr<Sampler> sampler;
-    std::unique_ptr<DepthStencil> depthStencil;
 
     std::unique_ptr<DepthAttachment> primitiveDepth;
 

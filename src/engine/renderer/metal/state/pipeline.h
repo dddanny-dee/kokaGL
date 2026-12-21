@@ -7,12 +7,12 @@ class Pipeline {
 public:
     Pipeline(
         MTL::Device& device,
-        MTL::PixelFormat pf,
-        MTL::PixelFormat dspf,
+        MTL::PixelFormat cpf,
+        MTL::PixelFormat dpf,
         MTL::VertexDescriptor* vd,
         MTL::Function* vert,
         MTL::Function* frag,
-        NS::Error** error
+        NS::Error* error
     );
     ~Pipeline();
 

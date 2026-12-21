@@ -3,15 +3,14 @@
 
 #include "engine/renderer/metal/context/instance.h"
 
-#include <fstream>
-#include <sstream>
-#include <iostream>
+#include <filesystem>
 
 class Shader {
 public:
+    // Creates from source
     Shader(
         MTL::Device& device,
-        const char* filepath,
+        std::filesystem::path shaderPath,
         const char* fragName,
         const char* vertName,
         NS::Error** error
