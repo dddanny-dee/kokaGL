@@ -6,7 +6,6 @@ namespace ProgressR::Uniform {
 using float4x4 = glm::mat4;
 using float4 = glm::vec4;
 #endif
-
     struct Camera {
         float4x4 view;
         float4x4 proj;

@@ -6,6 +6,7 @@ Attachment::Attachment(MTL::Device &device, NS::UInteger width, NS::UInteger hei
     dad->setWidth(width);
     dad->setHeight(height);
     dad->setPixelFormat(format);
+    dad->setStorageMode(MTL::StorageMode::StorageModePrivate);
     dad->setUsage(MTL::TextureUsageRenderTarget);
     texture = device.newTexture(dad);
     dad->release();
