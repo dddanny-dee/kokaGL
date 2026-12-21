@@ -16,7 +16,9 @@ public:
     void SetFullscreen(bool state);
     void SetRunning(bool state);
     
-    bool Running() const;   
+    bool Running() const;
+    bool Focused() const;
+
     int Width() const;
     int Height()  const;
     int CursorPosX() const;
@@ -39,6 +41,7 @@ protected:
     float cursorPosX = 0;
     float cursorPosY = 0;
     bool shouldRun = true;
+    bool focused = true;
 };
 
 #if(__APPLE__)

@@ -1,13 +1,18 @@
 #include "window.h"
 
 #include <filesystem>
-        #include <print>
 
 void Window::PollEvents()
 {
     SDL_PollEvent(&event);
     SDL_GetWindowSize(window, &width, &height);
     SDL_GetMouseState(&cursorPosX, &cursorPosY);
+
+    if (event.type == SDL_EVENT_WINDOW_FOCUS_GAINED) {
+        focused = true;
+    } else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
+        focused = false;
+    }
 }
 
 void Window::SetVSync(bool state)
@@ -45,6 +50,11 @@ bool Window::Running() const
     return shouldRun;
 }
 
+bool Window::Focused() const
+{
+    return focused;
+}
+
 int Window::Width() const
 {
     return width;
@@ -75,9 +85,7 @@ Window::~Window()
     WindowMetal::WindowMetal(int width, int height, const char *title)
     {
         // XNU Runs programs from the root for whatever reason.
-        const char* cwd = SDL_GetBasePath();
-        std::println("{}", cwd);
-        std::filesystem::current_path(cwd);
+        std::filesystem::current_path(SDL_GetBasePath());
 
         window = SDL_CreateWindow(
             title, 

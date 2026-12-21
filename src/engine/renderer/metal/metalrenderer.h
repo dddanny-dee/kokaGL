@@ -2,8 +2,6 @@
 #define METAL_RENDERER_H
 
 #include "engine/renderer/ui.h"
-#include "engine/scene/scene.h"
-
 #include "engine/renderer/metal/context/surface.h"
 #include "engine/renderer/metal/pass/renderpass.h"
 #include "engine/renderer/metal/pass/attachment.h"
@@ -16,13 +14,14 @@
 
 #include "formats/uniforms.hpp"
 
+#include "engine/scene/scene.h"
+
 #include "nlohmann/json.hpp"
 
 #include <vector>
 #include <filesystem>
 #include <fstream>
 #include <array>
-#include <cassert>
 
 // Many classes exist just for me to sort out 
 // the frequency of which resources bind
@@ -99,7 +98,7 @@ private:
     NS::AutoreleasePool* drawPool;
     // Window's framebuffer
     CA::MetalDrawable* drawable;
-    
+
     void UpdateLocals();
     
     CGSize fbSize = {0,0};
