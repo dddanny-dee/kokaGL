@@ -5,6 +5,7 @@
 
 class Sampler {
 public:
+    // Creates a default sampler state
     Sampler(MTL::Device& device);
     ~Sampler();
 

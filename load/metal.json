@@ -1,42 +1,46 @@
 {
-    "layerCount": 2,
-    "renderPass":
-    {
-        "type": "default",
-        "depthStencil": 1
-    },
-    "shaderPath": "shaders/metal/",
-    "shaderConfig": [
+    "layer_count": 2,
+    "shader_path": "shaders/metal",
+    "shaders": [
         {
             "name": "default.metal",
-            "vertFn": "vertMain",
-            "fragFn": "fragMain",
-            "vertex_stage_in": "default", "buffer": 0,
+            "vertex_function": "vertMain",
+            "fragment_function": "fragMain",
+            "vertex_stage_in": 0,
             "vertex": [
             ],
-            "uniforms": [
+            "vertex_uniforms": [
                 {
-                    "type": "CAM_VIEW", "buffer": 1
+                    "type": "MODEL",
+                    "buffer": 1
                 },
                 {
-                    "type": "MODEL", "buffer": 3
+                    "type": "CAMERA",
+                    "buffer": 2
+                },
+                {
+                    "type": "WINDOW",
+                    "buffer": 3
                 }
             ],
-            "textures": [
+            "fragment_uniforms": [
                 {
-                    "type": "default", "texture": 0
+                    "type": "WINDOW",
+                    "buffer": 1
                 }
             ],
             "samplers": [
                 {
-                    "type": "default", "sampler": 0 
+                    "type": "SAMPLER_DEFAULT", "sampler": 0 
                 }
             ]
         }
     ],
-    "renderPipeline": {
-        "FrontFacingWinding": "CounterClockwise",
-        "CullMode": "Back"
-    }
-
+    "pipelines": [
+        {
+            "color_pixel_format": "CPF_SDR",
+            "depth_pixel_format": "DPF_HIGH",
+            "shader": 0
+        }
+    ]
 }

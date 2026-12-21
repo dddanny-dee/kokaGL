@@ -1,58 +1,40 @@
 #include "metalrenderer.h"
+#include <cassert>
+#include <print>
 
 MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path) : 
-device(*instance.device),
-file(path)
+device(*instance.device)
 {
-    config = nlohmann::ordered_json::parse(file);
-    NS::UInteger layerCount = config.at("layerCount");
-
-    windowSurface = std::make_unique<Surface>(device, window, layerCount);
+    std::println("{}", std::string(path));
+    if (!std::filesystem::exists(path)) throw std::runtime_error("Renderer configuration not found");
+    file.open(path);
+    source = nlohmann::ordered_json::parse(file);
+    file.close();
+    
+    shaderPath = std::filesystem::path(source.at("shader_path"));
+    windowSurface = std::make_unique<Surface>(device, window, source.at("layer_count"));
     fbSize = windowSurface->layer->drawableSize();
+    vd = std::make_unique<VertexDescriptor>(0);
 
-    auto shaderPath = std::filesystem::path(config.at("shaderPath"));
+    LoadShaders();
 
-    auto cfg = config.at("shaderConfig").at(0);
-    std::string name = shaderPath / cfg.at("name");
-    std::string vertFn = cfg.at("vertFn");
-    std::string fragFn = cfg.at("fragFn");
+    LoadSamplers();
 
-    shader.emplace_back(
-        std::make_unique<Shader>(
-            device,
-            name.c_str(),
-            vertFn.c_str(),
-            fragFn.c_str(),
-            &error
-        )
-    );
+    LoadDepthStencil();
 
-   primitiveDepth = std::make_unique<DepthAttachment>(
+    LoadPipelines();
+
+    primitiveDepth = std::make_unique<DepthAttachment>(
         device,
         fbSize.width,
         fbSize.height,
         MTL::PixelFormatDepth16Unorm
     );
 
-    vd = std::make_unique<VertexDescriptor>(0);
-
-    pipeline = std::make_unique<Pipeline>(
-        device,
-        MTL::PixelFormatBGRA8Unorm,
-        MTL::PixelFormatDepth16Unorm,
-        vd->descriptor,
-        shader.at(0)->vert,
-        shader.at(0)->frag,
-        &error
-    );
-
     primitivePass = std::make_unique<Renderpass>(
         MTL::ClearColor(1.f, 1.f, 1.f, 1.f),
         primitiveDepth->descriptor
     );
-
-    sampler = std::make_unique<Sampler>(device);
-    depthStencil = std::make_unique<DepthStencil>(device);
 }
 
 float MetalRenderer::FbWidth() const
@@ -136,18 +118,36 @@ void MetalRenderer::EndFrame()
 void MetalRenderer::EncodePrimitive(
     const PrimitiveHandles &handle,
     const glm::mat4 &modelMat
-)
-{
+) {
     assert(primitiveEncoder != nullptr && "Attempted to submit to unititalized encoder. Maybe missing BeginFrame?");
-     
-    primitiveEncoder->setRenderPipelineState(pipeline->state);
 
+    const auto& pipelineState = this->pipeline.at(0)->state;
+    const auto& shaderBinding = this->shaderBinding.at(0);
+    const auto& sampler = this->sampler.at(0);
+
+    primitiveEncoder->setRenderPipelineState(pipelineState);
     primitiveEncoder->setVertexBuffer(this->vertex.at(handle.vertex)->buffer, 0, 0);
-    primitiveEncoder->setFragmentTexture(texture.at(handle.texture[0])->texture, 0);
-    primitiveEncoder->setVertexBytes(&modelMat, sizeof(glm::mat4), 1);
-    primitiveEncoder->setVertexBytes(&cameraUniform, sizeof(cameraUniform), 2);
-    primitiveEncoder->setVertexBytes(&windowUniform, sizeof(windowUniform), 3);
-    primitiveEncoder->setFragmentBytes(&windowUniform, sizeof(windowUniform), 0);
+    primitiveEncoder->setFragmentTexture(this->texture.at(handle.texture[0])->texture, 0);
+
+    for (const auto& uvb : shaderBinding.vertexUniform) {
+        if (uvb.type == BindingSlot::Model) {
+            primitiveEncoder->setVertexBytes(&modelMat, sizeof(modelMat), uvb.buffer);       
+        } else if (uvb.type == BindingSlot::Camera) {
+            primitiveEncoder->setVertexBytes(&cameraUniform, sizeof(cameraUniform), uvb.buffer);
+        } else if (uvb.type == BindingSlot::Window) {
+            primitiveEncoder->setVertexBytes(&windowUniform, sizeof(windowUniform), uvb.buffer);
+        }
+    }
+
+    for (const auto& ufb : shaderBinding.fragmentUniform) {
+        if (ufb.type == BindingSlot::Model) {
+            primitiveEncoder->setFragmentBytes(&modelMat, sizeof(modelMat), ufb.buffer);       
+        } else if (ufb.type == BindingSlot::Camera) {
+            primitiveEncoder->setFragmentBytes(&cameraUniform, sizeof(cameraUniform), ufb.buffer);
+        } else if (ufb.type == BindingSlot::Window) {
+            primitiveEncoder->setFragmentBytes(&windowUniform, sizeof(windowUniform), ufb.buffer);
+        }
+    }
 
     primitiveEncoder->setFragmentSamplerState(sampler->state, 0);
     primitiveEncoder->setDepthStencilState(depthStencil->state);
@@ -181,6 +181,85 @@ void MetalRenderer::SetCameraUniforms(const ProgressR::Uniform::Camera& uniform)
 void MetalRenderer::SetWindowUniforms(const ProgressR::Uniform::Window& uniform)
 {
     windowUniform = uniform;
+}
+
+void MetalRenderer::LoadShaders()
+{
+    for (const auto& shader : source.at("shaders"))
+    {
+        ShaderBindings shaderBinding;
+        std::string name = (shaderPath / shader.at("name").get<std::string>()).string();
+        std::println("{}", name);
+        std::string vertFn = shader.at("vertex_function");
+        std::string fragFn = shader.at("fragment_function");
+        shaderBinding.vertexStageIn = shader.at("vertex_stage_in");
+        const auto& vertexUniform = shader.at("vertex_uniforms");
+        for (size_t i = 0; i < vertexUniform.size(); ++i)
+        {
+            auto type = vertexUniform[i].at("type").get<BindingSlot>();
+            uint32_t buffer = vertexUniform[i].at("buffer");
+            shaderBinding.vertexUniform.at(i) = {type, buffer};
+        }
+        const auto& fragmentUniform = shader.at("fragment_uniforms");
+        for (size_t i = 0; i < fragmentUniform.size(); ++i)
+        {
+            auto type = fragmentUniform[i].at("type").get<BindingSlot>();
+            uint32_t buffer = fragmentUniform[i].at("buffer");
+            shaderBinding.fragmentUniform.at(i) = {type, buffer};
+        }
+
+        this->shaderBinding.push_back(shaderBinding);
+
+        this->shader.emplace_back(
+            std::make_unique<Shader>(
+                device,
+                name.c_str(),
+                vertFn.c_str(),
+                fragFn.c_str(),
+                &error
+            )
+        );
+    }
+}
+
+
+void MetalRenderer::LoadPipelines()
+{
+    for (const auto& pipeline : source.at("pipelines")) {
+
+        auto cpf = MTL::PixelFormat::PixelFormatBGRA8Unorm;
+        auto dpf = MTL::PixelFormat::PixelFormatDepth32Float;
+        auto& shader = this->shader.at(pipeline.at("shader"));
+
+        if (pipeline.at("color_pixel_format") != "CPF_SDR") cpf = MTL::PixelFormat::PixelFormatRGBA16Float;
+        if (pipeline.at("depth_pixel_format") != "DPF_HIGH") dpf = MTL::PixelFormat::PixelFormatDepth16Unorm;
+
+        this->pipeline.emplace_back(
+            std::make_unique<Pipeline>(
+                device,
+                cpf,
+                dpf,
+                vd->descriptor,
+                shader->vert,
+                shader->frag,
+                error
+            )
+        );
+    }
+}
+
+void MetalRenderer::LoadDepthStencil()
+{
+    this->depthStencil = std::make_unique<DepthStencil>(device);
+}
+
+void MetalRenderer::LoadSamplers()
+{
+    this->sampler.emplace_back(
+        std::make_unique<Sampler>(
+            device
+        )
+    );
 }
 
 void MetalRenderer::UpdateLocals()
