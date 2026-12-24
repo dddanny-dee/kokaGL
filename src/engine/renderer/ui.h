@@ -5,15 +5,21 @@
 #include "imgui_impl_sdl3.h"
 
 #include "window/window.h"
+#include "engine/runtime/framepacer.h"
+#include "engine/scene/scene.h"
 
 #include <fstream>
 
 class DearUI {
 public:
-    DearUI(Window& window, std::filesystem::path fontPath);
-    virtual ~DearUI();
+    DearUI(const DearUI&) = delete;
+    DearUI& operator=(DearUI&) = delete;
 protected:
-    Window* window;
+    DearUI(Window& window);
+    virtual ~DearUI();
+
+    std::filesystem::path fontPath = "assets/fonts/Fredoka.ttf";
+    Window& window;
 };
 
 #if(__APPLE__)
@@ -23,14 +29,18 @@ protected:
     class MetalRenderer;
     class DearUIMetal : public DearUI {
     public:
-        DearUIMetal(Window& window, std::filesystem::path fontPath, MetalRenderer& renderer);
-        void NewFrame();
-        void Begin();
-        void EndFrame();
-        ImDrawData* DrawData();
-        ~DearUIMetal();
+        DearUIMetal(Window& window, MetalRenderer& renderer);
 
-        MTL::RenderPassDescriptor* rpd;
+        void NewFrame();
+        void Begin(Framepacer& framepacer, Scene& scene);
+        void EndFrame();
+        
+        ~DearUIMetal();
+    private:
+        MetalRenderer* renderer;
+        MTL::CommandBuffer* cmdb = nullptr;
+        MTL::RenderPassDescriptor* rpd = nullptr;
+        MTL::RenderCommandEncoder* encoder = nullptr;
     };
 #else
     #include "imgui_impl_opengl3.h"

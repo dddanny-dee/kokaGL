@@ -1,12 +1,13 @@
 #include "metalrenderer.h"
+
 #include <cassert>
 #include <print>
 
 MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path) : 
 device(*instance.device)
 {
-    std::println("{}", std::string(path));
-    if (!std::filesystem::exists(path)) throw std::runtime_error("Renderer configuration not found");
+    std::println("(Render) Config file: {}", std::string(path));
+    if (!std::filesystem::exists(path)) throw std::runtime_error("(Render) Configuration not found");
     file.open(path);
     source = nlohmann::ordered_json::parse(file);
     file.close();
@@ -47,7 +48,7 @@ float MetalRenderer::FbHeight() const
     return fbSize.height;
 }
 
-PrimitiveHandles MetalRenderer::AllocatePrimitive(ProgressR::Primitive::PBR& primitive)
+PrimitiveHandles MetalRenderer::AllocatePrimitive(const ProgressR::Primitive::PBR& primitive)
 {
     PrimitiveHandles handles;
 
@@ -94,10 +95,10 @@ void MetalRenderer::BeginFrame()
     assert(commandBuffer == nullptr && "Attempted to create new command buffer when not null. Maybe missing EndFrame?");
 
     drawPool = NS::AutoreleasePool::alloc()->init();
-    drawable = windowSurface->layer->nextDrawable();
+    windowDrawable = windowSurface->layer->nextDrawable();
     commandBuffer = instance.cmdq->commandBuffer();
 
-    primitivePass->setRenderTarget(drawable);
+    primitivePass->setRenderTarget(windowDrawable);
     primitiveEncoder = commandBuffer->renderCommandEncoder(primitivePass->descriptor);
 }
 
@@ -105,7 +106,7 @@ void MetalRenderer::EndFrame()
 {
     assert(drawPool != nullptr && "Attempted to delete null command buffer. Maybe missing BeginFrame?");
 
-    commandBuffer->presentDrawable(drawable);
+    commandBuffer->presentDrawable(windowDrawable);
     commandBuffer->commit();
     commandBuffer->waitUntilCompleted();
     drawPool->release();
@@ -114,6 +115,14 @@ void MetalRenderer::EndFrame()
 
     UpdateLocals();
 }
+
+NLOHMANN_JSON_SERIALIZE_ENUM(BindingSlot, {
+    {BindingSlot::Invalid, nullptr},
+    {BindingSlot::Camera, "CAMERA"},
+    {BindingSlot::Model, "MODEL"},
+    {BindingSlot::Window, "WINDOW"},
+    {BindingSlot::Light, "LIGHTS"}
+})
 
 void MetalRenderer::EncodePrimitive(
     const PrimitiveHandles &handle,
@@ -136,6 +145,8 @@ void MetalRenderer::EncodePrimitive(
             primitiveEncoder->setVertexBytes(&cameraUniform, sizeof(cameraUniform), uvb.buffer);
         } else if (uvb.type == BindingSlot::Window) {
             primitiveEncoder->setVertexBytes(&windowUniform, sizeof(windowUniform), uvb.buffer);
+        } else if (uvb.type == BindingSlot::Light) {
+            primitiveEncoder->setVertexBytes(&lightUniforms, sizeof(lightUniforms), uvb.buffer);
         }
     }
 
@@ -146,6 +157,8 @@ void MetalRenderer::EncodePrimitive(
             primitiveEncoder->setFragmentBytes(&cameraUniform, sizeof(cameraUniform), ufb.buffer);
         } else if (ufb.type == BindingSlot::Window) {
             primitiveEncoder->setFragmentBytes(&windowUniform, sizeof(windowUniform), ufb.buffer);
+        } else if (ufb.type == BindingSlot::Light) {
+            primitiveEncoder->setFragmentBytes(&lightUniforms, sizeof(lightUniforms), ufb.buffer);
         }
     }
 
@@ -183,13 +196,18 @@ void MetalRenderer::SetWindowUniforms(const ProgressR::Uniform::Window& uniform)
     windowUniform = uniform;
 }
 
+void MetalRenderer::SetLightUniforms(const std::array<ProgressR::Uniform::Light,4>& uniform)
+{
+    lightUniforms = uniform;
+}
+
 void MetalRenderer::LoadShaders()
 {
     for (const auto& shader : source.at("shaders"))
     {
         ShaderBindings shaderBinding;
         std::string name = (shaderPath / shader.at("name").get<std::string>()).string();
-        std::println("{}", name);
+        if (!std::filesystem::exists(name)) std::println("(Render) Shader source doesn't exist: {}", name);
         std::string vertFn = shader.at("vertex_function");
         std::string fragFn = shader.at("fragment_function");
         shaderBinding.vertexStageIn = shader.at("vertex_stage_in");
@@ -242,7 +260,7 @@ void MetalRenderer::LoadPipelines()
                 vd->descriptor,
                 shader->vert,
                 shader->frag,
-                error
+                &error
             )
         );
     }

@@ -123,8 +123,8 @@ target_sources(kokaGL PRIVATE
     src/engine/runtime/framepacer.cpp
     # src/engine/runtime/messagebuffer.cpp
     # src/engine/runtime/texturecache.cpp
-    src/engine/runtime/slotmap.cpp
-    src/engine/renderer/renderinterface.cpp
+    # src/engine/runtime/slotmap.cpp
+    # src/engine/renderer/renderinterface.cpp
     src/engine/renderer/ui.cpp
 )
 

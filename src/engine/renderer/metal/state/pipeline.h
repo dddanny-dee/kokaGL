@@ -12,7 +12,7 @@ public:
         MTL::VertexDescriptor* vd,
         MTL::Function* vert,
         MTL::Function* frag,
-        NS::Error* error
+        NS::Error** error
     );
     ~Pipeline();
 

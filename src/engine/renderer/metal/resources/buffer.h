@@ -8,11 +8,14 @@
 class Buffer {
 public:
     // Ideal for index
-    Buffer(MTL::Device& device, uint32_t* data, NS::UInteger count);
+    Buffer(MTL::Device& device, const uint32_t* data, NS::UInteger count);
     // Ideal for vertex, but good luck getting a count out of this.
-    Buffer(MTL::Device& device, void* data, uint32_t byteCount);
+    Buffer(MTL::Device& device, const void* data, uint32_t byteCount);
 
     ~Buffer();
+
+    Buffer(const Buffer&) = delete;
+    Buffer& operator=(const Buffer&) = delete;
 
     MTL::Buffer* buffer;
 };

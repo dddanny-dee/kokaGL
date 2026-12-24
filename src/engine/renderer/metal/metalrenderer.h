@@ -1,7 +1,6 @@
 #ifndef METAL_RENDERER_H
 #define METAL_RENDERER_H
 
-#include "engine/renderer/ui.h"
 #include "engine/renderer/metal/context/surface.h"
 #include "engine/renderer/metal/pass/renderpass.h"
 #include "engine/renderer/metal/pass/attachment.h"
@@ -13,43 +12,16 @@
 #include "engine/renderer/metal/state/depthstencil.h"
 
 #include "formats/uniforms.hpp"
+#include "formats/vertex.hpp"
 
-#include "engine/scene/scene.h"
+#include "formats/primitive.hpp"
 
-#include "nlohmann/json.hpp"
+#include "engine/renderer/uniformbindings.hpp"
 
 #include <vector>   
 #include <filesystem>
 #include <fstream>
 #include <array>
-
-enum class BindingSlot : uint32_t
-{
-    Model  = 1,
-    Camera = 2,
-    Window  = 3,
-    Invalid = 0
-};
-
-NLOHMANN_JSON_SERIALIZE_ENUM(BindingSlot, {
-    {BindingSlot::Invalid, nullptr},
-    {BindingSlot::Camera, "CAMERA"},
-    {BindingSlot::Model,  "MODEL"},
-    {BindingSlot::Window,  "WINDOW"}
-})
-
-struct UniformBindings {
-    BindingSlot type = BindingSlot::Invalid;
-    uint32_t buffer = 0;
-};
-
-struct ShaderBindings {
-    uint32_t vertexStageIn = 0;
-    std::array<uint32_t, 3> vertexBuffer = {0,0,0};
-    std::array<UniformBindings, 4> vertexUniform;
-    std::array<UniformBindings, 4> fragmentUniform;
-    std::array<uint32_t, 4> sampler = {0,0,0,0};
-};
 
 struct PrimitiveHandles {
     uint32_t vertex = 0;
@@ -59,21 +31,23 @@ struct PrimitiveHandles {
 
 class MetalRenderer {
 public:
+    friend class DearUIMetal;
+
     MetalRenderer(WindowMetal& window, std::filesystem::path path);
-
-    PrimitiveHandles AllocatePrimitive(ProgressR::Primitive ::PBR& primitive);
-
-    void BeginFrame();
-    void EndFrame();
-    
-    void EncodePrimitive(
-        const PrimitiveHandles& primitive,
-        const glm::mat4 &modelMat
-    );
-    void EndEncode();
+    ~MetalRenderer() = default;
+    MetalRenderer(const MetalRenderer&) = delete;
+    MetalRenderer& operator=(const MetalRenderer&) = delete;
 
     void SetCameraUniforms(const ProgressR::Uniform::Camera& uniform);
     void SetWindowUniforms(const ProgressR::Uniform::Window& uniform);
+    void SetLightUniforms(const std::array<ProgressR::Uniform::Light,4>& uniform);
+
+    void BeginFrame();
+    void EndFrame();
+
+    PrimitiveHandles AllocatePrimitive(const ProgressR::Primitive::PBR& primitive);
+    void EncodePrimitive(const PrimitiveHandles& primitive, const glm::mat4 &modelMat);
+    void EndEncode();
 
     float FbWidth() const;
     float FbHeight() const;
@@ -81,17 +55,13 @@ public:
     MetalInstance instance;
     MTL::Device& device;
 
-    NS::Error* error = nullptr;
-
-    std::unique_ptr<Renderpass> primitivePass;
-    MTL::CommandBuffer* commandBuffer = nullptr;
-    MTL::RenderCommandEncoder* primitiveEncoder = nullptr;
-
 private:
     std::filesystem::path path;
     std::ifstream file;
     nlohmann::json source;
     std::filesystem::path shaderPath;
+    
+    NS::Error* error = nullptr;
 
     std::unique_ptr<Surface> windowSurface;
     std::unique_ptr<VertexDescriptor> vd;
@@ -109,24 +79,26 @@ private:
     void LoadSamplers();
     std::vector<std::unique_ptr<Sampler>> sampler;
 
-
     std::vector<std::unique_ptr<Buffer>> vertex;
     std::vector<std::unique_ptr<Buffer>> index;
     std::vector<std::unique_ptr<Texture>> texture;
 
+    std::unique_ptr<Renderpass> primitivePass;
     std::unique_ptr<DepthAttachment> primitiveDepth;
-
     std::unique_ptr<Renderpass> shadowPass;
 
-    NS::AutoreleasePool* drawPool;
-    // Window's framebuffer
-    CA::MetalDrawable* drawable;
+    NS::AutoreleasePool* drawPool = nullptr;
+    CA::MetalDrawable* windowDrawable = nullptr;
+    MTL::CommandBuffer* commandBuffer = nullptr;
+    
+    MTL::RenderCommandEncoder* primitiveEncoder = nullptr;
 
     void UpdateLocals();
     
     CGSize fbSize = {0,0};
     ProgressR::Uniform::Camera cameraUniform;
     ProgressR::Uniform::Window windowUniform;
+    std::array<ProgressR::Uniform::Light, 4> lightUniforms;
 };
 
 #endif

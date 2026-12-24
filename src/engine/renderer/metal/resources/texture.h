@@ -7,7 +7,7 @@
 
 class Texture {
 public:
-    Texture(MTL::Device& device, unsigned char* data, uint32_t width, uint32_t height);
+    Texture(MTL::Device& device, const unsigned char* data, uint32_t width, uint32_t height);
     ~Texture();
 
     MTL::Texture* texture;

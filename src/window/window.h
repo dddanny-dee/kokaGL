@@ -3,26 +3,22 @@
 
 #include "SDL3/SDL.h"
 
-#include <stdexcept>
-
 class Window {
 public:
-    SDL_Window* Get() const;
-    SDL_Event& Event();
-
-    void PollEvents();
+    SDL_Window* Get();
+    void PollEvents();  
     void SetVSync(bool state);
     void SetTitle(const char* title);
     void SetFullscreen(bool state);
     void SetRunning(bool state);
-    
+
+    const SDL_Event& Event() const;
     bool Running() const;
     bool Focused() const;
-
     int Width() const;
     int Height()  const;
-    int CursorPosX() const;
-    int CursorPosY() const;
+    float CursorX() const;
+    float CursorY() const;
 
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
@@ -32,14 +28,12 @@ protected:
 
     SDL_Window* window = NULL;
     SDL_Event event;
-
-    const int minWidth = 320;
-    const int minHeight = 240;
-
+    int minWidth = 320;
+    int minHeight = 240;
     int width = 0;
     int height = 0;
-    float cursorPosX = 0;
-    float cursorPosY = 0;
+    float cursorX = 0;
+    float cursorY = 0;   
     bool shouldRun = true;
     bool focused = true;
 };
