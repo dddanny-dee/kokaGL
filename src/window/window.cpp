@@ -2,11 +2,16 @@
 
 #include <filesystem>
 
+SDL_Window *Window::Get()
+{
+    return this->window;
+}
+
 void Window::PollEvents()
 {
     SDL_PollEvent(&event);
     SDL_GetWindowSize(window, &width, &height);
-    SDL_GetMouseState(&cursorPosX, &cursorPosY);
+    SDL_GetMouseState(&cursorX, &cursorY);
 
     if (event.type == SDL_EVENT_WINDOW_FOCUS_GAINED) {
         focused = true;
@@ -35,12 +40,7 @@ void Window::SetRunning(bool state)
     shouldRun = state;
 }
 
-SDL_Window *Window::Get() const
-{
-    return window;
-}
-
-SDL_Event& Window::Event()
+const SDL_Event& Window::Event() const
 {
     return event;
 }
@@ -65,14 +65,14 @@ int Window::Height() const
     return height;
 }
 
-int Window::CursorPosX() const
+float Window::CursorX() const
 {
-    return cursorPosX;
+    return cursorX;
 }
 
-int Window::CursorPosY() const
+float Window::CursorY() const
 {
-    return cursorPosY;
+    return cursorY;
 }
 
 Window::~Window()

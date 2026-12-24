@@ -2,19 +2,16 @@
 
 #include <fstream>
 #include <sstream>
-#include <cassert>
 #include <print>
 
 Shader::Shader(
     MTL::Device& device,
-    std::filesystem::path shaderPath,
+    std::filesystem::path path,
     const char* vertName,
     const char* fragName,
     NS::Error** error)
 {
-    // if (!std::filesystem::exists(shaderPath)) std::println("Shader not found: {}", shaderPath);
-
-    std::ifstream file(shaderPath);
+    std::ifstream file(path);
     std::stringstream ss;
     ss << file.rdbuf();
     std::string src = ss.str();

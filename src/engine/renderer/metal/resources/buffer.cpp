@@ -1,11 +1,11 @@
 #include "buffer.h"
 
-Buffer::Buffer(MTL::Device &device, uint32_t* data, NS::UInteger count)
+Buffer::Buffer(MTL::Device &device, const uint32_t* data, NS::UInteger count)
 {
     buffer = device.newBuffer(data, count * sizeof(uint32_t), MTL::ResourceStorageModeShared);
 }
 
-Buffer::Buffer(MTL::Device &device, void* data, uint32_t byteCount)
+Buffer::Buffer(MTL::Device &device, const void* data, uint32_t byteCount)
 {
     buffer = device.newBuffer(data, byteCount, MTL::ResourceStorageModeShared);
 }

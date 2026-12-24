@@ -17,30 +17,39 @@
                 {
                     "type": "CAMERA",
                     "buffer": 2
-                },
-                {
-                    "type": "WINDOW",
-                    "buffer": 3
                 }
             ],
             "fragment_uniforms": [
                 {
-                    "type": "WINDOW",
-                    "buffer": 1
+                    "type": "LIGHTS",
+                    "buffer": 0
+                },
+                {
+                    "type": "CAMERA",
+                    "buffer": 2
                 }
             ],
             "samplers": [
                 {
-                    "type": "SAMPLER_DEFAULT", "sampler": 0 
+                    "type": "SAMPLER_DEFAULT",
+                    "sampler": 0 
                 }
             ]
-        }
+        }   
     ],
+
     "pipelines": [
         {
             "color_pixel_format": "CPF_SDR",
             "depth_pixel_format": "DPF_HIGH",
             "shader": 0
+        }   
+    ],
+
+    "renderpass": [
+        {
+            "pipeline": 0,
+            "clear_color": "white"
         }
     ]
-}
+}   

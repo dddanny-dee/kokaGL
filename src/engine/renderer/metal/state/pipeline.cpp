@@ -1,6 +1,14 @@
 #include "pipeline.h"
 
-Pipeline::Pipeline(MTL::Device& device, MTL::PixelFormat cpf, MTL::PixelFormat dpf, MTL::VertexDescriptor* vd, MTL::Function* vert, MTL::Function* frag, NS::Error* error)
+Pipeline::Pipeline(
+    MTL::Device& device,
+    MTL::PixelFormat cpf,
+    MTL::PixelFormat dpf,
+    MTL::VertexDescriptor* vd,
+    MTL::Function* vert,
+    MTL::Function* frag,
+    NS::Error** error
+)
 {
     MTL::RenderPipelineDescriptor* rpds = MTL::RenderPipelineDescriptor::alloc()->init();
     rpds->colorAttachments()->object(0)->setPixelFormat(cpf);
@@ -9,7 +17,7 @@ Pipeline::Pipeline(MTL::Device& device, MTL::PixelFormat cpf, MTL::PixelFormat d
     rpds->setVertexFunction(vert);
     rpds->setFragmentFunction(frag);
 
-    state = device.newRenderPipelineState(rpds, &error);
+    state = device.newRenderPipelineState(rpds, error);
 
     rpds->release();
 }

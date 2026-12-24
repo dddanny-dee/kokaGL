@@ -9,8 +9,6 @@
 #include "engine/runtime/framepacer.h"
 #include "engine/scene/scene.h"
 
-#include "engine/renderer/ui.h"
-
 int main(int argc, char *argv[]) {
 
     SDL_Init(SDL_INIT_VIDEO);
@@ -22,8 +20,8 @@ int main(int argc, char *argv[]) {
 
     Framepacer framepacer;
     PlatformRenderer renderer(window, "load/metal.json");
-    PlatformUI ui(window, "assets/fonts/Fredoka.ttf", renderer);
-    Input input(window);
+    PlatformUI ui(window, renderer);
+    Input input(window, "load/input.json");
     
     std::vector<std::vector<PrimitiveHandles>> handles;
     for (auto& model : scene.ModelList()) {
@@ -34,13 +32,24 @@ int main(int argc, char *argv[]) {
         handles.push_back(primitives);
     }
 
+    std::array<ProgressR::Uniform::Light,4> lights;
+    for (int i = 0; i < scene.LampList().size(); ++i) {
+        ProgressR::Uniform::Light light;
+        const auto& color = scene.LampList().at(i)->Color();
+        const auto& position = scene.LampList().at(i)->Position();
+        light.color_draw = color; 
+        light.pos_type = {position, 0.f};
+        lights.at(i) = light;
+    }
+    renderer.SetLightUniforms(lights);
+
 	while (window.Running())
 	{
         framepacer.Start();
 
 		window.PollEvents();
 
-		input.UpdateCamera(*scene.CameraList().at(0), framepacer.DeltaTime());
+		input.UpdateCamera(window.Event(), *scene.CameraList().at(0), framepacer.DeltaTime());
 
         if (window.Focused()) {
             ProgressR::Uniform::Camera cameraUniforms = {
@@ -52,8 +61,8 @@ int main(int argc, char *argv[]) {
             renderer.SetCameraUniforms(cameraUniforms);
 
             ProgressR::Uniform::Window windowUniforms = {
-                input.cursorX,
-                input.cursorY,
+                window.CursorX(),
+                window.CursorY(),
                 static_cast<uint32_t>(framepacer.Time()),
                 0,
                 renderer.FbWidth(),
@@ -71,70 +80,12 @@ int main(int argc, char *argv[]) {
                         );
                     }
                 }
-                
+               
+                /*
                 ui.NewFrame();
-                    if (ImGui::BeginMainMenuBar()) {
-                        if (ImGui::BeginMenu("File")) {
-                            if (ImGui::MenuItem("Purge Models")) {
-                                scene.PurgeModels();
-                            }
-                            ImGui::EndMenu();
-                        }
-                        if (ImGui::BeginMenu("Window")) {
-                            // ui.SubmitWindowDimensionStats();
-                            // ui.SubmitWindowFullscreenToggle();
-                            // ui.SubmitWindowVsyncToggle();
-                            // ImGui::Separator();
-                            // ui.SubmitFramepacerStats(framepacer);
-                            // ui.SubmitFramepacerEnterTargetFPS(framepacer);
-                            ImGui::Text("FPS: %.2f",
-                                framepacer.AvgFPS()
-                            );
-                            if (ImGui::Button("VSync On")) {
-                                window.SetVSync(true);
-                            }
-                            if (ImGui::Button("VSync Off")) {
-                                window.SetVSync(false);
-                            }
-                            ImGui::EndMenu();
-                        }
-                        if (ImGui::BeginMenu("Models")) {
-                            /*
-                            for (const auto& model : scene.ModelList()) {
-                                ImGui::PushID(model.get());
-                                if (ImGui::BeginMenu(model->name.c_str())) {
-                                    ImGui::Checkbox("Draw", &model->wantsToBeDrawn);
-                                    ImGui::EndMenu();
-                                }
-                                ImGui::PopID();
-                            }
-                            */
-                            ImGui::EndMenu();
-                        }
-                        if (ImGui::BeginMenu("Cameras")) {
-                            /*
-                            int cameraCount = 0;
-                            for (const auto& camera : scene.GetCameraList()) {
-                                ++cameraCount;
-                                std::string label = "Camera " + std::to_string(cameraCount);
-                                if (ImGui::BeginMenu(label.c_str())) {
-                                    ui.SubmitCameraStats(*camera); // Changed from GetPrimaryCamera()
-                                    ImGui::Separator();
-                                    ui.SubmitCameraEnterPlanes(*camera);
-                                    ImGui::EndMenu();
-                                }
-                            }
-                            */
-                            ImGui::EndMenu();
-                        }
-                        if (ImGui::BeginMenu("Lights")) {
-                            ImGui::EndMenu();
-                        }
-                        ImGui::EndMainMenuBar();
-                    }
+                ui.Begin(framepacer, scene);
                 ui.EndFrame();
-
-                ImGui_ImplMetal_RenderDrawData(ui.DrawData(), renderer.commandBuffer, renderer.primitiveEncoder);
+                */
 
             renderer.EndEncode();
             renderer.EndFrame();

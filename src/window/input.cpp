@@ -1,19 +1,36 @@
 #include "input.h"
 
-Input::Input(Window &window)
+#include <print>
+
+Input::Input(Window& window, std::filesystem::path path) : window(window)
 {
-	this->window = &window;
-	this->event = &window.Event();
+	if (!std::filesystem::exists(path)) {
+		// std::println("(UI) Input bindings not found: {}", path);
+		throw std::runtime_error("");
+	};
+	file.open(path);
+	source = nlohmann::ordered_json::parse(file);
+	file.close();
+	mouseSensitivity = source.at("mouse_sensitivity");
+	touchpadSensitivity = source.at("touchpad_sensitivity");
 }
 
-void Input::UpdateCamera(Camera &camera, const float dt)
+void Input::UpdateWindow(Window &window)
 {
-	SDL_GetMouseState(&cursorX, &cursorY);
-	keys = SDL_GetKeyboardState(nullptr);
+	const bool* keys = SDL_GetKeyboardState(nullptr);
 
 	if (keys[SDL_SCANCODE_ESCAPE]) {
-		window->SetRunning(false);
+		window.SetRunning(false);
 	}
+}
+
+void Input::UpdateCamera(const SDL_Event& event, Camera &camera, const float dt)
+{
+
+	const bool* keys = SDL_GetKeyboardState(nullptr);
+
+	SDL_GetMouseState(&cursorX, &cursorY);
+	keys = SDL_GetKeyboardState(nullptr);
 
 	if (keys[SDL_SCANCODE_E]) {
 		camera.AddPosition(camera.LocalAxis({0.f, 0.f, -1.f}) * dt * movementSpeed);
@@ -50,14 +67,14 @@ void Input::UpdateCamera(Camera &camera, const float dt)
 	double scrollX = 0;
     double scrollY = 0;
 
-	if (event->type == SDL_EVENT_MOUSE_WHEEL) {
-		scrollX = event->wheel.x;
-		scrollY = event->wheel.y;
+	if (event.type == SDL_EVENT_MOUSE_WHEEL) {
+		scrollX = event.wheel.x;
+		scrollY = event.wheel.y;
 	}
 
     if (scrollX != 0.0) {
-        float yaw = scrollX * trackpadSensitivity;
-        float pitch = -scrollY * trackpadSensitivity;
+        float yaw = scrollX * touchpadSensitivity;
+        float pitch = -scrollY * touchpadSensitivity;
         glm::quat qYaw = glm::angleAxis((float)yaw, glm::vec3(0.f,1.f,0.f));
         glm::quat qPitch = glm::angleAxis((float)pitch, glm::vec3(1.f,0.f,0.f));
         camera.SetOrientation(qYaw * camera.Orientation() * qPitch);

@@ -1,0 +1,33 @@
+{
+    "mouse_sensitivity": 0.001,
+    "touchpad_sensitivity": 0.025,
+    "camera": {
+        "movement_speed": 10,
+        "move_up": {
+            "key": "SPACE"
+        },
+        "move_down": {
+            "key": "SHIFT"
+        },
+        "move_left": {
+            "key": "S"
+        },
+        "move_right": {
+            "key": "F"
+        },
+        "move_forward": {
+            "key": "E"
+        },
+        "move_back": {
+            "key": "D"
+        },
+        "look_x": {
+            "mouse": "x",
+            "scroll": "x"
+        },
+        "look_y": {
+            "mouse": "y",
+            "scroll": "y"
+        }
+    }
+}

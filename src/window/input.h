@@ -5,23 +5,33 @@
 
 #include "engine/scene/scene.h"
 
+#include "nlohmann/json.hpp"
+#include <filesystem>
+#include <fstream>
+
 class Input {
 public:
-    Input(Window& window);
-    void UpdateCamera(Camera& camera, const float dt);
+    Input(Window& window, std::filesystem::path path);
+    ~Input() = default;
 
-    float cursorX;
-    float cursorY;
-    private:
+    void UpdateWindow(Window& window);
+    void UpdateCamera(const SDL_Event& window, Camera& camera, const float dt);
 
-    Window* window;
+    Input(const Input&) = delete;
+    Input& operator=(const Input&) = delete;
+private:
+    Window& window;
     SDL_Event* event;
 
-    const bool* keys = nullptr;
+    std::filesystem::path path;
+    std::ifstream file;
+    nlohmann::ordered_json source;
 
-    float movementSpeed = 10.f;
-    double mouseSensitivity = 0.001f;
-    double trackpadSensitivity = 0.025f;
+    float cursorX = 0;
+    float cursorY = 0;
+    double mouseSensitivity = 0;
+    double touchpadSensitivity = 0;
+    float movementSpeed = 0;
 };
 
 #endif

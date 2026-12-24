@@ -1,6 +1,6 @@
 #include "texture.h"
 
-Texture::Texture(MTL::Device &device, unsigned char *data, uint32_t width, uint32_t height)
+Texture::Texture(MTL::Device &device, const unsigned char *data, uint32_t width, uint32_t height)
 {
     MTL::TextureDescriptor* txd = MTL::TextureDescriptor::alloc()->init();
     txd->setPixelFormat(MTL::PixelFormat::PixelFormatRGBA8Unorm);

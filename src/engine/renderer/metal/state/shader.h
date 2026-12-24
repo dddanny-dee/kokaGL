@@ -7,15 +7,17 @@
 
 class Shader {
 public:
-    // Creates from source
     Shader(
         MTL::Device& device,
-        std::filesystem::path shaderPath,
+        std::filesystem::path path,
         const char* fragName,
         const char* vertName,
         NS::Error** error
     );
     ~Shader();
+
+    Shader(const Shader&) = delete;
+    Shader& operator=(const Shader&) = delete;
 
     MTL::Library* library = nullptr;
     MTL::Function* vert = nullptr;
