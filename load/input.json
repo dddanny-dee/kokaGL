@@ -1,13 +1,21 @@
 {
     "mouse_sensitivity": 0.001,
     "touchpad_sensitivity": 0.025,
+    "movement_speed": 10,
+    "window": {
+        "close": {
+            "key": "Escape"
+        },
+        "fullscreen_toggle": {
+            "key": "F11"
+        }
+    },
     "camera": {
-        "movement_speed": 10,
         "move_up": {
-            "key": "SPACE"
+            "key": "Space"
         },
         "move_down": {
-            "key": "SHIFT"
+            "key": "Left Shift"
         },
         "move_left": {
             "key": "S"
@@ -17,8 +25,8 @@
         },
         "move_forward": {
             "key": "E"
-        },
-        "move_back": {
+        },  
+        "move_backward": {
             "key": "D"
         },
         "look_x": {

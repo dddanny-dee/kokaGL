@@ -1,83 +1,104 @@
 #include "input.h"
 
+#include <fstream>
 #include <print>
 
-Input::Input(Window& window, std::filesystem::path path) : window(window)
+Input::Input(std::filesystem::path path)
+{
+	this->path = path;
+	ReloadBindings();
+}
+
+// TODO: Key accumulator per frame	
+void Input::Update(const Event& event)
+{
+	// event.Keys()
+}
+
+void Input::ReloadBindings()
 {
 	if (!std::filesystem::exists(path)) {
-		// std::println("(UI) Input bindings not found: {}", path);
-		throw std::runtime_error("");
+		std::println("(UI) Input bindings not found: {}", std::string(path));
 	};
+	
+	std::ifstream file;
 	file.open(path);
+	nlohmann::ordered_json source;
 	source = nlohmann::ordered_json::parse(file);
 	file.close();
+
 	mouseSensitivity = source.at("mouse_sensitivity");
 	touchpadSensitivity = source.at("touchpad_sensitivity");
+	movementSpeed = source.at("movement_speed");
+
+	auto key = [](const nlohmann::ordered_json& section, const char* action) {
+		auto name = section.at(action).at("key").get<std::string>();
+		SDL_Scancode code = SDL_GetScancodeFromName(name.c_str());
+		if (code == SDL_SCANCODE_UNKNOWN) std::println("(Input) Unknown key '{}' for {}", name, action);
+		return code;
+	};
+
+	auto& window = source.at("window");
+	windowBindings.close = key(window, "close");
+	windowBindings.fullscreenToggle = key(window, "fullscreen_toggle");
+
+	auto& camera = source.at("camera");
+	cameraBindings.moveUp = key(camera, "move_up");
+	cameraBindings.moveDown = key(camera, "move_down");
+	cameraBindings.moveLeft = key(camera, "move_left");
+	cameraBindings.moveRight = key(camera, "move_right");
+	cameraBindings.moveForward = key(camera, "move_forward");
+	cameraBindings.moveBackward = key(camera, "move_backward");
 }
 
-void Input::UpdateWindow(Window &window)
+void Input::PropagateWindow(const Event& event, Window& window)
 {
-	const bool* keys = SDL_GetKeyboardState(nullptr);
+	auto keys = event.Keys();
 
-	if (keys[SDL_SCANCODE_ESCAPE]) {
-		window.SetRunning(false);
+	if (keys[windowBindings.close]) {
+		window.Close();
+	}
+
+	if (keys[windowBindings.fullscreenToggle]) {
+		window.ToggleFullscreen();
 	}
 }
 
-void Input::UpdateCamera(const SDL_Event& event, Camera &camera, const float dt)
+void Input::PropagateCameraMove(const Event& event, Camera &camera, const float dt)
 {
+	auto keys = event.Keys();
 
-	const bool* keys = SDL_GetKeyboardState(nullptr);
-
-	SDL_GetMouseState(&cursorX, &cursorY);
-	keys = SDL_GetKeyboardState(nullptr);
-
-	if (keys[SDL_SCANCODE_E]) {
-		camera.AddPosition(camera.LocalAxis({0.f, 0.f, -1.f}) * dt * movementSpeed);
-	}
-
-	if (keys[SDL_SCANCODE_D]) {
-		camera.AddPosition(camera.LocalAxis({0.f, 0.f, 1.f}) * dt * movementSpeed);
-	}
-
-	if (keys[SDL_SCANCODE_S]) {
-		camera.AddPosition(camera.LocalAxis({-1.f, 0.f, 0.f}) * dt * movementSpeed);
-	}
-
-	if (keys[SDL_SCANCODE_F]) {
-		camera.AddPosition(camera.LocalAxis({1.f, 0.f, 0.f}) * dt * movementSpeed);
-	}
-
-	if (keys[SDL_SCANCODE_LSHIFT]) {
-		camera.AddPosition(camera.LocalAxis({0.f, -1.f, 0.f}) * dt * movementSpeed);
-	}
-
-	if (keys[SDL_SCANCODE_SPACE]) {
+	if (keys[cameraBindings.moveUp]) {
 		camera.AddPosition(camera.LocalAxis({0.f, 1.f, 0.f}) * dt * movementSpeed);
 	}
 
-	if (keys[SDL_SCANCODE_G]) {
-		camera.SetPosition({0.f, 0.f, 0.f});
+	if (keys[cameraBindings.moveDown]) {
+		camera.AddPosition(camera.LocalAxis({0.f, -1.f, 0.f}) * dt * movementSpeed);
 	}
 
-	if (keys[SDL_SCANCODE_H]) {
-		camera.SetEulerRotation({0.f, 0.f, 0.f});
+	if (keys[cameraBindings.moveLeft]) {
+		camera.AddPosition(camera.LocalAxis({-1.f, 0.f, 0.f}) * dt * movementSpeed);
 	}
 
-	double scrollX = 0;
-    double scrollY = 0;
-
-	if (event.type == SDL_EVENT_MOUSE_WHEEL) {
-		scrollX = event.wheel.x;
-		scrollY = event.wheel.y;
+	if (keys[cameraBindings.moveRight]) {
+		camera.AddPosition(camera.LocalAxis({1.f, 0.f, 0.f}) * dt * movementSpeed);
 	}
 
-    if (scrollX != 0.0) {
-        float yaw = scrollX * touchpadSensitivity;
-        float pitch = -scrollY * touchpadSensitivity;
-        glm::quat qYaw = glm::angleAxis((float)yaw, glm::vec3(0.f,1.f,0.f));
-        glm::quat qPitch = glm::angleAxis((float)pitch, glm::vec3(1.f,0.f,0.f));
-        camera.SetOrientation(qYaw * camera.Orientation() * qPitch);
-        return;
-    }
+	if (keys[cameraBindings.moveForward]) {
+		camera.AddPosition(camera.LocalAxis({0.f, 0.f, -1.f}) * dt * movementSpeed);
+	}
+
+	if (keys[cameraBindings.moveBackward]) {
+		camera.AddPosition(camera.LocalAxis({0.f, 0.f, 1.f}) * dt * movementSpeed);
+	}
+}
+
+void Input::PropagateCameraLook(const Event& event, Camera &camera)
+{
+	float yaw = event.MouseWheelDelta().first * touchpadSensitivity;
+	float pitch = -event.MouseWheelDelta().second * touchpadSensitivity;
+	glm::quat qYaw = glm::angleAxis((float)yaw, glm::vec3(0.f,1.f,0.f));
+	glm::quat qPitch = glm::angleAxis((float)pitch, glm::vec3(1.f,0.f,0.f));
+	camera.SetOrientation(qYaw * camera.Orientation() * qPitch);
+	return;
 }

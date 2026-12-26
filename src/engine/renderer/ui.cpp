@@ -2,16 +2,19 @@
 
 #include <cassert>
 
-DearUI::DearUI(Window& window) : window(window)
+void DearUI::SetFont(std::filesystem::path path)
+{
+    ImGuiIO& io = ImGui::GetIO();
+    if (std::filesystem::exists(path)) ImFont* font = io.Fonts->AddFontFromFileTTF(path.c_str(), 18);
+}
+
+DearUI::DearUI()
 {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
 
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = ".imgui.ini";
-    
-    if (!std::filesystem::exists(fontPath)) throw std::runtime_error("(UI) Font not found");
-    ImFont* font = io.Fonts->AddFontFromFileTTF(fontPath.c_str(), 18);
 }
 
 DearUI::~DearUI()
@@ -20,23 +23,33 @@ DearUI::~DearUI()
     ImGui::DestroyContext();
 }
 
+SDL_Window *DearUI::GetWindow(Window &window)
+{
+    return window.window;
+}
+
+SDL_Event *DearUI::GetEvent(Event &event)
+{
+    return &event.event;
+}
+
 #if(__APPLE__)
-    DearUIMetal::DearUIMetal(Window& window, MetalRenderer& renderer) : DearUI(window)
+    DearUIMetal::DearUIMetal(Window& window, MetalRenderer& renderer)
     {
         this->renderer = &renderer;
         ImGui_ImplMetal_Init(&renderer.device);
-        ImGui_ImplSDL3_InitForMetal(window.Get());
+        ImGui_ImplSDL3_InitForMetal(GetWindow(window));
     }
 
-    void DearUIMetal::NewFrame()
+    void DearUIMetal::NewFrame(Event& event)
     {
-        ImGui_ImplSDL3_ProcessEvent(&window.Event());
+        ImGui_ImplSDL3_ProcessEvent(GetEvent(event));
         ImGui_ImplMetal_NewFrame(rpd);
         ImGui_ImplSDL3_NewFrame();
         ImGui::NewFrame();
     }
 
-    void DearUIMetal::Begin(Framepacer& framepacer, Scene& scene)
+    void DearUIMetal::Begin(Window& window, Framepacer& framepacer, Scene& scene)
     {
         if (ImGui::BeginMainMenuBar()) {
             if (ImGui::BeginMenu("File")) {
@@ -125,21 +138,6 @@ DearUI::~DearUI()
         ImGui::CreateContext();
         ImGui_ImplOpenGL3_Init();
         ImGui_ImplSDL3_InitForOpenGL(window.Get(), window.Context());
-    }
-
-    void DearUIOpenGL::NewFrame()
-    {
-
-    }
-
-    void DearUIOpenGL::Begin()
-    {
-
-    }
-
-    void DearUIOpenGL::EndFrame()
-    {
-
     }
 
     DearUIOpenGL::~DearUIOpenGL()
