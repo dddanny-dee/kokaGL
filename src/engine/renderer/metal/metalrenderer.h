@@ -34,10 +34,13 @@ public:
     friend class DearUIMetal;
 
     MetalRenderer(WindowMetal& window, std::filesystem::path path);
-    ~MetalRenderer() = default;
     MetalRenderer(const MetalRenderer&) = delete;
     MetalRenderer& operator=(const MetalRenderer&) = delete;
+    MetalRenderer(MetalRenderer&&) = delete;
+    MetalRenderer& operator=(MetalRenderer&&) = delete; 
+    ~MetalRenderer() = default;
 
+    void Update(uint32_t width, uint32_t height);
     void SetCameraUniforms(const ProgressR::Uniform::Camera& uniform);
     void SetWindowUniforms(const ProgressR::Uniform::Window& uniform);
     void SetLightUniforms(const std::array<ProgressR::Uniform::Light,4>& uniform);
@@ -48,19 +51,13 @@ public:
     PrimitiveHandles AllocatePrimitive(const ProgressR::Primitive::PBR& primitive);
     void EncodePrimitive(const PrimitiveHandles& primitive, const glm::mat4 &modelMat);
     void EndEncode();
-
-    float FbWidth() const;
-    float FbHeight() const;
-
-    MetalInstance instance;
-    MTL::Device& device;
-
 private:
     std::filesystem::path path;
-    std::ifstream file;
     nlohmann::json source;
     std::filesystem::path shaderPath;
     
+    MetalInstance instance;
+    MTL::Device* device;
     NS::Error* error = nullptr;
 
     std::unique_ptr<Surface> windowSurface;
@@ -93,7 +90,7 @@ private:
     
     MTL::RenderCommandEncoder* primitiveEncoder = nullptr;
 
-    void UpdateLocals();
+    void ReallocateDepthAttatchments(uint32_t width, uint32_t height);
     
     CGSize fbSize = {0,0};
     ProgressR::Uniform::Camera cameraUniform;

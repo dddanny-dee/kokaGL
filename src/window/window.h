@@ -21,6 +21,8 @@ public:
     bool Focused() const;
     int Width() const;
     int Height()  const;
+    float PixelWidth() const;
+    float PixelHeight() const;
     float CursorX() const;
     float CursorY() const;
 protected:
@@ -43,6 +45,7 @@ protected:
 
     int width = 0;
     int height = 0;
+    float scale = 0;
     float cursorX = 0;
     float cursorY = 0;
 };

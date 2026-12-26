@@ -55,30 +55,35 @@ int main(int argc, char *argv[]) {
         }
 
         if (window.Focused()) {
+
             framepacer.Start();
 
             input.PropagateWindow(event, window);
             input.PropagateCameraMove(event, scene.PrimaryCamera(), framepacer.DeltaTime());
             input.PropagateCameraLook(event, scene.PrimaryCamera());
 
+            renderer.Update(window.PixelWidth(), window.PixelHeight());
+
             ProgressR::Uniform::Camera cameraUniforms = {
                 scene.PrimaryCamera().View(),
-                scene.PrimaryCamera().Projection(renderer.FbWidth(), renderer.FbHeight()),
+                scene.PrimaryCamera().Projection(window.PixelWidth(), window.PixelHeight()),
                 glm::mat4(1.f),
                 glm::mat4(1.f),
             };
             renderer.SetCameraUniforms(cameraUniforms);
 
+            /*
             ProgressR::Uniform::Window windowUniforms = {
                 window.CursorX(),
                 window.CursorY(),
                 static_cast<uint32_t>(framepacer.Time()),
                 0,
-                renderer.FbWidth(),
-                renderer.FbWidth()
+                static_cast<float>(window.Width()),
+                static_cast<float>(window.Height())
             };
             renderer.SetWindowUniforms(windowUniforms);
-            
+            */
+
             renderer.BeginFrame();
 
                 for (int i = 0; i < handles.size(); ++i) {
