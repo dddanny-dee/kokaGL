@@ -6,6 +6,9 @@ void Window::Update(const Event& event)
 {
     if (event.CloseRequested()) Close();
     event.FocusRequested(focused);
+
+    SDL_GetWindowSize(window, &width, &height);
+    scale = SDL_GetWindowDisplayScale(window);
 }
 
 bool Window::ShouldRun() const
@@ -52,6 +55,16 @@ int Window::Width() const
 int Window::Height() const
 {
     return height;
+}
+
+float Window::PixelWidth() const
+{
+    return width * scale;
+}
+
+float Window::PixelHeight() const
+{
+    return height * scale;
 }
 
 float Window::CursorX() const

@@ -37,7 +37,7 @@ SDL_Event *DearUI::GetEvent(Event &event)
     DearUIMetal::DearUIMetal(Window& window, MetalRenderer& renderer)
     {
         this->renderer = &renderer;
-        ImGui_ImplMetal_Init(&renderer.device);
+        ImGui_ImplMetal_Init(renderer.device);
         ImGui_ImplSDL3_InitForMetal(GetWindow(window));
     }
 

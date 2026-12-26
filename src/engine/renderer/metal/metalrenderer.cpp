@@ -3,17 +3,19 @@
 #include <cassert>
 #include <print>
 
-MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path) : 
-device(*instance.device)
+MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path)
 {
     std::println("(Render) Config file: {}", std::string(path));
     if (!std::filesystem::exists(path)) throw std::runtime_error("(Render) Configuration not found");
+    std::ifstream file;
     file.open(path);
     source = nlohmann::ordered_json::parse(file);
     file.close();
     
+    device = instance.device;
+
     shaderPath = std::filesystem::path(source.at("shader_path"));
-    windowSurface = std::make_unique<Surface>(device, window, source.at("layer_count"));
+    windowSurface = std::make_unique<Surface>(*device, window, source.at("layer_count"));
     fbSize = windowSurface->layer->drawableSize();
     vd = std::make_unique<VertexDescriptor>(0);
 
@@ -26,7 +28,7 @@ device(*instance.device)
     LoadPipelines();
 
     primitiveDepth = std::make_unique<DepthAttachment>(
-        device,
+        *device,
         fbSize.width,
         fbSize.height,
         MTL::PixelFormatDepth16Unorm
@@ -38,23 +40,13 @@ device(*instance.device)
     );
 }
 
-float MetalRenderer::FbWidth() const
-{
-    return fbSize.width;
-}
-
-float MetalRenderer::FbHeight() const
-{
-    return fbSize.height;
-}
-
 PrimitiveHandles MetalRenderer::AllocatePrimitive(const ProgressR::Primitive::PBR& primitive)
 {
     PrimitiveHandles handles;
 
     this->vertex.emplace_back(
         std::make_unique<Buffer>(
-            device,
+            *device,
             primitive.vertices.data(),
             primitive.vertices.size() * sizeof(ProgressR::Vertex::PNU)
         )
@@ -63,7 +55,7 @@ PrimitiveHandles MetalRenderer::AllocatePrimitive(const ProgressR::Primitive::PB
 
     this->index.emplace_back(
         std::make_unique<Buffer>(
-            device,
+            *device,
             primitive.indices.data(),
             primitive.indices.size()
         )
@@ -78,7 +70,7 @@ PrimitiveHandles MetalRenderer::AllocatePrimitive(const ProgressR::Primitive::PB
 
         this->texture.emplace_back(
             std::make_unique<Texture>(
-                device,
+                *device,
                 texture.bytes.data(),
                 texture.width,
                 texture.height
@@ -112,8 +104,6 @@ void MetalRenderer::EndFrame()
     drawPool->release();
 
     commandBuffer = nullptr;
-
-    UpdateLocals();
 }
 
 NLOHMANN_JSON_SERIALIZE_ENUM(BindingSlot, {
@@ -130,6 +120,7 @@ void MetalRenderer::EncodePrimitive(
 ) {
     assert(primitiveEncoder != nullptr && "Attempted to submit to unititalized encoder. Maybe missing BeginFrame?");
 
+    primitivePass->setDepthAttatchment(primitiveDepth->descriptor);
     const auto& pipelineState = this->pipeline.at(0)->state;
     const auto& shaderBinding = this->shaderBinding.at(0);
     const auto& sampler = this->sampler.at(0);
@@ -186,7 +177,24 @@ void MetalRenderer::EndEncode()
     primitiveEncoder = nullptr;
 }
 
-void MetalRenderer::SetCameraUniforms(const ProgressR::Uniform::Camera& uniform)
+void MetalRenderer::Update(uint32_t width, uint32_t height)
+{
+    windowSurface->layer->setDrawableSize(CGSize(width, height));
+
+    // ReallocateDepthAttatchments(width, height);
+    auto currSize = windowSurface->layer->drawableSize();
+    if ((fbSize .width != currSize.width) || (fbSize.height != currSize.height)) {
+        fbSize = currSize;
+        primitiveDepth = std::make_unique<DepthAttachment>(
+            *device,
+            fbSize.width,
+            fbSize.height,
+            MTL::PixelFormatDepth16Unorm
+        );
+    }
+}
+
+void MetalRenderer::SetCameraUniforms(const ProgressR::Uniform::Camera &uniform)
 {
     cameraUniform = uniform;
 }
@@ -230,7 +238,7 @@ void MetalRenderer::LoadShaders()
 
         this->shader.emplace_back(
             std::make_unique<Shader>(
-                device,
+                *device,
                 name.c_str(),
                 vertFn.c_str(),
                 fragFn.c_str(),
@@ -254,7 +262,7 @@ void MetalRenderer::LoadPipelines()
 
         this->pipeline.emplace_back(
             std::make_unique<Pipeline>(
-                device,
+                *device,
                 cpf,
                 dpf,
                 vd->descriptor,
@@ -268,29 +276,19 @@ void MetalRenderer::LoadPipelines()
 
 void MetalRenderer::LoadDepthStencil()
 {
-    this->depthStencil = std::make_unique<DepthStencil>(device);
+    this->depthStencil = std::make_unique<DepthStencil>(*device);
 }
 
 void MetalRenderer::LoadSamplers()
 {
     this->sampler.emplace_back(
         std::make_unique<Sampler>(
-            device
+            *device
         )
     );
 }
 
-void MetalRenderer::UpdateLocals()
+void MetalRenderer::ReallocateDepthAttatchments(uint32_t width, uint32_t height)
 {
-    // If different, update the framebuffer size and reallocate the depth attatchments.
-    auto currSize = windowSurface->layer->drawableSize();
-    if ((fbSize.width != currSize.width) || (fbSize.height != currSize.height)) {
-        fbSize = currSize;
-        primitiveDepth = std::make_unique<DepthAttachment>(
-            device,
-            fbSize.width,
-            fbSize.height,
-            MTL::PixelFormatDepth16Unorm
-        );
-    }
+    
 }
