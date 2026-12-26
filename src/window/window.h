@@ -1,41 +1,50 @@
 #ifndef WINDOW_H
 #define WINDOW_H
 
-#include "SDL3/SDL.h"
+#include "SDL3/SDL_video.h"
+
+#include "window/event.h"
+
+class DearUI;
 
 class Window {
 public:
-    SDL_Window* Get();
-    void PollEvents();  
+    void Update(const Event& event);
+
+    void Close();
     void SetVSync(bool state);
     void SetTitle(const char* title);
     void SetFullscreen(bool state);
-    void SetRunning(bool state);
-
-    const SDL_Event& Event() const;
-    bool Running() const;
+    void ToggleFullscreen();
+    
+    bool ShouldRun() const;
     bool Focused() const;
     int Width() const;
     int Height()  const;
     float CursorX() const;
     float CursorY() const;
-
-    Window(const Window&) = delete;
-    Window& operator=(const Window&) = delete;
 protected:
     Window() = default;
+    Window(const Window&) = delete;
+    Window& operator=(const Window&) = delete;
+    Window(Window&&) = delete;
+    Window& operator=(Window&&) = delete; 
     virtual ~Window();
-
+    
+    friend class DearUI;
     SDL_Window* window = NULL;
-    SDL_Event event;
+
     int minWidth = 320;
     int minHeight = 240;
+
+    bool running = true;
+    bool focused = true;
+    bool fullscreen = false;
+
     int width = 0;
     int height = 0;
     float cursorX = 0;
-    float cursorY = 0;   
-    bool shouldRun = true;
-    bool focused = true;
+    float cursorY = 0;
 };
 
 #if(__APPLE__)

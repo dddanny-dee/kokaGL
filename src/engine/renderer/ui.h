@@ -4,6 +4,7 @@
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 
+#include "window/event.h"
 #include "window/window.h"
 #include "engine/runtime/framepacer.h"
 #include "engine/scene/scene.h"
@@ -12,14 +13,20 @@
 
 class DearUI {
 public:
+    void SetFont(std::filesystem::path path);
+    virtual void NewFrame(Event& event) = 0;
+    virtual void Begin(Window& window, Framepacer& framepacer, Scene& scene) = 0;
+    virtual void EndFrame() = 0;
+protected:
+    DearUI();
     DearUI(const DearUI&) = delete;
     DearUI& operator=(DearUI&) = delete;
-protected:
-    DearUI(Window& window);
     virtual ~DearUI();
 
-    std::filesystem::path fontPath = "assets/fonts/Fredoka.ttf";
-    Window& window;
+    // Helper bridges for friend to inheritance.
+    SDL_Window* GetWindow(Window& window);
+    // Helper bridges for friend to inheritance.
+    SDL_Event* GetEvent(Event& event);
 };
 
 #if(__APPLE__)
@@ -30,11 +37,9 @@ protected:
     class DearUIMetal : public DearUI {
     public:
         DearUIMetal(Window& window, MetalRenderer& renderer);
-
-        void NewFrame();
-        void Begin(Framepacer& framepacer, Scene& scene);
-        void EndFrame();
-        
+        void NewFrame(Event& event) override;
+        void Begin(Window& window, Framepacer& framepacer, Scene& scene) override;
+        void EndFrame() override;
         ~DearUIMetal();
     private:
         MetalRenderer* renderer;
@@ -47,9 +52,9 @@ protected:
     #include "engine/renderer/opengl/openglrenderer.h"
     class DearUIOpenGL {
         DearUIOpenGL(WindowOpenGL& window, OpenGLRenderer& renderer);
-        void NewFrame();
-        void Begin();
-        void EndFrame();
+        void NewFrame(Event& event) override;
+        void Begin(Window& window, Framepacer& framepacer, Scene& scene) override;
+        void EndFrame() override;
         ~DearUIOpenGL();
     };
 #endif

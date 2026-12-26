@@ -1,8 +1,8 @@
-#include "SDL3/SDL.h"
 #include "SDL3/SDL_main.h"
 
 #include "platforms.h"
 
+#include "window/event.h"
 #include "window/window.h"
 #include "window/input.h"
 
@@ -11,8 +11,10 @@
 
 int main(int argc, char *argv[]) {
 
+    SDL_Init(SDL_INIT_EVENTS);
     SDL_Init(SDL_INIT_VIDEO);
 
+    Event event;
     PlatformWindow window(1180, 820, "kokaGL");
 
     Scene scene("load/scene.json");
@@ -21,7 +23,8 @@ int main(int argc, char *argv[]) {
     Framepacer framepacer;
     PlatformRenderer renderer(window, "load/metal.json");
     PlatformUI ui(window, renderer);
-    Input input(window, "load/input.json");
+    ui.SetFont("assets/fonts/Fredoka.ttf");
+    Input input("load/input.json");
     
     std::vector<std::vector<PrimitiveHandles>> handles;
     for (auto& model : scene.ModelList()) {
@@ -43,15 +46,21 @@ int main(int argc, char *argv[]) {
     }
     renderer.SetLightUniforms(lights);
 
-	while (window.Running())
+	while (window.ShouldRun())
 	{
-        framepacer.Start();
-
-		window.PollEvents();
-
-		input.UpdateCamera(window.Event(), *scene.CameraList().at(0), framepacer.DeltaTime());
+        while (event.Poll()) {
+            window.Update(event);
+            // TODO: Input accumulation not finished.
+            input.Update(event);
+        }
 
         if (window.Focused()) {
+            framepacer.Start();
+
+            input.PropagateWindow(event, window);
+            input.PropagateCameraMove(event, scene.PrimaryCamera(), framepacer.DeltaTime());
+            input.PropagateCameraLook(event, scene.PrimaryCamera());
+
             ProgressR::Uniform::Camera cameraUniforms = {
                 scene.PrimaryCamera().View(),
                 scene.PrimaryCamera().Projection(renderer.FbWidth(), renderer.FbHeight()),
@@ -80,12 +89,12 @@ int main(int argc, char *argv[]) {
                         );
                     }
                 }
-               
-                /*
-                ui.NewFrame();
-                ui.Begin(framepacer, scene);
-                ui.EndFrame();
-                */
+            
+            /*
+            ui.NewFrame(event);
+            ui.Begin(window, framepacer, scene);
+            ui.EndFrame();
+            */
 
             renderer.EndEncode();
             renderer.EndFrame();

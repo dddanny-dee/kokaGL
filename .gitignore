@@ -14,7 +14,9 @@ release/
 !platform/ios/*.plist
 
 !third_party/**
-!src/
+
+!src/**
+
 !.imgui.ini
 !load/**/*.json
 
@@ -22,3 +24,5 @@ release/
 !shaders/glsl/*.frag
 !shaders/metal/*.metal
 !shaders/metal/.clangd
+
+.DS_Store

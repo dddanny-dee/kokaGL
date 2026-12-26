@@ -110,6 +110,7 @@ add_executable(kokaGL)
 
 target_sources(kokaGL PRIVATE
     src/main.cpp
+    src/window/event.cpp
     src/window/window.cpp
     src/window/input.cpp
     src/math/transform.cpp

@@ -1,36 +1,48 @@
 #ifndef INPUT_H
 #define INPUT_H
 
-#include "window/window.h"
+#include "window/event.h"
 
-#include "engine/scene/scene.h"
+#include "window/window.h"
+#include "engine/scene/camera.h"
 
 #include "nlohmann/json.hpp"
-#include <filesystem>
-#include <fstream>
 
 class Input {
 public:
-    Input(Window& window, std::filesystem::path path);
+    Input(std::filesystem::path path);
     ~Input() = default;
 
-    void UpdateWindow(Window& window);
-    void UpdateCamera(const SDL_Event& window, Camera& camera, const float dt);
+    void Update(const Event& event);
+
+    void ReloadBindings();
+    void PropagateWindow(const Event& event, Window& window);
+    void PropagateCameraMove(const Event& event, Camera& camera, const float dt);
+    void PropagateCameraLook(const Event& event, Camera& camera);
 
     Input(const Input&) = delete;
     Input& operator=(const Input&) = delete;
 private:
-    Window& window;
-    SDL_Event* event;
-
     std::filesystem::path path;
-    std::ifstream file;
-    nlohmann::ordered_json source;
 
-    float cursorX = 0;
-    float cursorY = 0;
-    double mouseSensitivity = 0;
-    double touchpadSensitivity = 0;
+    struct WindowSDLKeyBindings {
+        uint8_t close = 0;
+        uint8_t fullscreenToggle = 0;
+    };
+    WindowSDLKeyBindings windowBindings;
+
+    struct CameraSDLKeyBindings {
+        uint8_t moveUp = 0;
+        uint8_t moveDown = 0;
+        uint8_t moveLeft = 0;
+        uint8_t moveRight = 0;
+        uint8_t moveForward = 0;
+        uint8_t moveBackward = 0;
+    };
+    CameraSDLKeyBindings cameraBindings;
+    
+    float mouseSensitivity = 0;
+    float touchpadSensitivity = 0;
     float movementSpeed = 0;
 };
 

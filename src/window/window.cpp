@@ -2,22 +2,20 @@
 
 #include <filesystem>
 
-SDL_Window *Window::Get()
+void Window::Update(const Event& event)
 {
-    return this->window;
+    if (event.CloseRequested()) Close();
+    event.FocusRequested(focused);
 }
 
-void Window::PollEvents()
+bool Window::ShouldRun() const
 {
-    SDL_PollEvent(&event);
-    SDL_GetWindowSize(window, &width, &height);
-    SDL_GetMouseState(&cursorX, &cursorY);
+    return running;
+}
 
-    if (event.type == SDL_EVENT_WINDOW_FOCUS_GAINED) {
-        focused = true;
-    } else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST) {
-        focused = false;
-    }
+void Window::Close()
+{
+    running = false;
 }
 
 void Window::SetVSync(bool state)
@@ -32,22 +30,13 @@ void Window::SetTitle(const char* title)
 
 void Window::SetFullscreen(bool state)
 {
-    SDL_SetWindowFullscreen(window, false); 
+    SDL_SetWindowFullscreen(window, state); 
 }
 
-void Window::SetRunning(bool state)
+void Window::ToggleFullscreen()
 {
-    shouldRun = state;
-}
-
-const SDL_Event& Window::Event() const
-{
-    return event;
-}
-
-bool Window::Running() const
-{
-    return shouldRun;
+    this->fullscreen = !this->fullscreen;
+    SetFullscreen(this->fullscreen);
 }
 
 bool Window::Focused() const
@@ -78,15 +67,11 @@ float Window::CursorY() const
 Window::~Window()
 {
     SDL_DestroyWindow(window);
-    SDL_Quit();
 }
 
 #if(__APPLE__)
     WindowMetal::WindowMetal(int width, int height, const char *title)
     {
-        // XNU Runs programs from the root for whatever reason.
-        std::filesystem::current_path(SDL_GetBasePath());
-
         window = SDL_CreateWindow(
             title, 
             width, 
