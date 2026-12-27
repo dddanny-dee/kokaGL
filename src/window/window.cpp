@@ -8,7 +8,9 @@ void Window::Update(const Event& event)
     event.FocusRequested(focused);
 
     SDL_GetWindowSize(window, &width, &height);
+    SDL_GetWindowSizeInPixels(window, &pixelWidth, &pixelHeight);
     scale = SDL_GetWindowDisplayScale(window);
+    SDL_GetMouseState(&cursorX, &cursorY);
 }
 
 bool Window::ShouldRun() const
@@ -47,24 +49,24 @@ bool Window::Focused() const
     return focused;
 }
 
-int Window::Width() const
+int32_t Window::Width() const
 {
     return width;
 }
 
-int Window::Height() const
+int32_t Window::Height() const
 {
     return height;
 }
 
-float Window::PixelWidth() const
+int32_t Window::PixelWidth() const
 {
-    return width * scale;
+    return pixelWidth;
 }
 
-float Window::PixelHeight() const
+int32_t Window::PixelHeight() const
 {
-    return height * scale;
+    return pixelHeight;
 }
 
 float Window::CursorX() const
@@ -75,6 +77,16 @@ float Window::CursorX() const
 float Window::CursorY() const
 {
     return cursorY;
+}
+
+float Window::CursorXNorm() const
+{
+    return static_cast<float>(cursorX) * scale / static_cast<float>(pixelWidth);
+}
+
+float Window::CursorYNorm() const
+{
+    return static_cast<float>(cursorY) * scale / static_cast<float>(pixelHeight);
 }
 
 Window::~Window()

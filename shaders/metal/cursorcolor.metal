@@ -42,8 +42,8 @@ fragment float4 fragMain(
     constant Window& window [[buffer(0)]],
     sampler s [[sampler(0)]]
 ) {
-    float cursorNormalizedX = window.cursorX * 2 / window.fbWidth;
-    float cursorNormalizedY = window.cursorY * 2 / window.fbHeight;
+    float cursorNormalizedX = window.cursorXNorm;
+    float cursorNormalizedY = window.cursorYNorm;
     float4 texture  = (tex.sample(s, in.uv));
     texture.r *= cursorNormalizedX;
     texture.g *= cursorNormalizedY;

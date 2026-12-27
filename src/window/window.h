@@ -5,6 +5,8 @@
 
 #include "window/event.h"
 
+#include <cstdint>
+
 class DearUI;
 
 class Window {
@@ -19,12 +21,14 @@ public:
     
     bool ShouldRun() const;
     bool Focused() const;
-    int Width() const;
-    int Height()  const;
-    float PixelWidth() const;
-    float PixelHeight() const;
+    int32_t Width() const;
+    int32_t Height()  const;
+    int32_t PixelWidth() const;
+    int32_t PixelHeight() const;
     float CursorX() const;
     float CursorY() const;
+    float CursorXNorm() const;
+    float CursorYNorm() const;
 protected:
     Window() = default;
     Window(const Window&) = delete;
@@ -36,15 +40,17 @@ protected:
     friend class DearUI;
     SDL_Window* window = NULL;
 
-    int minWidth = 320;
-    int minHeight = 240;
+    uint32_t minWidth = 320;
+    uint32_t minHeight = 240;
 
     bool running = true;
     bool focused = true;
     bool fullscreen = false;
 
-    int width = 0;
-    int height = 0;
+    int32_t width = 0;
+    int32_t height = 0;
+    int32_t pixelWidth = 0;
+    int32_t pixelHeight = 0;
     float scale = 0;
     float cursorX = 0;
     float cursorY = 0;

@@ -3,7 +3,6 @@
 
 
 #include "math/transform.h"
-#include "math/matrixops.hpp"
 #include "formats/drawable.hpp"
 #include "engine/parsers/gltf.h"
 

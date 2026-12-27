@@ -3,7 +3,7 @@
     "shader_path": "shaders/metal",
     "shaders": [
         {
-            "name": "default.metal",
+            "name": "cursorcolor.metal",
             "vertex_function": "vertMain",
             "fragment_function": "fragMain",
             "vertex_stage_in": 0,
@@ -21,7 +21,7 @@
             ],
             "fragment_uniforms": [
                 {
-                    "type": "LIGHTS",
+                    "type": "WINDOW",
                     "buffer": 0
                 },
                 {
@@ -35,7 +35,7 @@
                     "sampler": 0 
                 }
             ]
-        }   
+        }
     ],
 
     "pipelines": [

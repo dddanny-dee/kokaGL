@@ -58,6 +58,8 @@ int main(int argc, char *argv[]) {
 
             framepacer.Start();
 
+            scene.PrimaryCamera().Update(window.PixelWidth(), window.PixelHeight());
+
             input.PropagateWindow(event, window);
             input.PropagateCameraMove(event, scene.PrimaryCamera(), framepacer.DeltaTime());
             input.PropagateCameraLook(event, scene.PrimaryCamera());
@@ -72,17 +74,14 @@ int main(int argc, char *argv[]) {
             };
             renderer.SetCameraUniforms(cameraUniforms);
 
-            /*
             ProgressR::Uniform::Window windowUniforms = {
-                window.CursorX(),
-                window.CursorY(),
-                static_cast<uint32_t>(framepacer.Time()),
-                0,
-                static_cast<float>(window.Width()),
-                static_cast<float>(window.Height())
+                framepacer.Time(),
+                window.CursorXNorm(),
+                window.CursorYNorm(),
+                window.PixelWidth(),
+                window.PixelHeight()
             };
             renderer.SetWindowUniforms(windowUniforms);
-            */
 
             renderer.BeginFrame();
 

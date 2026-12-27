@@ -19,13 +19,13 @@ using float4 = glm::vec4;
     };
 
     struct Window {
-        float cursorX;
-        float cursorY;
-        uint32_t time;
-        uint32_t shaderControl;
-        float fbWidth;
-        float fbHeight;
-        uint32_t pad[2];
+        float time = 0.f;
+        float cursorXNorm = 0.f;
+        float cursorYNorm = 0.f;
+        int32_t fbWidth = 0;
+        int32_t fbHeight = 0;
+        int32_t shaderControl = 0;
+        int32_t pad[2] = {0,0};
     };
 
     struct Light

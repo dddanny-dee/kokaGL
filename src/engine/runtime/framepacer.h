@@ -15,7 +15,7 @@ public:
     float AvgFPS() const;
     float DeltaTime() const;
     // Returns time since program start in milliseconds.
-    long unsigned int Time() const;
+    float Time() const;
     
 private:
     std::chrono::time_point<std::chrono::steady_clock> programEpoch;
