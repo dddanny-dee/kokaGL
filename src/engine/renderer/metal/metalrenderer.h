@@ -12,9 +12,8 @@
 #include "engine/renderer/metal/state/depthstencil.h"
 
 #include "formats/uniforms.hpp"
-#include "formats/vertex.hpp"
 
-#include "formats/primitive.hpp"
+#include "formats/drawable.hpp"
 
 #include "engine/renderer/uniformbindings.hpp"
 
@@ -23,7 +22,7 @@
 #include <fstream>
 #include <array>
 
-struct PrimitiveHandles {
+struct DrawableHandles {
     uint32_t vertex = 0;
     uint32_t index = 0;
     std::array<uint32_t, 3> texture = {0,0,0};
@@ -48,8 +47,8 @@ public:
     void BeginFrame();
     void EndFrame();
 
-    PrimitiveHandles AllocatePrimitive(const ProgressR::Primitive::PBR& primitive);
-    void EncodePrimitive(const PrimitiveHandles& primitive, const glm::mat4 &modelMat);
+    DrawableHandles AllocateDrawable(const ProgressR::Drawable& drawable);
+    void EncodeDrawable(const DrawableHandles& drawable, const glm::mat4 &modelMat);
     void EndEncode();
 private:
     std::filesystem::path path;

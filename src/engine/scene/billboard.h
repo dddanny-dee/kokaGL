@@ -7,7 +7,7 @@
 
 #include <vector>
 
-class Gizmo : private Transform {
+class Billboard : private Transform {
 public:
     using Transform::SetPosition;
     using Transform::AddPosition;
@@ -16,9 +16,9 @@ public:
     using Transform::SetScale;
     using Transform::Scale;
 
-    Gizmo(const std::string& imgDir);
-    const ProgressR::Texture::PBRImage* TexData() const;
+    Billboard(const std::string& imgDir);
+    const ProgressR::Texture::Image* TexData() const;
 private:
-    ProgressR::Texture::PBRImage textureData;
+    ProgressR::Texture::Image image;
 };
 #endif

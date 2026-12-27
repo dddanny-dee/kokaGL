@@ -1,22 +1,20 @@
 #ifndef RENDERINTERFACE_H
 #define RENDERINTERFACE_H
 
-#include "engine/scene/scene.h"
-
-#include <array>
+#include "engine/renderer/metal/metalrenderer.h"
 
 class RenderInterface {
 public:
     RenderInterface(Scene& scene);
 
-    void Allocate(ProgressR::Primitive::PBR& primitive);
+    void Allocate();
 
     void DrawFrustrumCull();
 
     ~RenderInterface(); 
 
 private:
-    std::vector<ResourceIndex> drawable;
+
 };
 
 #endif

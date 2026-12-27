@@ -10,15 +10,15 @@ Scene::Scene(const std::filesystem::path sceneDir)
 {
     if (!std::filesystem::exists(sceneDir)) assert("[Scene] File not found");
 
+    std::ifstream file;
     file.open(sceneDir);
     source = ordered_json::parse(file);
+    file.close();
 
     LoadCameras();
     LoadLamps();
     LoadModels();
     LoadGizmos();
-
-    file.close();
 }
 
 void Scene::Reload()
@@ -26,9 +26,10 @@ void Scene::Reload()
     cameras.clear();
     lamps.clear();
     models.clear();
-    gizmos.clear();
+    billboards.clear();
 
     // Skipping checking if path exists because constructors checks this already.
+    std::ifstream file;
     file.open(sceneDir);
     source = nlohmann::ordered_json::parse(file);
 
@@ -81,14 +82,14 @@ void Scene::PurgeModels()
     }
 }
 
-void Scene::SetPrimaryCamera(int cameraIndex) 
+void Scene::SetPrimaryCamera(int primaryCameraIndex) 
 {
-    this->cameraIndex = cameraIndex; 
+    this->primaryCameraIndex = primaryCameraIndex; 
 }
 
 Camera& Scene::PrimaryCamera()
 {
-    return *cameras.at(cameraIndex).get();
+    return *cameras.at(primaryCameraIndex).get();
 }
 
 const std::vector<std::unique_ptr<Camera>>& Scene::CameraList() const
@@ -101,9 +102,9 @@ const std::vector<std::unique_ptr<Model>>& Scene::ModelList() const
     return models;
 }
 
-const std::vector<std::unique_ptr<Gizmo>>& Scene::GizmoList() const
+const std::vector<std::unique_ptr<Billboard>>& Scene::BillboardList() const
 {
-    return gizmos;
+    return billboards;
 }
 
 const std::vector<std::unique_ptr<Lamp>> &Scene::LampList() const
@@ -186,10 +187,10 @@ void Scene::LoadGizmos()
     }
 
     for (const auto& entry : source.at("gizmos")) {
-        auto& g = gizmos.emplace_back(std::make_unique<Gizmo>(imgDir / std::filesystem::path(entry.at("name"))));
+        auto& g = billboards.emplace_back(std::make_unique<Billboard>(imgDir / std::filesystem::path(entry.at("name"))));
         auto& p = entry.at("position");
         g->SetPosition({p[0], p[1], p[2]});
     }
 
-    std::println("[Scene] Loaded: {} gizmos.", gizmos.size());
+    std::println("[Scene] Loaded: {} gizmos.", billboards.size());
 }

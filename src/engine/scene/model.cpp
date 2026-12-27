@@ -1,21 +1,17 @@
 #include "model.h"
 
-Model::Model(const std::string& modelDir)
+Model::Model(const std::filesystem::path& path)
 {
-    ParseGLTF model(modelDir);
-    primitive = std::move(model.data);
-}
-std::vector<ProgressR::Primitive::PBR>* Model::RenderData()
-{
-    return &primitive;
+    ParseGLTF model(path);
+    drawable = std::move(model.data);
 }
 
-glm::mat4 Model::LocalModelMatrix()
+void Model::DeleteRenderData()
 {
-    return glm::mat4(1.f);
+    drawable.clear();
 }
 
-glm::mat4 Model::WorldModelMatrix()
+glm::mat4 Model::WorldModelMatrix() const
 {
     return MatrixOps::TRSMatrix(
         position,
@@ -24,7 +20,7 @@ glm::mat4 Model::WorldModelMatrix()
     );
 }
 
-void Model::DeleteRenderData()
+const std::vector<ProgressR::Drawable>& Model::RenderData()
 {
-    primitive.clear();
+    return drawable;
 }

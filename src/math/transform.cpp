@@ -28,7 +28,7 @@ void Transform::SetOrientation(glm::quat orientation)
 	this->orientation = orientation;
 }
 
-glm::quat Transform::Orientation() const
+const glm::quat& Transform::Orientation() const
 {
     return orientation;
 }

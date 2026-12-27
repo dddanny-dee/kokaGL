@@ -5,7 +5,7 @@
 
 #include "engine/scene/camera.h"
 #include "engine/scene/model.h"
-#include "engine/scene/gizmo.h"
+#include "engine/scene/billboard.h"
 #include "engine/scene/lamp.h"
 
 #include <filesystem>
@@ -16,20 +16,24 @@
 class Scene {
 public:
     Scene(const std::filesystem::path sceneDir);
+    Scene(const Scene&) = delete;
+    Scene& operator=(const Scene&) = delete;
+    Scene(Scene&&) = delete;
+    Scene& operator=(Scene&&) = delete;
+    ~Scene() = default;
+
     void Reload();
-    
     // void SaveCurrentArrangement();
     void PurgeModels();
 
-    void SetPrimaryCamera(int cameraIndex);
+    void SetPrimaryCamera(int primaryCameraIndex);
     Camera &PrimaryCamera();
 
     const std::vector<std::unique_ptr<Camera>>& CameraList() const;
     const std::vector<std::unique_ptr<Lamp>>& LampList() const;
     const std::vector<std::unique_ptr<Model>>& ModelList() const;
-    const std::vector<std::unique_ptr<Gizmo>>& GizmoList() const;
+    const std::vector<std::unique_ptr<Billboard>>& BillboardList() const;
 
-    ~Scene() = default;
 protected:
     void LoadCameras();
     void LoadLamps();
@@ -37,7 +41,6 @@ protected:
     void LoadGizmos();
 private:
     std::filesystem::path sceneDir;
-    std::ifstream file;
     nlohmann::ordered_json source;
 
     std::filesystem::path modelDir;
@@ -46,9 +49,9 @@ private:
     std::vector<std::unique_ptr<Camera>> cameras;
     std::vector<std::unique_ptr<Lamp>> lamps;
     std::vector<std::unique_ptr<Model>> models;
-    std::vector<std::unique_ptr<Gizmo>> gizmos;
+    std::vector<std::unique_ptr<Billboard>> billboards;
 
-    int cameraIndex;
+    int primaryCameraIndex;
 };
 
 #endif

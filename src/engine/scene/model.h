@@ -1,19 +1,26 @@
 #ifndef MODEL_H
 #define MODEL_H
 
+
 #include "math/transform.h"
-#include "engine/parsers/gltf.h"
 #include "math/matrixops.hpp"
+#include "formats/drawable.hpp"
+#include "engine/parsers/gltf.h"
+
+#include <filesystem>
 
 class Model : public Transform {
 public:
-    Model(const std::string& modelDir);
-    std::vector<ProgressR::Primitive::PBR>* RenderData();
-    glm::mat4 LocalModelMatrix();
-    glm::mat4 WorldModelMatrix();
+    Model(const std::filesystem::path& path);
+
     void DeleteRenderData();
+
+    glm::mat4 WorldModelMatrix() const;
+    const std::vector<ProgressR::Drawable>& RenderData();
 private:
-    std::vector<ProgressR::Primitive::PBR> primitive;
+    bool visible = true;
+    glm::mat4 worldMatrix;
+    std::vector<ProgressR::Drawable> drawable;
 };
 
 #endif

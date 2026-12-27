@@ -2,7 +2,6 @@
 #define HASH_HPP
 
 #include <vector>
-#include <cstddef>
 
 namespace Hash {
 

@@ -118,7 +118,7 @@ target_sources(kokaGL PRIVATE
     src/engine/parsers/png.cpp
     src/engine/scene/camera.cpp
     src/engine/scene/model.cpp
-    src/engine/scene/gizmo.cpp
+    src/engine/scene/billboard.cpp
     src/engine/scene/lamp.cpp
     src/engine/scene/scene.cpp
     src/engine/runtime/framepacer.cpp

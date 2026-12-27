@@ -1,5 +1,10 @@
 #pragma once
 
+#if !defined(__METAL_VERSION__) 
+#include "glm/matrix.hpp"
+#include "glm/vec4.hpp"
+#endif
+
 namespace ProgressR::Uniform {
 
 #if !defined(__METAL_VERSION__)

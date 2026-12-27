@@ -4,10 +4,7 @@
 #include "stb/stb_img.h"
 #include "math/hash.hpp"
 
-#include <string>
 #include <memory>
-#include <vector>
-#include <cstdint>
 
 class ParsePNG {
 public:

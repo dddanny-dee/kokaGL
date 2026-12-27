@@ -8,10 +8,11 @@ namespace ProgressR::Texture {
     enum class PBRType {
         BaseColor,
         ORM,
-        Normal
+        Normal,
+        Unknown
     };
 
-    struct PBRImage {
+    struct Image {
         int32_t width;
         int32_t height;
         uint32_t hash;

@@ -2,6 +2,9 @@
 
 #include "nlohmann/json.hpp"
 
+#include <array>
+#include <cstdint>
+
 enum class BindingSlot : uint32_t
 {
     Invalid = 0,

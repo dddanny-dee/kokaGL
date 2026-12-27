@@ -40,15 +40,15 @@ MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path)
     );
 }
 
-PrimitiveHandles MetalRenderer::AllocatePrimitive(const ProgressR::Primitive::PBR& primitive)
+DrawableHandles MetalRenderer::AllocateDrawable(const ProgressR::Drawable& drawable)
 {
-    PrimitiveHandles handles;
+    DrawableHandles handles;
 
     this->vertex.emplace_back(
         std::make_unique<Buffer>(
             *device,
-            primitive.vertices.data(),
-            primitive.vertices.size() * sizeof(ProgressR::Vertex::PNU)
+            drawable.geometry.vertices.data(),
+            drawable.geometry.vertices.size() * sizeof(ProgressR::Vertex::PNU)
         )
     );
     handles.vertex = static_cast<uint32_t>(this->vertex.size() - 1);
@@ -56,13 +56,13 @@ PrimitiveHandles MetalRenderer::AllocatePrimitive(const ProgressR::Primitive::PB
     this->index.emplace_back(
         std::make_unique<Buffer>(
             *device,
-            primitive.indices.data(),
-            primitive.indices.size()
+            drawable.geometry.indices.data(),
+            drawable.geometry.indices.size()
         )
     );
     handles.index = static_cast<uint32_t>(this->index.size() - 1);
 
-    for (auto& texture : primitive.textures) {
+    for (auto& texture : drawable.material.textures) {
         const size_t slot = static_cast<size_t>(texture.type);
         if (slot >= handles.texture.size()) {
             continue;
@@ -114,10 +114,7 @@ NLOHMANN_JSON_SERIALIZE_ENUM(BindingSlot, {
     {BindingSlot::Light, "LIGHTS"}
 })
 
-void MetalRenderer::EncodePrimitive(
-    const PrimitiveHandles &handle,
-    const glm::mat4 &modelMat
-) {
+void MetalRenderer::EncodeDrawable(const DrawableHandles &handle, const glm::mat4 &modelMat) {
     assert(primitiveEncoder != nullptr && "Attempted to submit to unititalized encoder. Maybe missing BeginFrame?");
 
     primitivePass->setDepthAttatchment(primitiveDepth->descriptor);

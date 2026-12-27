@@ -26,11 +26,11 @@ int main(int argc, char *argv[]) {
     ui.SetFont("assets/fonts/Fredoka.ttf");
     Input input("load/input.json");
     
-    std::vector<std::vector<PrimitiveHandles>> handles;
+    std::vector<std::vector<DrawableHandles>> handles;
     for (auto& model : scene.ModelList()) {
-        std::vector<PrimitiveHandles> primitives;
-        for (auto& primitive : *model->RenderData()) {
-            primitives.emplace_back(renderer.AllocatePrimitive(primitive));
+        std::vector<DrawableHandles> primitives;
+        for (auto& primitive : model->RenderData()) {
+            primitives.emplace_back(renderer.AllocateDrawable(primitive));
         }
         handles.push_back(primitives);
     }
@@ -88,7 +88,7 @@ int main(int argc, char *argv[]) {
 
                 for (int i = 0; i < handles.size(); ++i) {
                     for (int j = 0; j < handles.at(i).size(); ++j) {
-                        renderer.EncodePrimitive(
+                        renderer.EncodeDrawable(
                             handles.at(i).at(j),
                             scene.ModelList().at(i)->WorldModelMatrix()
                         );

@@ -1,7 +1,5 @@
 #include "png.h"
 
-#include <iostream>
-
 ParsePNG::ParsePNG(const std::string &pngDir, bool flipVertically)
 {
     stbi_set_flip_vertically_on_load(flipVertically);
