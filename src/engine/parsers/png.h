@@ -10,9 +10,12 @@ class ParsePNG {
 public:
     ParsePNG(const std::string& pngDir, bool flipVertically = false);
     ParsePNG(const unsigned char* pngData, const int dataLength, bool flipVertically = false);
-
+    
     ParsePNG(const ParsePNG&) = delete;
     ParsePNG& operator=(const ParsePNG&) = delete;
+    ParsePNG(ParsePNG&&) = delete;
+    ParsePNG& operator=(ParsePNG&&) = delete;
+    ~ParsePNG() = default;
     
     std::vector<unsigned char> bytes;
     int width;
@@ -21,7 +24,10 @@ public:
     int size;
 private:
     const int colorChannels = 4;
-    std::unique_ptr<unsigned char[], decltype([](unsigned char* p) { stbi_image_free(p); })> data;
+    // The second is called when the unique_ptr is deallocated. 
+    // The best way I could describe what's happening here is that we are effectively
+    // converting a callable function into the second type at compile time.
+    std::unique_ptr<unsigned char[], decltype([](unsigned char* p){stbi_image_free(p);})> data;
     bool flipVertically = false;
 };
 

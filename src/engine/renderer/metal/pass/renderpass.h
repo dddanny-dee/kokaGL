@@ -6,11 +6,17 @@
 class Renderpass {
 public:
     Renderpass(MTL::ClearColor color, MTL::RenderPassDepthAttachmentDescriptor* rpdad);
+
+    Renderpass(const Renderpass&) = delete;
+    Renderpass& operator=(const Renderpass&) = delete;
+    Renderpass(Renderpass&&) = delete;
+    Renderpass& operator=(Renderpass&&) = delete;
+    ~Renderpass();
+
     void setColor(MTL::ClearColor color);
     void setDepthAttatchment(MTL::RenderPassDepthAttachmentDescriptor* rpdad);
     void setRenderTarget(CA::MetalDrawable* drawable);
-    ~Renderpass();
-
+    
     MTL::RenderPassDescriptor* descriptor;
 };
 

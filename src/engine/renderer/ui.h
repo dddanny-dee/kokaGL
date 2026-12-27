@@ -20,8 +20,11 @@ public:
     virtual void EndFrame() = 0;
 protected:
     DearUI();
+
     DearUI(const DearUI&) = delete;
-    DearUI& operator=(DearUI&) = delete;
+    DearUI& operator=(const DearUI&) = delete;
+    DearUI(DearUI&&) = delete;
+    DearUI& operator=(DearUI&&) = delete;
     virtual ~DearUI();
 
     // Helper bridges for friend to inheritance.

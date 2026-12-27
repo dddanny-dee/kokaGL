@@ -10,7 +10,7 @@ ParsePNG::ParsePNG(const std::string &pngDir, bool flipVertically)
 
     size = colorChannels * width * height;
 
-    hash = Hash::djb2(data.get(), size);
+    hash = ProgressR::Hash::djb2(data.get(), size);
 
     // TODO: I've resigned to doing a deep copy of the loaded data because I got skill issued by m_alloc's ownership and lifetime problems. I'm neither satisfied with STB and I think that RenderFormat::TextureData should just carry a pointer or a reference to texture data.
     bytes.assign(data.get(), data.get() + size);
@@ -24,7 +24,7 @@ ParsePNG::ParsePNG(const unsigned char *pngData, const int dataLength, bool flip
 
     if (data == nullptr) throw std::runtime_error("[ERROR][ParsePNG] Failed to decode image from memory");
 
-    hash = Hash::djb2(data.get(), dataLength);
+    hash = ProgressR::Hash::djb2(data.get(), dataLength);
 
     size = colorChannels * width * height;
     bytes.assign(data.get(), data.get() + size);

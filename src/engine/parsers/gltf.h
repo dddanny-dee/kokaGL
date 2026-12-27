@@ -11,7 +11,7 @@
     class ParseGLTF {
     public:
         ParseGLTF(const std::filesystem::path& path);
-
+        
         ParseGLTF(const ParseGLTF&) = delete;
         ParseGLTF& operator=(const ParseGLTF&) = delete;
         ParseGLTF(ParseGLTF&&) = delete;

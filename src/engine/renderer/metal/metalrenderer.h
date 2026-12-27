@@ -31,8 +31,8 @@ struct DrawableHandles {
 class MetalRenderer {
 public:
     friend class DearUIMetal;
-
     MetalRenderer(WindowMetal& window, std::filesystem::path path);
+
     MetalRenderer(const MetalRenderer&) = delete;
     MetalRenderer& operator=(const MetalRenderer&) = delete;
     MetalRenderer(MetalRenderer&&) = delete;

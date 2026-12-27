@@ -14,6 +14,11 @@ public:
         MTL::Function* frag,
         NS::Error** error
     );
+
+    Pipeline(const Pipeline&) = delete;
+    Pipeline& operator=(const Pipeline&) = delete;
+    Pipeline(Pipeline&&) = delete;
+    Pipeline& operator=(Pipeline&&) = delete;
     ~Pipeline();
 
     MTL::RenderPipelineState* state;

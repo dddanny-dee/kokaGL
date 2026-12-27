@@ -7,6 +7,11 @@ class Sampler {
 public:
     // Creates a default sampler state
     Sampler(MTL::Device& device);
+
+    Sampler(const Sampler&) = delete;
+    Sampler& operator=(Sampler&) = delete;
+    Sampler(Sampler&&) = delete;
+    Sampler& operator=(Sampler&&) = delete;
     ~Sampler();
 
     MTL::SamplerState* state;

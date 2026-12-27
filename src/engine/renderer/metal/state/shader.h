@@ -14,10 +14,12 @@ public:
         const char* vertName,
         NS::Error** error
     );
-    ~Shader();
-
+    
     Shader(const Shader&) = delete;
     Shader& operator=(const Shader&) = delete;
+    Shader(Shader&&) = delete;
+    Shader& operator=(Shader&&) = delete;
+    ~Shader();
 
     MTL::Library* library = nullptr;
     MTL::Function* vert = nullptr;

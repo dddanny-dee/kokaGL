@@ -1,9 +1,8 @@
-#ifndef HASH_HPP
-#define HASH_HPP
+#pragma once
 
 #include <vector>
 
-namespace Hash {
+namespace ProgressR::Hash {
 
 inline unsigned int djb2(const unsigned char* data, size_t len)
 {
@@ -19,5 +18,3 @@ inline unsigned int djb2(const std::vector<unsigned char>& data)
 }
 
 }
-
-#endif

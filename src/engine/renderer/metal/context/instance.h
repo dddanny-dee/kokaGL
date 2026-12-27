@@ -8,6 +8,11 @@
 class MetalInstance {
 public:
     MetalInstance();
+
+    MetalInstance(const MetalInstance&) = delete;
+    MetalInstance& operator=(const MetalInstance&) = delete;
+    MetalInstance(MetalInstance&&) = delete;
+    MetalInstance& operator=(MetalInstance&&) = delete;
     ~MetalInstance();
 
     MTL::Device* device;

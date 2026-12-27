@@ -6,6 +6,11 @@
 class DepthStencil {
 public:
     DepthStencil(MTL::Device& device);
+
+    DepthStencil(const DepthStencil&) = delete;
+    DepthStencil& operator=(const DepthStencil&) = delete;
+    DepthStencil(DepthStencil&&) = delete;
+    DepthStencil& operator=(DepthStencil&&) = delete;
     ~DepthStencil();
 
     MTL::DepthStencilState* state;
