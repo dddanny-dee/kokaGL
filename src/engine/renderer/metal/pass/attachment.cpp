@@ -12,8 +12,9 @@ DepthAttachment::DepthAttachment(MTL::Device &device, MTL::PixelFormat depthForm
     descriptor->setTexture(texture);
 }
 
-void DepthAttachment::Resize()
+void DepthAttachment::Resize(MTL::Device &device, NS::UInteger width, NS::UInteger height)
 {
+    RealloateTexture(device, width, height);
     descriptor->setTexture(texture);
 }
 

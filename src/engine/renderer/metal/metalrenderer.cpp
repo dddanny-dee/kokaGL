@@ -179,11 +179,10 @@ void MetalRenderer::EndEncode()
 void MetalRenderer::Update(int32_t fbWidth, int32_t fbHeight)
 {
     CGSize currentSize = {static_cast<float>(fbWidth), static_cast<float>(fbHeight)};
-    if (fbSize.height != currentSize.height) {
+    if ((fbSize.width != currentSize.width) || fbSize.height != currentSize.height) {
         fbSize = currentSize;
         windowSurface->layer->setDrawableSize(fbSize);
-        primitiveDepth->RealloateTexture(*device, fbSize.width, fbSize.height);
-        primitiveDepth->Resize();
+        primitiveDepth->Resize(*device, fbSize.width, fbSize.height);
     }
 }
 
