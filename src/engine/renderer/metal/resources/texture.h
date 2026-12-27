@@ -7,7 +7,13 @@
 
 class Texture {
 public:
-    Texture(MTL::Device& device, const unsigned char* data, uint32_t width, uint32_t height);
+    // Regular image allocator.
+    Texture(MTL::Device& device, MTL::PixelFormat pixelFormat, uint32_t width, uint32_t height, const unsigned char *data);
+    // Depth attatchment allocator
+    Texture(MTL::Device& device, MTL::PixelFormat depthFormat, uint32_t fbWidth, uint32_t fbHeight);
+
+    // Meant for depth textures
+    void RealloateTexture(MTL::Device& device, uint32_t fbWidth, uint32_t fbHeight);
 
     Texture(const Texture&) = delete;
     Texture& operator=(const Texture&) = delete;
@@ -16,6 +22,6 @@ public:
     ~Texture();
 
     MTL::Texture* texture;
+    MTL::PixelFormat pixelFormat;
 };
-
 #endif

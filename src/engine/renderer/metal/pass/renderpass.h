@@ -13,9 +13,9 @@ public:
     Renderpass& operator=(Renderpass&&) = delete;
     ~Renderpass();
 
-    void setColor(MTL::ClearColor color);
-    void setDepthAttatchment(MTL::RenderPassDepthAttachmentDescriptor* rpdad);
-    void setRenderTarget(CA::MetalDrawable* drawable);
+    void SetColor(MTL::ClearColor color);
+    void SetDepthAttatchment(MTL::RenderPassDepthAttachmentDescriptor* rpdad);
+    void SetRenderTarget(CA::MetalDrawable* drawable);
     
     MTL::RenderPassDescriptor* descriptor;
 };

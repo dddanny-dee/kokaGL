@@ -9,17 +9,17 @@ Renderpass::Renderpass(MTL::ClearColor color, MTL::RenderPassDepthAttachmentDesc
     descriptor->setDepthAttachment(rpdad);
 }
 
-void Renderpass::setColor(MTL::ClearColor color)
+void Renderpass::SetColor(MTL::ClearColor color)
 {
     descriptor->colorAttachments()->object(0)->setClearColor(color);
 }
 
-void Renderpass::setDepthAttatchment(MTL::RenderPassDepthAttachmentDescriptor* rpdad)
+void Renderpass::SetDepthAttatchment(MTL::RenderPassDepthAttachmentDescriptor* rpdad)
 {
     descriptor->setDepthAttachment(rpdad);
 }
 
-void Renderpass::setRenderTarget(CA::MetalDrawable *drawable)
+void Renderpass::SetRenderTarget(CA::MetalDrawable *drawable)
 {
     descriptor->colorAttachments()->object(0)->setTexture(drawable->texture());
 }

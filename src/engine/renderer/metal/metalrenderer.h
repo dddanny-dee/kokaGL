@@ -39,7 +39,8 @@ public:
     MetalRenderer& operator=(MetalRenderer&&) = delete; 
     ~MetalRenderer() = default;
 
-    void Update(uint32_t width, uint32_t height);
+    void Update(int32_t fbWidth, int32_t fbHeight);
+    
     void SetCameraUniforms(const ProgressR::Uniform::Camera& uniform);
     void SetWindowUniforms(const ProgressR::Uniform::Window& uniform);
     void SetLightUniforms(const std::array<ProgressR::Uniform::Light,4>& uniform);
@@ -88,8 +89,6 @@ private:
     MTL::CommandBuffer* commandBuffer = nullptr;
     
     MTL::RenderCommandEncoder* primitiveEncoder = nullptr;
-
-    void ReallocateDepthAttatchments(uint32_t width, uint32_t height);
     
     CGSize fbSize = {0,0};
     ProgressR::Uniform::Camera cameraUniform;

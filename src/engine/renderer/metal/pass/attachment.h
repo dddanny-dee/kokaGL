@@ -3,22 +3,13 @@
 
 #include "engine/renderer/metal/context/instance.h"
 
-class Attachment {
+#include "engine/renderer/metal/resources/texture.h"
+
+class DepthAttachment : public Texture {
 public:
-    Attachment(MTL::Device &device, NS::UInteger width, NS::UInteger height, MTL::PixelFormat format);
+    DepthAttachment(MTL::Device &device, MTL::PixelFormat depthFormat, NS::UInteger width, NS::UInteger height);
 
-    Attachment(const Attachment&) = delete;
-    Attachment& operator=(const Attachment&) = delete;
-    Attachment(Attachment&&) = delete;
-    Attachment& operator=(Attachment&&) = delete;
-    virtual ~Attachment();
-
-    MTL::Texture* texture;
-};
-
-class DepthAttachment : public Attachment {
-public:
-    DepthAttachment(MTL::Device &device, NS::UInteger width, NS::UInteger height, MTL::PixelFormat format);
+    void Resize();
 
     DepthAttachment(const DepthAttachment&) = delete;
     DepthAttachment operator=(const DepthAttachment&) = delete;
@@ -27,6 +18,7 @@ public:
     ~DepthAttachment();
 
     MTL::RenderPassDepthAttachmentDescriptor* descriptor;
+    MTL::PixelFormat depthFormat;
 };
 
 #endif

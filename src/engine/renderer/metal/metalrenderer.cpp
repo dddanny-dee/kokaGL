@@ -17,6 +17,7 @@ MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path)
     shaderPath = std::filesystem::path(source.at("shader_path"));
     windowSurface = std::make_unique<Surface>(*device, window, source.at("layer_count"));
     fbSize = windowSurface->layer->drawableSize();
+
     vd = std::make_unique<VertexDescriptor>(0);
 
     LoadShaders();
@@ -29,9 +30,9 @@ MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path)
 
     primitiveDepth = std::make_unique<DepthAttachment>(
         *device,
+        MTL::PixelFormatDepth32Float,
         fbSize.width,
-        fbSize.height,
-        MTL::PixelFormatDepth32Float
+        fbSize.height
     );
 
     primitivePass = std::make_unique<Renderpass>(
@@ -71,9 +72,10 @@ DrawableHandles MetalRenderer::AllocateDrawable(const ProgressR::Drawable& drawa
         this->texture.emplace_back(
             std::make_unique<Texture>(
                 *device,
-                texture.bytes.data(),
+                MTL::PixelFormatRGBA8Unorm,
                 texture.width,
-                texture.height
+                texture.height,
+                texture.bytes.data()
             )
         );
         handles.texture[slot] = static_cast<uint32_t>(this->texture.size() - 1);
@@ -90,7 +92,9 @@ void MetalRenderer::BeginFrame()
     windowDrawable = windowSurface->layer->nextDrawable();
     commandBuffer = instance.cmdq->commandBuffer();
 
-    primitivePass->setRenderTarget(windowDrawable);
+    primitivePass->SetRenderTarget(windowDrawable);
+    primitivePass->SetDepthAttatchment(primitiveDepth->descriptor);
+
     primitiveEncoder = commandBuffer->renderCommandEncoder(primitivePass->descriptor);
 }
 
@@ -116,8 +120,6 @@ NLOHMANN_JSON_SERIALIZE_ENUM(BindingSlot, {
 
 void MetalRenderer::EncodeDrawable(const DrawableHandles &handle, const glm::mat4 &modelMat) {
     assert(primitiveEncoder != nullptr && "Attempted to submit to unititalized encoder. Maybe missing BeginFrame?");
-
-    primitivePass->setDepthAttatchment(primitiveDepth->descriptor);
     const auto& pipelineState = this->pipeline.at(0)->state;
     const auto& shaderBinding = this->shaderBinding.at(0);
     const auto& sampler = this->sampler.at(0);
@@ -174,20 +176,14 @@ void MetalRenderer::EndEncode()
     primitiveEncoder = nullptr;
 }
 
-void MetalRenderer::Update(uint32_t width, uint32_t height)
+void MetalRenderer::Update(int32_t fbWidth, int32_t fbHeight)
 {
-    windowSurface->layer->setDrawableSize(CGSize(width, height));
-
-    // ReallocateDepthAttatchments(width, height);
-    auto currSize = windowSurface->layer->drawableSize();
-    if ((fbSize .width != currSize.width) || (fbSize.height != currSize.height)) {
-        fbSize = currSize;
-        primitiveDepth = std::make_unique<DepthAttachment>(
-            *device,
-            fbSize.width,
-            fbSize.height,
-            MTL::PixelFormatDepth32Float
-        );
+    CGSize currentSize = {static_cast<float>(fbWidth), static_cast<float>(fbHeight)};
+    if (fbSize.height != currentSize.height) {
+        fbSize = currentSize;
+        windowSurface->layer->setDrawableSize(fbSize);
+        primitiveDepth->RealloateTexture(*device, fbSize.width, fbSize.height);
+        primitiveDepth->Resize();
     }
 }
 
@@ -283,9 +279,4 @@ void MetalRenderer::LoadSamplers()
             *device
         )
     );
-}
-
-void MetalRenderer::ReallocateDepthAttatchments(uint32_t width, uint32_t height)
-{
-    
 }
