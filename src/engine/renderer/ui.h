@@ -1,7 +1,6 @@
 #ifndef UI_H
 #define UI_H
 
-#include "imgui.h"
 #include "imgui_impl_sdl3.h"
 
 #include "window/event.h"
@@ -39,7 +38,6 @@ protected:
     void SubmitModelMenu(const Scene& scene);
 
     void SubmitCameraMenu(Scene& scene);
-    void SubmitCameraSwitch(Scene& scene);
     void SubmitCameraStats(const Camera& camera) const;
     void SubmitCameraEnterPlanes(Camera& camera);
 
