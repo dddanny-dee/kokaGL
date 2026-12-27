@@ -31,7 +31,7 @@ MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path)
         *device,
         fbSize.width,
         fbSize.height,
-        MTL::PixelFormatDepth16Unorm
+        MTL::PixelFormatDepth32Float
     );
 
     primitivePass = std::make_unique<Renderpass>(
@@ -186,7 +186,7 @@ void MetalRenderer::Update(uint32_t width, uint32_t height)
             *device,
             fbSize.width,
             fbSize.height,
-            MTL::PixelFormatDepth16Unorm
+            MTL::PixelFormatDepth32Float
         );
     }
 }

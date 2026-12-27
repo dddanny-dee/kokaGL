@@ -13,8 +13,8 @@ using float4 = glm::vec4;
 #endif
     struct Camera {
         float4x4 view;
-        float4x4 proj;
         float4x4 inv_view;
+        float4x4 proj;
         float4x4 inv_proj;
     };
 

@@ -9,6 +9,22 @@ Model::Model(const std::filesystem::path& path)
 {
     ParseGLTF model(path);
     drawable = std::move(model.data);
+    name = path.filename().string();
+}
+
+const std::string& Model::Name() const
+{
+    return name;
+}
+
+bool Model::Visible() const
+{
+    return visible;
+}
+
+void Model::SetVisible(bool visible)
+{
+    this->visible = visible;
 }
 
 void Model::DeleteRenderData()

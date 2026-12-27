@@ -87,6 +87,11 @@ void Scene::SetPrimaryCamera(int primaryCameraIndex)
     this->primaryCameraIndex = primaryCameraIndex; 
 }
 
+int Scene::PrimaryCameraIndex() const
+{
+    return primaryCameraIndex;
+}
+
 Camera& Scene::PrimaryCamera()
 {
     return *cameras.at(primaryCameraIndex).get();

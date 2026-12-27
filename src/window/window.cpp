@@ -10,6 +10,7 @@ void Window::Update(const Event& event)
     SDL_GetWindowSize(window, &width, &height);
     SDL_GetWindowSizeInPixels(window, &pixelWidth, &pixelHeight);
     scale = SDL_GetWindowDisplayScale(window);
+
     SDL_GetMouseState(&cursorX, &cursorY);
 }
 
@@ -69,6 +70,11 @@ int32_t Window::PixelHeight() const
     return pixelHeight;
 }
 
+float Window::Scale() const
+{
+    return scale;
+}
+
 float Window::CursorX() const
 {
     return cursorX;
@@ -108,6 +114,10 @@ Window::~Window()
         metalView = SDL_Metal_CreateView(window);
 
         SDL_SetWindowMinimumSize(window, minWidth, minHeight);
+
+        SDL_GetWindowSize(window, &width, &height);
+        SDL_GetWindowSizeInPixels(window, &pixelWidth, &pixelHeight);
+        scale = SDL_GetWindowDisplayScale(window);
     }
 
     void *WindowMetal::Layer() const

@@ -13,7 +13,9 @@
 
 class DearUI {
 public:
-    void SetFont(std::filesystem::path path);
+    void SetFont(std::filesystem::path path, int magicNumber, float scale);
+    // Hi! I'm ImGui and I break const correctness in this program!
+    void Update(Event& event);
     virtual void NewFrame(Event& event) = 0;
     virtual void Begin(Window& window, Framepacer& framepacer, Scene& scene) = 0;
     virtual void EndFrame() = 0;
@@ -27,6 +29,21 @@ protected:
     SDL_Window* GetWindow(Window& window);
     // Helper bridges for friend to inheritance.
     SDL_Event* GetEvent(Event& event);
+
+    void SubmitWindowDimensionStats(const Window& window) const;
+    void SubmitWindowFullscreenToggle(Window& window);
+
+    void SubmitFramepacerStats(const Framepacer& framepacer) const;
+    void SubmitFramepacerEnterTargetFPS(Framepacer& framepacer);
+
+    void SubmitModelMenu(const Scene& scene);
+
+    void SubmitCameraMenu(Scene& scene);
+    void SubmitCameraSwitch(Scene& scene);
+    void SubmitCameraStats(const Camera& camera) const;
+    void SubmitCameraEnterPlanes(Camera& camera);
+
+    int desiredFPS = 0;
 };
 
 #if(__APPLE__)
@@ -42,6 +59,9 @@ protected:
         void EndFrame() override;
         ~DearUIMetal();
     private:
+        void SubmitVsyncToggle();
+
+        bool vsync = true;
         MetalRenderer* renderer;
         MTL::CommandBuffer* cmdb = nullptr;
         MTL::RenderPassDescriptor* rpd = nullptr;

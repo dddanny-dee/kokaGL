@@ -3,7 +3,7 @@
     "shader_path": "shaders/metal",
     "shaders": [
         {
-            "name": "cursorcolor.metal",
+            "name": "default.metal",
             "vertex_function": "vertMain",
             "fragment_function": "fragMain",
             "vertex_stage_in": 0,
@@ -25,14 +25,14 @@
                     "buffer": 0
                 },
                 {
-                    "type": "CAMERA",
-                    "buffer": 2
+                    "type": "CAMERA",   
+                    "buffer": 1
                 }
             ],
             "samplers": [
                 {
                     "type": "SAMPLER_DEFAULT",
-                    "sampler": 0 
+                    "sampler": 0
                 }
             ]
         }
@@ -40,7 +40,7 @@
 
     "pipelines": [
         {
-            "color_pixel_format": "CPF_SDR",
+            "color_pixel_format": "CPF_SDR",    
             "depth_pixel_format": "DPF_HIGH",
             "shader": 0
         }   

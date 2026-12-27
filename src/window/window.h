@@ -25,6 +25,7 @@ public:
     int32_t Height()  const;
     int32_t PixelWidth() const;
     int32_t PixelHeight() const;
+    float Scale() const;
     float CursorX() const;
     float CursorY() const;
     float CursorXNorm() const;

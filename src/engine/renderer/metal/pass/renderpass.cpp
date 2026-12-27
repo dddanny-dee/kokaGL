@@ -3,7 +3,9 @@
 Renderpass::Renderpass(MTL::ClearColor color, MTL::RenderPassDepthAttachmentDescriptor* rpdad)
 {
     descriptor = MTL::RenderPassDescriptor::alloc()->init();
+    descriptor->colorAttachments()->object(0)->setStoreAction(MTL::StoreActionStore);
     descriptor->colorAttachments()->object(0)->setLoadAction(MTL::LoadActionClear);
+    descriptor->colorAttachments()->object(0)->setClearColor(color);
     descriptor->setDepthAttachment(rpdad);
 }
 

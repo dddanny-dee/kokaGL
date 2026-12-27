@@ -26,11 +26,14 @@ public:
 	void SetNearPlane(float nearPlane);
 	void SetFarPlane(float farPlane);
 	void SetFOV(float eulerFOV);
+	float NearPlane() const;
+	float FarPlane() const;
+	float FOV() const;
 
 	const glm::mat4& View() const;
 	const glm::mat4& InverseView() const;
     const glm::mat4& Projection(int32_t fbWidth, int32_t fbHeight) const;
-	const glm::mat4& InverseProjection(int32_t fbWidth, int32_t fbHeight) const;
+	const glm::mat4& InverseProjection() const;
 
 private:
 	void UpdateProjection(int32_t fbWidth, int32_t fbHeight);

@@ -32,6 +32,21 @@ void Camera::SetFOV(float eulerFOV)
     updateNextFrame = true;
 }
 
+float Camera::NearPlane() const
+{
+    return nearPlane;
+}
+
+float Camera::FarPlane() const
+{
+    return farPlane;
+}
+
+float Camera::FOV() const
+{
+    return eulerFOV;
+}
+
 const glm::mat4 &Camera::View() const
 {
     return view;
@@ -47,7 +62,7 @@ const glm::mat4 &Camera::Projection(int32_t fbWidth, int32_t fbHeight) const
     return projection;
 }
 
-const glm::mat4 &Camera::InverseProjection(int32_t fbWidth, int32_t fbHeight) const
+const glm::mat4 &Camera::InverseProjection() const
 {
     return invProjection;
 }

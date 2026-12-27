@@ -15,15 +15,18 @@ int main(int argc, char *argv[]) {
     SDL_Init(SDL_INIT_VIDEO);
 
     Event event;
+    event.SetProgramPath();
+    
     PlatformWindow window(1180, 820, "kokaGL");
 
     Scene scene("load/scene.json");
     scene.SetPrimaryCamera(0);
 
     Framepacer framepacer;
+
     PlatformRenderer renderer(window, "load/metal.json");
     PlatformUI ui(window, renderer);
-    ui.SetFont("assets/fonts/Fredoka.ttf");
+    ui.SetFont("assets/fonts/Fredoka.ttf", 14, window.Scale());
     Input input("load/input.json");
     
     std::vector<std::vector<DrawableHandles>> handles;
@@ -50,6 +53,7 @@ int main(int argc, char *argv[]) {
 	{
         while (event.Poll()) {
             window.Update(event);
+            ui.Update(event);
             // TODO: Input accumulation not finished.
             input.Update(event);
         }
@@ -57,20 +61,18 @@ int main(int argc, char *argv[]) {
         if (window.Focused()) {
 
             framepacer.Start();
-
+            renderer.Update(window.PixelWidth(), window.PixelHeight());
             scene.PrimaryCamera().Update(window.PixelWidth(), window.PixelHeight());
 
             input.PropagateWindow(event, window);
             input.PropagateCameraMove(event, scene.PrimaryCamera(), framepacer.DeltaTime());
             input.PropagateCameraLook(event, scene.PrimaryCamera());
 
-            renderer.Update(window.PixelWidth(), window.PixelHeight());
-
             ProgressR::Uniform::Camera cameraUniforms = {
                 scene.PrimaryCamera().View(),
+                scene.PrimaryCamera().InverseView(),
                 scene.PrimaryCamera().Projection(window.PixelWidth(), window.PixelHeight()),
-                glm::mat4(1.f),
-                glm::mat4(1.f),
+                scene.PrimaryCamera().InverseProjection()
             };
             renderer.SetCameraUniforms(cameraUniforms);
 
@@ -86,6 +88,7 @@ int main(int argc, char *argv[]) {
             renderer.BeginFrame();
 
                 for (int i = 0; i < handles.size(); ++i) {
+                    if (!scene.ModelList().at(i)->Visible()) continue;
                     for (int j = 0; j < handles.at(i).size(); ++j) {
                         renderer.EncodeDrawable(
                             handles.at(i).at(j),
@@ -93,12 +96,10 @@ int main(int argc, char *argv[]) {
                         );
                     }
                 }
-            
-            /*
+
             ui.NewFrame(event);
             ui.Begin(window, framepacer, scene);
             ui.EndFrame();
-            */
 
             renderer.EndEncode();
             renderer.EndFrame();

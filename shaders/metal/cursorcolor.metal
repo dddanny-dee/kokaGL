@@ -30,7 +30,6 @@ vertex VertexOut vertMain(
     ) {
     VertexOut out;
     out.position = camera.proj * camera.view * model * float4(in.position, 1.0f);
-    out.position.z = (out.position.z + out.position.w) * 0.5;
     out.normal = in.normal;
     out.uv = in.uv;
     return out;

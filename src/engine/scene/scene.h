@@ -27,6 +27,7 @@ public:
     void PurgeModels();
 
     void SetPrimaryCamera(int primaryCameraIndex);
+    int PrimaryCameraIndex() const;
     Camera &PrimaryCamera();
 
     const std::vector<std::unique_ptr<Camera>>& CameraList() const;

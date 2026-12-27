@@ -10,6 +10,8 @@ public:
     // There must be exactly one event class for the lifetime of the program. 
     Event() = default;
     
+    void SetProgramPath();
+
     // False until event queue is drained.
     bool Poll();
 
@@ -37,8 +39,6 @@ private:
     bool focused = false;
     float mousePosX = 0;
     float mousePosY = 0;
-
-    void SetProgramPath();
 
     void UpdateKeys();
     void UpdateMousePos();

@@ -39,6 +39,7 @@ fragment float4 fragMain(
     texture2d<float> tex [[texture(0)]],
     sampler s [[sampler(0)]]
 ) {
+    // hi!
     float4 texture  = (tex.sample(s, in.uv));
     return texture;
 }

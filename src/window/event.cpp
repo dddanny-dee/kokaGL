@@ -3,6 +3,11 @@
 #include <filesystem>
 #include "SDL3/SDL_filesystem.h"
 
+void Event::SetProgramPath()
+{
+    std::filesystem::current_path(SDL_GetBasePath());
+}
+
 bool Event::Poll()
 {
     UpdateKeys();
@@ -43,11 +48,6 @@ void Event::FocusRequested(bool& focused) const
 std::pair<float, float> Event::CursorPos() const
 {
     return std::pair<float, float>(mousePosX, mousePosY);
-}
-
-void Event::SetProgramPath()
-{
-    std::filesystem::current_path(SDL_GetBasePath());
 }
 
 void Event::UpdateKeys()
