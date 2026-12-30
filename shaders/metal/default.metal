@@ -37,9 +37,19 @@ vertex VertexOut vertMain(
 fragment float4 fragMain(
     VertexOut in [[stage_in]],
     texture2d<float> tex [[texture(0)]],
-    sampler s [[sampler(0)]]
+    depth2d<float> shadow [[texture(1)]],
+    sampler s [[sampler(0)]],
+    constant Window& window [[buffer(0)]]
 ) {
-    // hi!
-    float4 texture  = (tex.sample(s, in.uv));
-    return texture;
+    float2 pixel = in.position.xy;
+
+    if (window.shaderControl == 0) {
+        if (pixel.x < 512 && pixel.y < 512) {
+            float depth = shadow.sample(s, pixel / 512.0);
+            return float4(float3(pow(depth, 50.0)), 1.0);
+        }
+    }
+
+    float4 combined  = (tex.sample(s, in.uv));
+    return combined;
 }

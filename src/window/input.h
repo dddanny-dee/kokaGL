@@ -8,20 +8,26 @@
 
 #include "nlohmann/json.hpp"
 
+#include <queue>
+
 class Input {
 public:
     Input(std::filesystem::path path);
-    ~Input() = default;
 
+    Input(const Input&) = delete;
+    Input& operator=(const Input&) = delete;
+    Input(Input&&) = delete;
+    Input& operator=(Input&&) = delete;
+    ~Input() = default;
+    
     void Update(const Event& event);
+    void Reset();
 
     void ReloadBindings();
     void PropagateWindow(const Event& event, Window& window);
     void PropagateCameraMove(const Event& event, Camera& camera, const float dt);
     void PropagateCameraLook(const Event& event, Camera& camera);
 
-    Input(const Input&) = delete;
-    Input& operator=(const Input&) = delete;
 private:
     std::filesystem::path path;
 
@@ -40,10 +46,15 @@ private:
         uint8_t moveBackward = 0;
     };
     CameraSDLKeyBindings cameraBindings;
-    
+
     float mouseSensitivity = 0;
     float touchpadSensitivity = 0;
     float movementSpeed = 0;
+
+    float scrollX = 0;
+    float scrollY = 0;
+    float mouseX = 0;
+    float mouseY = 0;
 };
 
 #endif

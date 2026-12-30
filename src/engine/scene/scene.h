@@ -39,7 +39,7 @@ protected:
     void LoadCameras();
     void LoadLamps();
     void LoadModels();
-    void LoadGizmos();
+    void LoadBillboards();
 private:
     std::filesystem::path sceneDir;
     nlohmann::ordered_json source;

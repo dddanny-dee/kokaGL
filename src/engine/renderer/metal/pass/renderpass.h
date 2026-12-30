@@ -7,7 +7,7 @@
 
 class Renderpass {
 public:
-    Renderpass(NS::UInteger colorAttachment);
+    Renderpass(NS::UInteger colorAttachment, MTL::ClearColor color);
     
     Renderpass(const Renderpass&) = delete;
     Renderpass& operator=(const Renderpass&) = delete;

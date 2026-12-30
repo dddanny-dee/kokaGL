@@ -9,10 +9,22 @@ Input::Input(std::filesystem::path path)
 	ReloadBindings();
 }
 
-// TODO: Key accumulator per frame	
 void Input::Update(const Event& event)
 {
-	// event.Keys()
+	event.Keys();
+
+	scrollX += event.ScrollMotion().first;
+	scrollY += event.ScrollMotion().second;
+	mouseX += event.MouseMotion().first;
+	mouseY += event.MouseMotion().second;
+}
+
+void Input::Reset()
+{
+	scrollX = 0;
+	scrollY = 0;
+	mouseX = 0;
+	mouseY = 0;
 }
 
 void Input::ReloadBindings()
@@ -95,10 +107,22 @@ void Input::PropagateCameraMove(const Event& event, Camera &camera, const float 
 
 void Input::PropagateCameraLook(const Event& event, Camera &camera)
 {
-	float yaw = event.MouseWheelDelta().first * touchpadSensitivity;
-	float pitch = -event.MouseWheelDelta().second * touchpadSensitivity;
-	glm::quat qYaw = glm::angleAxis((float)yaw, glm::vec3(0.f,1.f,0.f));
-	glm::quat qPitch = glm::angleAxis((float)pitch, glm::vec3(1.f,0.f,0.f));
-	camera.SetOrientation(qYaw * camera.Orientation() * qPitch);
-	return;
+	// Touchpad
+	if ((scrollX != 0) || (scrollY != 0)) {
+		float yaw = scrollX * touchpadSensitivity;
+		float pitch = -scrollY * touchpadSensitivity;
+		glm::quat qYaw = glm::angleAxis((float)yaw, glm::vec3(0.f,1.f,0.f));
+		glm::quat qPitch = glm::angleAxis((float)pitch, glm::vec3(1.f,0.f,0.f));
+		camera.SetOrientation(qYaw * camera.Orientation() * qPitch);
+	}
+	/*
+	// Mouse
+	if (((mouseX != 0) || (mouseY != 0) && mouseRight)) {
+		float yaw = mouseX * mouseSensitivity;
+		float pitch = mouseY * mouseSensitivity;
+		glm::quat qYaw = glm::angleAxis((float)yaw, glm::vec3(0.f,1.f,0.f));
+		glm::quat qPitch = glm::angleAxis((float)pitch, glm::vec3(1.f,0.f,0.f));
+		camera.SetOrientation(qYaw * camera.Orientation() * qPitch);
+	}
+	*/
 }

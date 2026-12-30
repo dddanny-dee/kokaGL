@@ -51,10 +51,11 @@ int main(int argc, char *argv[]) {
 
 	while (window.ShouldRun())
 	{
+        input.Reset();
+        
         while (event.Poll()) {
             window.Update(event);
             ui.Update(event);
-            // TODO: Input accumulation not finished.
             input.Update(event);
         }
 
@@ -63,7 +64,7 @@ int main(int argc, char *argv[]) {
             framepacer.Start();
             renderer.Update(window.PixelWidth(), window.PixelHeight());
             scene.PrimaryCamera().Update(window.PixelWidth(), window.PixelHeight());
-
+            
             input.PropagateWindow(event, window);
             input.PropagateCameraMove(event, scene.PrimaryCamera(), framepacer.DeltaTime());
             input.PropagateCameraLook(event, scene.PrimaryCamera());
@@ -81,7 +82,8 @@ int main(int argc, char *argv[]) {
                 window.CursorXNorm(),
                 window.CursorYNorm(),
                 window.PixelWidth(),
-                window.PixelHeight()
+                window.PixelHeight(),
+                ui.shaderControl
             };
             renderer.SetWindowUniforms(windowUniforms);
             

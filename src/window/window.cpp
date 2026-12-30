@@ -4,19 +4,13 @@
 
 void Window::Update(const Event& event)
 {
-    if (event.CloseRequested()) Close();
+    event.CloseRequested(running);
     event.FocusRequested(focused);
 
     SDL_GetWindowSize(window, &width, &height);
     SDL_GetWindowSizeInPixels(window, &pixelWidth, &pixelHeight);
     scale = SDL_GetWindowDisplayScale(window);
-
     SDL_GetMouseState(&cursorX, &cursorY);
-}
-
-bool Window::ShouldRun() const
-{
-    return running;
 }
 
 void Window::Close()
@@ -43,6 +37,11 @@ void Window::ToggleFullscreen()
 {
     this->fullscreen = !this->fullscreen;
     SetFullscreen(this->fullscreen);
+}
+
+bool Window::ShouldRun() const
+{
+    return running;
 }
 
 bool Window::Focused() const

@@ -1,0 +1,112 @@
+{
+  "name": "Shadow Test",
+  "model_directory": "assets/models/",
+  "image_directory": "assets/images/",
+  "cameras": [
+    {
+      "position": [-22.0, 14.0, 22.0],
+      "rotation": [-23.0, 315.0, 0.0]
+    },
+    {
+      "position": [0.0, 45.0, 0.0],
+      "rotation": [-90.0, 0.0, 0.0]
+    }
+  ],
+  "lamps": [
+    {
+      "color": [1.0, 1.0, 1.0, 1.0],
+      "position": [16.3, 19.3, 16.3],
+      "rotation": [-40.0, 45.0, 0.0]
+    },
+    {
+      "color": [0.0, 0.0, 0.0, 0.0],
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0]
+    },
+    {
+      "color": [0.0, 0.0, 0.0, 0.0],
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0]
+    },
+    {
+      "color": [0.0, 0.0, 0.0, 0.0],
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0]
+    }
+  ],
+  "models": [
+    {
+      "name": "plane.glb",
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "scale": [6.0, 1.0, 6.0]
+    },
+    {
+      "name": "icoStack.glb",
+      "position": [0.0, 0.0, -16.0],
+      "rotation": [0.0, 0.0, 90.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    {
+      "name": "icoStack.glb",
+      "position": [0.0, 0.0, -8.0],
+      "rotation": [0.0, 0.0, 90.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    {
+      "name": "icoStack.glb",
+      "position": [0.0, 0.0, 0.0],
+      "rotation": [0.0, 0.0, 90.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    {
+      "name": "icoStack.glb",
+      "position": [0.0, 0.0, 8.0],
+      "rotation": [0.0, 0.0, 90.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    {
+      "name": "icoStack.glb",
+      "position": [0.0, 0.0, 16.0],
+      "rotation": [0.0, 0.0, 90.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    {
+      "name": "sword.glb",
+      "position": [-5.0, 0.0, 0.0],
+      "rotation": [90.0, 0.0, 0.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    {
+      "name": "pbr_hydrant.glb",
+      "position": [-14.0, 0.0, 0.0],
+      "rotation": [90.0, 0.0, 0.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    {
+      "name": "pbr_chest.glb",
+      "position": [-14.0, 0.22, 10.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    {
+      "name": "sphere.glb",
+      "position": [-9.0, 1.0, 11.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    {
+      "name": "sphere.glb",
+      "position": [-8.0, 4.0, 5.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    {
+      "name": "sphere.glb",
+      "position": [9.0, 6.0, -4.0],
+      "rotation": [0.0, 0.0, 0.0],
+      "scale": [1.0, 1.0, 1.0]
+    }
+  ],
+  "gizmos": []
+}

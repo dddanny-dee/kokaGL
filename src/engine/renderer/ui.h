@@ -18,6 +18,8 @@ public:
     virtual void NewFrame(Event& event) = 0;
     virtual void Begin(Window& window, Framepacer& framepacer, Scene& scene) = 0;
     virtual void EndFrame() = 0;
+
+    int32_t shaderControl = 0;
 protected:
     DearUI();
 
@@ -43,6 +45,8 @@ protected:
     void SubmitCameraMenu(Scene& scene);
     void SubmitCameraStats(const Camera& camera) const;
     void SubmitCameraEnterPlanes(Camera& camera);
+
+    void SubmitShaderControl();
 
     int desiredFPS = 0;
 };

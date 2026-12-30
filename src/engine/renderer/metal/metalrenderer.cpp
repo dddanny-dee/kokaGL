@@ -30,14 +30,14 @@ MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path)
         &error
     );
 
-    shadowPass = std::make_unique<Renderpass>(0);
+    shadowPass = std::make_unique<Renderpass>(0, MTL::ClearColor(1.f,0.f,1.f,1.f));
 
     shadowDepth = std::make_unique<DepthAttachment>(
         MTL::TextureUsageRenderTarget,
         MTL::StorageModePrivate,
         MTL::PixelFormatDepth32Float,
-        1024,
-        1024,
+        2048,
+        2048,
         *device        
     );
 
@@ -51,7 +51,7 @@ MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path)
         &error
     );
 
-    mainPass = std::make_unique<Renderpass>(0);
+    mainPass = std::make_unique<Renderpass>(0,  MTL::ClearColor(0.5f,0.f,0.5f,1.f));
 
     mainDepth = std::make_unique<DepthAttachment>(
         MTL::TextureUsageRenderTarget,
@@ -106,7 +106,6 @@ void MetalRenderer::EndFrame()
 
     commandBuffer->presentDrawable(windowDrawable);
     commandBuffer->commit();
-    // commandBuffer->waitUntilCompleted();
     drawPool->release();
 
     commandBuffer = nullptr;
@@ -124,23 +123,23 @@ DrawableHandles MetalRenderer::AllocateDrawable(const ProgressR::Drawable& drawa
 {
     DrawableHandles handles;
 
-    this->vertex.emplace_back(
+    this->vertexBuffer.emplace_back(
         std::make_unique<Buffer>(
             *device,
             drawable.geometry.vertices.data(),
             drawable.geometry.vertices.size() * sizeof(ProgressR::Vertex::PNU)
         )
     );
-    handles.vertex = static_cast<uint32_t>(this->vertex.size() - 1);
+    handles.vertex = static_cast<uint32_t>(this->vertexBuffer.size() - 1);
 
-    this->index.emplace_back(
+    indexBuffer.emplace_back(
         std::make_unique<Buffer>(
             *device,
             drawable.geometry.indices.data(),
             drawable.geometry.indices.size()
         )
     );
-    handles.index = static_cast<uint32_t>(this->index.size() - 1);
+    handles.index = static_cast<uint32_t>(indexBuffer.size() - 1);
 
     for (auto& texture : drawable.material.textures) {
         const size_t slot = static_cast<size_t>(texture.type);
@@ -148,7 +147,7 @@ DrawableHandles MetalRenderer::AllocateDrawable(const ProgressR::Drawable& drawa
             continue;
         }
 
-        this->texture.emplace_back(
+        texturePool.emplace_back(
             std::make_unique<Texture>(
                 MTL::TextureUsageShaderRead,
                 MTL::StorageModeShared,
@@ -158,9 +157,9 @@ DrawableHandles MetalRenderer::AllocateDrawable(const ProgressR::Drawable& drawa
                 *device
             )
         );
-        this->texture.back().get()->LoadImage(texture.bytes.data());
+        texturePool.back().get()->LoadImage(texture.bytes.data());
 
-        handles.texture[slot] = static_cast<uint32_t>(this->texture.size() - 1);
+        handles.texture[slot] = static_cast<uint32_t>(texturePool.size() - 1);
     }
 
     return handles;
@@ -177,7 +176,7 @@ void MetalRenderer::EncodeShadowPass(const DrawableHandles &handle, const glm::m
     shadowPass->SetDepthAttatchment(shadowDepth->descriptor);
 
     shadowEncoder->setRenderPipelineState(shadowPipeline->state);
-    shadowEncoder->setVertexBuffer(this->vertex.at(handle.vertex)->buffer, 0, 0);
+    shadowEncoder->setVertexBuffer(vertexBuffer.at(handle.vertex)->buffer, 0, 0);
 
     shadowEncoder->setVertexBytes(&modelMat, sizeof(modelMat), 1);
     shadowEncoder->setVertexBytes(&cameraUniform, sizeof(cameraUniform), 1);
@@ -188,9 +187,9 @@ void MetalRenderer::EncodeShadowPass(const DrawableHandles &handle, const glm::m
     
     shadowEncoder->drawIndexedPrimitives(
         MTL::PrimitiveTypeTriangle,
-        index.at(handle.index).get()->buffer->length() / sizeof(uint32_t),
+        indexBuffer.at(handle.index).get()->buffer->length() / sizeof(uint32_t),
         MTL::IndexTypeUInt32,
-        index.at(handle.index)->buffer,
+        indexBuffer.at(handle.index)->buffer,
         0
     );
 }
@@ -215,8 +214,11 @@ void MetalRenderer::EncodeMainPass(const DrawableHandles &handle, const glm::mat
     const auto& sampler = this->sampler;
 
     mainEncoder->setRenderPipelineState(mainPipeline->state);
-    mainEncoder->setVertexBuffer(this->vertex.at(handle.vertex)->buffer, 0, 0);
-    mainEncoder->setFragmentTexture(this->texture.at(handle.texture[0])->texture, 0);
+    mainEncoder->setVertexBuffer(vertexBuffer.at(handle.vertex)->buffer, 0, 0);
+    mainEncoder->setFragmentTexture(texturePool.at(handle.texture[0])->texture, 0);
+
+    // ONLY valid if shadowpass ran.
+    mainEncoder->setFragmentTexture(shadowDepth->DepthTexture(), 1);
 
     for (const auto& uvb : shaderBinding.vertexUniform) {
         if (uvb.type == BindingSlot::Model) {   
@@ -242,7 +244,10 @@ void MetalRenderer::EncodeMainPass(const DrawableHandles &handle, const glm::mat
         }
     }
 
+
+
     mainEncoder->setFragmentSamplerState(sampler->state, 0);
+    mainEncoder->setFragmentSamplerState(sampler->state, 1);
     mainEncoder->setDepthStencilState(depthStencil->state);
 
     mainEncoder->setFrontFacingWinding(MTL::WindingCounterClockwise);
@@ -250,9 +255,9 @@ void MetalRenderer::EncodeMainPass(const DrawableHandles &handle, const glm::mat
 
     mainEncoder->drawIndexedPrimitives(
         MTL::PrimitiveTypeTriangle,
-        index.at(handle.index).get()->buffer->length() / sizeof(uint32_t),
+        indexBuffer.at(handle.index).get()->buffer->length() / sizeof(uint32_t),
         MTL::IndexTypeUInt32,
-        index.at(handle.index)->buffer,
+        indexBuffer.at(handle.index)->buffer,
         0
     );
 }

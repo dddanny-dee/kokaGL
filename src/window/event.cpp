@@ -10,29 +10,20 @@ void Event::SetProgramPath()
 
 bool Event::Poll()
 {
+    auto result = SDL_PollEvent(&event);
     UpdateKeys();
-    UpdateMousePos();
-    UpdateScrollWheelDelta();
-
-    return SDL_PollEvent(&event);
+    UpdateScrollMotion();
+    UpdateMouseMotion();
+    UpdateMouseButton();
+    return result;
 }
 
-const bool *Event::Keys() const
-{
-    return this->keys;
-}
-
-std::pair<float, float> Event::MouseWheelDelta() const
-{
-    return std::pair<float, float>(scrollDeltaX, scrollDeltaY);
-}
-
-bool Event::CloseRequested() const
+void Event::CloseRequested(bool& running) const
 {
     if (event.type == SDL_EVENT_QUIT) {
-        return true;
+        running = false;
     } else {
-        return false;
+        running = true;
     }
 }
 
@@ -45,9 +36,24 @@ void Event::FocusRequested(bool& focused) const
     }
 }
 
-std::pair<float, float> Event::CursorPos() const
+const bool *Event::Keys() const
 {
-    return std::pair<float, float>(mousePosX, mousePosY);
+    return keys;
+}
+
+std::pair<float, float> Event::ScrollMotion() const
+{
+    return std::pair<float, float>(scrollX, scrollY);
+}
+
+std::pair<float, float> Event::MouseMotion() const
+{
+    return std::pair<float, float>(mouseMotionX, mouseMotionY);
+}
+
+std::pair<bool, bool> Event::MouseState() const
+{
+    return std::pair<bool, bool>(mouseLeft, mouseRight);
 }
 
 void Event::UpdateKeys()
@@ -55,18 +61,40 @@ void Event::UpdateKeys()
     keys = SDL_GetKeyboardState(nullptr);
 }
 
-void Event::UpdateMousePos()
+void Event::UpdateScrollMotion()
 {
-    SDL_GetMouseState(&mousePosX, &mousePosY);
+    if (event.type == SDL_EVENT_MOUSE_WHEEL) {
+        scrollX = event.wheel.x;
+        scrollY = event.wheel.y;
+    } else {
+        scrollX = 0;
+        scrollY = 0;
+    }
 }
 
-void Event::UpdateScrollWheelDelta()
+void Event::UpdateMouseMotion()
 {
-    scrollDeltaX = 0.f;
-    scrollDeltaY = 0.f;
+    if (event.type == SDL_EVENT_MOUSE_MOTION) {
+        mouseMotionX = event.motion.xrel;
+        mouseMotionY = event.motion.yrel;
+    } else {
+        mouseMotionX = 0;
+        mouseMotionY = 0;
+    }
+}
 
-    if (event.type == SDL_EVENT_MOUSE_WHEEL) {
-        this->scrollDeltaX = event.wheel.x;
-        this->scrollDeltaY = event.wheel.y;
+void Event::UpdateMouseButton()
+{
+    if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+        if (event.button.button == SDL_BUTTON_LEFT) {
+            mouseLeft = true;
+        } else {
+            mouseLeft = false;
+        }
+        if (event.button.down == SDL_BUTTON_RIGHT) {
+            mouseRight = true;
+        } else {
+            mouseRight = false;
+        }
     }
 }

@@ -122,6 +122,11 @@ void DearUI::SubmitCameraEnterPlanes(Camera& camera)
     if (ImGui::DragFloat("FOV", &fov, 0.5f, 10.f, 170.f, "%.1f", clamp)) camera.SetFOV(fov);
 }
 
+void DearUI::SubmitShaderControl()
+{
+    ImGui::InputInt("Control", &shaderControl);
+}
+
 #if(__APPLE__)
     DearUIMetal::DearUIMetal(Window& window, MetalRenderer& renderer)
     {
@@ -166,6 +171,10 @@ void DearUI::SubmitCameraEnterPlanes(Camera& camera)
             }
             if (ImGui::BeginMenu("Lights")) {
                     ImGui::EndMenu();
+            }
+            if (ImGui::BeginMenu("Shader")) {
+                    SubmitShaderControl();
+                ImGui::EndMenu();
             }
             ImGui::EndMainMenuBar();
         }

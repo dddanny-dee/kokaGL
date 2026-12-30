@@ -35,7 +35,6 @@ vertex VertexOut vertMain(
 }
 
 fragment float4 fragMain(
-    VertexOut in [[stage_in]]
 ) {
-    return {1.0f, 1.0f, 1.0f,1.0f};
+    return float4(1.f);
 }

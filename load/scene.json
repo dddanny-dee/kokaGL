@@ -2,6 +2,7 @@
   "name": "Scene",
   "model_directory": "assets/models/",
   "image_directory": "assets/images/",
+
   "cameras": [
     {
       "position": [-13.0, 8.0, 13.0],
@@ -12,6 +13,7 @@
       "rotation": [0, 0, 0]
     }
   ],
+
   "lamps": [
     {
       "color": [0.4, 0.4, 0.4, 1.0],
@@ -34,13 +36,23 @@
       "rotation": [180.0, 0.0, 0.0]
     }
   ],
+
   "models": [
     {
-      "name": "sponza_mm.glb",
+      "name": "plane.glb",
       "position": [0.0, 0.0, 0.0],
       "rotation": [0.0, 0.0, 0.0],
+      "scale": [4.0, 4.0, 4.0]
+    },
+    {
+      "name": "icoStack.glb",
+      "position": [0.0, 1.0, 0.0],
+      "rotation": [0.0, 0.0, 90.0],
       "scale": [1.0, 1.0, 1.0]
     }
   ],
-  "gizmos": []
+
+  "billboards": [
+
+  ]
 }

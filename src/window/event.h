@@ -10,39 +10,41 @@ public:
     // There must be exactly one event class for the lifetime of the program. 
     Event() = default;
     
-    void SetProgramPath();
-
-    // False until event queue is drained.
-    bool Poll();
-
-    const bool* Keys() const;
-    std::pair<float, float> MouseWheelDelta() const;
-    bool CloseRequested() const;
-    void FocusRequested(bool& focused) const;
-    std::pair<float, float> CursorPos() const;
-
     Event(const Event&) = delete;
     Event& operator=(const Event&) = delete;
     Event(Event&&) = delete;
     Event& operator=(Event&&) = delete;
     ~Event() = default;
+
+    void SetProgramPath();
+    bool Poll();
+
+    void CloseRequested(bool& running) const;
+    void FocusRequested(bool& focused) const;
+
+    const bool* Keys() const;
+
+    std::pair<float, float> ScrollMotion() const;
+    std::pair<float, float> MouseMotion() const;
+    std::pair<bool, bool> MouseState() const;
 private:
     friend class DearUI;
     SDL_Event event;
-        
-    const bool* keys;
-    float scrollDeltaX = 0;
-    float scrollDeltaY = 0;
-
-    bool closeRequested = false;
-    bool fullscreenRequested = false;
-    bool focused = false;
-    float mousePosX = 0;
-    float mousePosY = 0;
 
     void UpdateKeys();
-    void UpdateMousePos();
-    void UpdateScrollWheelDelta();
+    const bool* keys;
+
+    void UpdateScrollMotion();
+    float scrollX = 0;
+    float scrollY = 0;
+
+    void UpdateMouseMotion();
+    float mouseMotionX = 0;
+    float mouseMotionY = 0;
+
+    void UpdateMouseButton();
+    bool mouseLeft = false;
+    bool mouseRight = false;
 };
 
 #endif

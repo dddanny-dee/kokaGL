@@ -37,7 +37,7 @@ glm::mat4 Model::WorldModelMatrix() const
     auto translate = glm::translate(glm::mat4(1.f), position);
     auto rotate = glm::mat4_cast(orientation);
     auto size = glm::scale(glm::mat4(1.f), scale);
-    return size * rotate * translate;
+    return translate * rotate * size;
 }
 
 const std::vector<ProgressR::Drawable>& Model::RenderData()

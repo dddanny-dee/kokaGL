@@ -18,7 +18,7 @@ Scene::Scene(const std::filesystem::path sceneDir)
     LoadCameras();
     LoadLamps();
     LoadModels();
-    LoadGizmos();
+    LoadBillboards();
 }
 
 void Scene::Reload()
@@ -36,7 +36,7 @@ void Scene::Reload()
     LoadCameras();
     LoadLamps();
     LoadModels();
-    LoadGizmos();
+    LoadBillboards();
 
     file.close();
 }
@@ -181,21 +181,21 @@ void Scene::LoadModels()
     std::println("[Scene] Loaded: {} models.", models.size());
 }
 
-void Scene::LoadGizmos()
+void Scene::LoadBillboards()
 {
     if (!std::filesystem::exists(std::filesystem::path(source.at("image_directory")))) println("(Scene) Invalid image directory.");
     imgDir = std::filesystem::path(source.at("image_directory"));
 
-    if (source.at("gizmos").empty()) {
+    if (source.at("billboards").empty()) {
         println("(Scene) No billboards found.");
         return;
     }
 
-    for (const auto& entry : source.at("gizmos")) {
+    for (const auto& entry : source.at("billboards")) {
         auto& g = billboards.emplace_back(std::make_unique<Billboard>(imgDir / std::filesystem::path(entry.at("name"))));
         auto& p = entry.at("position");
         g->SetPosition({p[0], p[1], p[2]});
     }
 
-    std::println("[Scene] Loaded: {} gizmos.", billboards.size());
+    std::println("[Scene] Loaded: {} billboads.", billboards.size());
 }

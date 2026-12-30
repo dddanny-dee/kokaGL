@@ -67,20 +67,5 @@
                 }
             ]
         }
-    ],
-
-    "pipelines": [
-        {
-            "shader": 0,
-            "color_pixel_format": "CPF_SDR",    
-            "depth_pixel_format": "DPF_HIGH"
-        }
-    ],
-
-    "renderpass": [
-        {
-            "pipeline": 0,
-            "render_target": "SCREEN"
-        }
     ]
 }

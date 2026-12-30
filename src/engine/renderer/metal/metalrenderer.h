@@ -49,7 +49,7 @@ public:
     void EndFrame();
 
     DrawableHandles AllocateDrawable(const ProgressR::Drawable& drawable);
-    
+
     void BeginShadowPass();
     void EncodeShadowPass(const DrawableHandles& handle, const glm::mat4 &modelMat);
     void EndShadowPass();
@@ -73,15 +73,12 @@ private:
     std::vector<std::unique_ptr<Shader>> shaders;
     std::vector<ShaderBindings> shaderBinding;
 
-    // void LoadPipelines();
-    // std::vector<std::unique_ptr<Pipeline>> pipeline;
-
     std::unique_ptr<DepthStencil> depthStencil;
     std::unique_ptr<Sampler> sampler;
 
-    std::vector<std::unique_ptr<Buffer>> vertex;
-    std::vector<std::unique_ptr<Buffer>> index;
-    std::vector<std::unique_ptr<Texture>> texture;
+    std::vector<std::unique_ptr<Buffer>> vertexBuffer;
+    std::vector<std::unique_ptr<Buffer>> indexBuffer;
+    std::vector<std::unique_ptr<Texture>> texturePool;
 
     std::unique_ptr<Pipeline> shadowPipeline;
     std::unique_ptr<Renderpass> shadowPass;
