@@ -3,7 +3,7 @@
 
 #include "engine/renderer/metal/context/surface.h"
 #include "engine/renderer/metal/pass/renderpass.h"
-#include "engine/renderer/metal/pass/attachment.h"
+#include "engine/renderer/metal/pass/depthattachment.h"
 #include "engine/renderer/metal/resources/buffer.h"
 #include "engine/renderer/metal/resources/texture.h"
 #include "engine/renderer/metal/state/sampler.h"
@@ -36,7 +36,7 @@ public:
     MetalRenderer(const MetalRenderer&) = delete;
     MetalRenderer& operator=(const MetalRenderer&) = delete;
     MetalRenderer(MetalRenderer&&) = delete;
-    MetalRenderer& operator=(MetalRenderer&&) = delete; 
+    MetalRenderer& operator=(MetalRenderer&&) = delete;
     ~MetalRenderer() = default;
 
     void Update(int32_t fbWidth, int32_t fbHeight);
@@ -49,8 +49,14 @@ public:
     void EndFrame();
 
     DrawableHandles AllocateDrawable(const ProgressR::Drawable& drawable);
-    void EncodeDrawable(const DrawableHandles& drawable, const glm::mat4 &modelMat);
-    void EndEncode();
+    
+    void BeginShadowPass();
+    void EncodeShadowPass(const DrawableHandles& handle, const glm::mat4 &modelMat);
+    void EndShadowPass();
+
+    void BeginMainPass();
+    void EncodeMainPass(const DrawableHandles& handle, const glm::mat4 &modelMat);
+    void EndMainPass();
 private:
     std::filesystem::path path;
     nlohmann::json source;
@@ -64,36 +70,36 @@ private:
     std::unique_ptr<VertexDescriptor> vd;
 
     void LoadShaders();
-    std::vector<std::unique_ptr<Shader>> shader;
+    std::vector<std::unique_ptr<Shader>> shaders;
     std::vector<ShaderBindings> shaderBinding;
 
-    void LoadPipelines();
-    std::vector<std::unique_ptr<Pipeline>> pipeline;
+    // void LoadPipelines();
+    // std::vector<std::unique_ptr<Pipeline>> pipeline;
 
-    void LoadDepthStencil();
     std::unique_ptr<DepthStencil> depthStencil;
-
-    void LoadSamplers();
-    std::vector<std::unique_ptr<Sampler>> sampler;
+    std::unique_ptr<Sampler> sampler;
 
     std::vector<std::unique_ptr<Buffer>> vertex;
     std::vector<std::unique_ptr<Buffer>> index;
     std::vector<std::unique_ptr<Texture>> texture;
 
-    std::unique_ptr<Renderpass> primitivePass;
-    std::unique_ptr<DepthAttachment> primitiveDepth;
+    std::unique_ptr<Pipeline> shadowPipeline;
     std::unique_ptr<Renderpass> shadowPass;
+    std::unique_ptr<DepthAttachment> shadowDepth;
+
+    std::unique_ptr<Pipeline> mainPipeline;
+    std::unique_ptr<Renderpass> mainPass;
+    std::unique_ptr<DepthAttachment> mainDepth;
 
     NS::AutoreleasePool* drawPool = nullptr;
     CA::MetalDrawable* windowDrawable = nullptr;
-    MTL::CommandBuffer* commandBuffer = nullptr;
-    
-    MTL::RenderCommandEncoder* primitiveEncoder = nullptr;
+    MTL::CommandBuffer* commandBuffer = nullptr;    
+    MTL::RenderCommandEncoder* mainEncoder = nullptr;
+    MTL::RenderCommandEncoder* shadowEncoder = nullptr;
     
     CGSize fbSize = {0,0};
     ProgressR::Uniform::Camera cameraUniform;
     ProgressR::Uniform::Window windowUniform;
     std::array<ProgressR::Uniform::Light, 4> lightUniforms;
 };
-
 #endif

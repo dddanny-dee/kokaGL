@@ -1,15 +1,19 @@
-#ifndef METAL_ATTACHMENT_H
-#define METAL_ATTACHMENT_H
+#ifndef METAL_DEPTHATTACHMENT_H
+#define METAL_DEPTHATTACHMENT_H
 
 #include "engine/renderer/metal/context/instance.h"
-
 #include "engine/renderer/metal/resources/texture.h"
 
-class DepthAttachment : public Texture {
+class DepthAttachment {
 public:
-    DepthAttachment(MTL::Device &device, MTL::PixelFormat depthFormat, NS::UInteger width, NS::UInteger height);
-
-    void Resize(MTL::Device &device, NS::UInteger width, NS::UInteger height);
+    DepthAttachment(
+        MTL::TextureUsage usage,
+        MTL::StorageMode storageMode,
+        MTL::PixelFormat depthFormat,
+        NS::UInteger width,
+        NS::UInteger height,
+        MTL::Device& device
+    );
 
     DepthAttachment(const DepthAttachment&) = delete;
     DepthAttachment operator=(const DepthAttachment&) = delete;
@@ -17,8 +21,12 @@ public:
     DepthAttachment& operator=(DepthAttachment&&) = delete;
     ~DepthAttachment();
 
+    MTL::Texture* DepthTexture();
+    void Resize(NS::UInteger width, NS::UInteger height);
+
     MTL::RenderPassDepthAttachmentDescriptor* descriptor;
-    MTL::PixelFormat depthFormat;
+private:
+    Texture texture;
 };
 
 #endif

@@ -1,12 +1,12 @@
 #include "renderpass.h"
 
-Renderpass::Renderpass(MTL::ClearColor color, MTL::RenderPassDepthAttachmentDescriptor* rpdad)
+Renderpass::Renderpass(NS::UInteger colorAttachment)
 {
     descriptor = MTL::RenderPassDescriptor::alloc()->init();
-    descriptor->colorAttachments()->object(0)->setStoreAction(MTL::StoreActionStore);
-    descriptor->colorAttachments()->object(0)->setLoadAction(MTL::LoadActionClear);
-    descriptor->colorAttachments()->object(0)->setClearColor(color);
-    descriptor->setDepthAttachment(rpdad);
+    
+    descriptor->colorAttachments()->object(colorAttachment)->setStoreAction(MTL::StoreActionStore);
+    descriptor->colorAttachments()->object(colorAttachment)->setLoadAction(MTL::LoadActionClear);
+    descriptor->colorAttachments()->object(colorAttachment)->setClearColor(MTL::ClearColor(0,0,0,0));
 }
 
 void Renderpass::SetColor(MTL::ClearColor color)
@@ -19,9 +19,9 @@ void Renderpass::SetDepthAttatchment(MTL::RenderPassDepthAttachmentDescriptor* r
     descriptor->setDepthAttachment(rpdad);
 }
 
-void Renderpass::SetRenderTarget(CA::MetalDrawable *drawable)
+void Renderpass::SetRenderTarget(NS::UInteger object, MTL::Texture* texture)
 {
-    descriptor->colorAttachments()->object(0)->setTexture(drawable->texture());
+    descriptor->colorAttachments()->object(object)->setTexture(texture);
 }
 
 Renderpass::~Renderpass()

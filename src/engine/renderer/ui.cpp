@@ -132,7 +132,7 @@ void DearUI::SubmitCameraEnterPlanes(Camera& camera)
 
     void DearUIMetal::NewFrame(Event& event)
     {
-        rpd = renderer->primitivePass->descriptor;
+        rpd = renderer->mainPass->descriptor;
         ImGui_ImplMetal_NewFrame(rpd);
         ImGui_ImplSDL3_NewFrame();
         ImGui::NewFrame();
@@ -185,9 +185,9 @@ void DearUI::SubmitCameraEnterPlanes(Camera& camera)
         // TODO: god awful state tracking that wont survive adding multiple render passes (and encoders)
         cmdb = renderer->commandBuffer;
         assert(cmdb);
-        rpd = renderer->primitivePass->descriptor;
+        rpd = renderer->mainPass->descriptor;
         assert(rpd);
-        encoder = renderer->primitiveEncoder;
+        encoder = renderer->mainEncoder;
         assert(encoder);
 
         ImGui::Render();

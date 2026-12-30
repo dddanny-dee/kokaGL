@@ -10,6 +10,10 @@
       "name": "debug",
       "displayName": "Desktop Debugging (Linux, MacOS, Windows)",
       "binaryDir": "${sourceDir}/build/debug",
+      "environment": {
+        "MTL_DEBUG_LAYER": "1",
+        "MTL_SHADER_VALIDATION": "1"
+      },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"

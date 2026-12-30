@@ -3,10 +3,12 @@
 
 #include "engine/renderer/metal/context/instance.h"
 
+#include "engine/renderer/metal/resources/texture.h"
+
 class Renderpass {
 public:
-    Renderpass(MTL::ClearColor color, MTL::RenderPassDepthAttachmentDescriptor* rpdad);
-
+    Renderpass(NS::UInteger colorAttachment);
+    
     Renderpass(const Renderpass&) = delete;
     Renderpass& operator=(const Renderpass&) = delete;
     Renderpass(Renderpass&&) = delete;
@@ -15,7 +17,7 @@ public:
 
     void SetColor(MTL::ClearColor color);
     void SetDepthAttatchment(MTL::RenderPassDepthAttachmentDescriptor* rpdad);
-    void SetRenderTarget(CA::MetalDrawable* drawable);
+    void SetRenderTarget(NS::UInteger object, MTL::Texture* texture);
     
     MTL::RenderPassDescriptor* descriptor;
 };

@@ -35,9 +35,7 @@ vertex VertexOut vertMain(
 }
 
 fragment float4 fragMain(
-    VertexOut in [[stage_in]],
-    texture2d<float> tex [[texture(0)]],
-    sampler s [[sampler(0)]]
+    VertexOut in [[stage_in]]
 ) {
-    return (tex.sample(s, in.uv));
+    return {1.0f, 1.0f, 1.0f,1.0f};
 }

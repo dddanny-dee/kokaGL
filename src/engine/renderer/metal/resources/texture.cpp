@@ -1,61 +1,63 @@
 #include "texture.h"
 
-Texture::Texture(MTL::Device &device, MTL::PixelFormat colorFormat, uint32_t width, uint32_t height, const unsigned char *data)
+Texture::Texture(
+    MTL::TextureUsage usage,
+    MTL::StorageMode storageMode,
+    MTL::PixelFormat pixelFormat,
+    uint32_t width,
+    uint32_t height,
+    MTL::Device& device
+)
 {
-    this->pixelFormat = colorFormat;
-
     MTL::TextureDescriptor* txd = MTL::TextureDescriptor::alloc()->init();
 
-    txd->setPixelFormat(colorFormat);
+    txd->setUsage(usage);
+    txd->setStorageMode(storageMode);
+    txd->setPixelFormat(pixelFormat);
     txd->setWidth(width);
     txd->setHeight(height);
 
-    txd->setUsage(MTL::TextureUsageShaderRead);
-    txd->setStorageMode(MTL::StorageModeShared);
-
     texture = device.newTexture(txd);
+
+    txd->release();
+}
+
+void Texture::LoadImage(const unsigned char *data)
+{   
+    auto width = texture->width();
+    auto height = texture->height();
+
     texture->replaceRegion(
-        MTL::Region(0,0, width, height),
+        MTL::Region(
+            0,
+            0,
+            width,
+            height
+        ),
         0,
         data,
         width * 4
     );
-
-    txd->release();
 }
 
-Texture::Texture(MTL::Device &device, MTL::PixelFormat depthFormat, uint32_t fbWidth, uint32_t fbHeight)
+void Texture::Resize(uint32_t width, uint32_t height)
 {
-    this->pixelFormat = depthFormat;
+    auto device = texture->device();
+    auto usage = texture->usage();
+    auto storageMode = texture->storageMode();
+    auto pixelFormat = texture->pixelFormat();
 
-    MTL::TextureDescriptor* txd = MTL::TextureDescriptor::alloc()->init();
-
-    txd->setPixelFormat(depthFormat);
-    txd->setWidth(fbWidth);
-    txd->setHeight(fbHeight);
-
-    txd->setUsage(MTL::TextureUsageRenderTarget);
-    txd->setStorageMode(MTL::StorageModePrivate);
-
-    texture = device.newTexture(txd);
-
-    txd->release();
-}
-
-void Texture::RealloateTexture(MTL::Device &device, uint32_t fbWidth, uint32_t fbHeight)
-{
     texture->release();
 
-    MTL::TextureDescriptor* txd = MTL::TextureDescriptor::alloc()->init();
+   MTL::TextureDescriptor* txd = MTL::TextureDescriptor::alloc()->init();
 
+    txd->setUsage(usage);
+    txd->setStorageMode(storageMode);
     txd->setPixelFormat(pixelFormat);
-    txd->setWidth(fbWidth);
-    txd->setHeight(fbHeight);
+    txd->setWidth(width);
+    txd->setHeight(height);
 
-    txd->setUsage(MTL::TextureUsageRenderTarget);
-    txd->setStorageMode(MTL::StorageModePrivate);
-
-    texture = device.newTexture(txd);
+    texture = device->newTexture(txd);
 
     txd->release();
 }

@@ -5,13 +5,25 @@
 
 class Pipeline {
 public:
+
+    // Depth and color.
     Pipeline(
-        MTL::Device& device,
         MTL::PixelFormat cpf,
         MTL::PixelFormat dpf,
         MTL::VertexDescriptor* vd,
         MTL::Function* vert,
         MTL::Function* frag,
+        MTL::Device& device,
+        NS::Error** error
+    );
+    
+    // Depth only.
+    Pipeline(
+        MTL::PixelFormat dpf,
+        MTL::VertexDescriptor* vd,
+        MTL::Function* vert,
+        MTL::Function* frag,
+        MTL::Device& device,
         NS::Error** error
     );
 

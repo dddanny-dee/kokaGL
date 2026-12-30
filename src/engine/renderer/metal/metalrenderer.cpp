@@ -5,41 +5,120 @@
 
 MetalRenderer::MetalRenderer(WindowMetal &window, std::filesystem::path path)
 {
+    device = instance.device;
+
     std::println("(Render) Config file: {}", std::string(path));
     if (!std::filesystem::exists(path)) throw std::runtime_error("(Render) Configuration not found");
     std::ifstream file;
     file.open(path);
     source = nlohmann::ordered_json::parse(file);
     file.close();
-    
-    device = instance.device;
-
     shaderPath = std::filesystem::path(source.at("shader_path"));
     windowSurface = std::make_unique<Surface>(*device, window, source.at("layer_count"));
     fbSize = windowSurface->layer->drawableSize();
 
-    vd = std::make_unique<VertexDescriptor>(0);
-
     LoadShaders();
 
-    LoadSamplers();
+    vd = std::make_unique<VertexDescriptor>(0);
 
-    LoadDepthStencil();
-
-    LoadPipelines();
-
-    primitiveDepth = std::make_unique<DepthAttachment>(
+    shadowPipeline = std::make_unique<Pipeline>(
+        MTL::PixelFormatDepth32Float,
+        vd->descriptor,
+        shaders.at(0)->vert,
+        shaders.at(0)->frag,
         *device,
+        &error
+    );
+
+    shadowPass = std::make_unique<Renderpass>(0);
+
+    shadowDepth = std::make_unique<DepthAttachment>(
+        MTL::TextureUsageRenderTarget,
+        MTL::StorageModePrivate,
+        MTL::PixelFormatDepth32Float,
+        1024,
+        1024,
+        *device        
+    );
+
+    mainPipeline = std::make_unique<Pipeline>(
+        MTL::PixelFormatBGRA8Unorm,
+        MTL::PixelFormatDepth32Float,
+        vd->descriptor,
+        shaders.at(1)->vert,
+        shaders.at(1)->frag,
+        *device,
+        &error
+    );
+
+    mainPass = std::make_unique<Renderpass>(0);
+
+    mainDepth = std::make_unique<DepthAttachment>(
+        MTL::TextureUsageRenderTarget,
+        MTL::StorageModeMemoryless,
         MTL::PixelFormatDepth32Float,
         fbSize.width,
-        fbSize.height
+        fbSize.height,
+        *device
     );
 
-    primitivePass = std::make_unique<Renderpass>(
-        MTL::ClearColor(1.f, 1.f, 1.f, 1.f),
-        primitiveDepth->descriptor
-    );
+    sampler = std::make_unique<Sampler>(*device);
+    depthStencil = std::make_unique<DepthStencil>(*device);
 }
+
+void MetalRenderer::Update(int32_t fbWidth, int32_t fbHeight)
+{
+    CGSize size = CGSizeMake(fbWidth, fbHeight);
+    if (CGSizeEqualToSize(size, fbSize)) return;
+    fbSize = size;
+
+    windowSurface->layer->setDrawableSize(size);
+    mainDepth->Resize(fbWidth, fbHeight);
+}
+
+void MetalRenderer::SetCameraUniforms(const ProgressR::Uniform::Camera &uniform)
+{
+    cameraUniform = uniform;
+}
+
+void MetalRenderer::SetWindowUniforms(const ProgressR::Uniform::Window& uniform)
+{
+    windowUniform = uniform;
+}
+
+void MetalRenderer::SetLightUniforms(const std::array<ProgressR::Uniform::Light,4>& uniform)
+{
+    lightUniforms = uniform;
+}
+
+void MetalRenderer::BeginFrame()
+{
+    assert(commandBuffer == nullptr && "Attempted to create new command buffer when not null. Maybe missing EndFrame?");
+
+    drawPool = NS::AutoreleasePool::alloc()->init();
+    windowDrawable = windowSurface->layer->nextDrawable();
+    commandBuffer = instance.cmdq->commandBuffer();
+}
+
+void MetalRenderer::EndFrame()
+{
+    assert(drawPool != nullptr && "Attempted to delete null command buffer. Maybe missing BeginFrame?");
+
+    commandBuffer->presentDrawable(windowDrawable);
+    commandBuffer->commit();
+    // commandBuffer->waitUntilCompleted();
+    drawPool->release();
+
+    commandBuffer = nullptr;
+}
+
+NLOHMANN_JSON_SERIALIZE_ENUM(BindingSlot, {
+    {BindingSlot::Invalid, nullptr},
+    {BindingSlot::Camera, "CAMERA"},
+    {BindingSlot::Model, "MODEL"},
+    {BindingSlot::Window, "WINDOW"},
+    {BindingSlot::Light, "LIGHTS"}
+})
 
 DrawableHandles MetalRenderer::AllocateDrawable(const ProgressR::Drawable& drawable)
 {
@@ -71,94 +150,43 @@ DrawableHandles MetalRenderer::AllocateDrawable(const ProgressR::Drawable& drawa
 
         this->texture.emplace_back(
             std::make_unique<Texture>(
-                *device,
+                MTL::TextureUsageShaderRead,
+                MTL::StorageModeShared,
                 MTL::PixelFormatRGBA8Unorm,
                 texture.width,
                 texture.height,
-                texture.bytes.data()
+                *device
             )
         );
+        this->texture.back().get()->LoadImage(texture.bytes.data());
+
         handles.texture[slot] = static_cast<uint32_t>(this->texture.size() - 1);
     }
 
     return handles;
 }
 
-void MetalRenderer::BeginFrame()
+void MetalRenderer::BeginShadowPass()
 {
-    assert(commandBuffer == nullptr && "Attempted to create new command buffer when not null. Maybe missing EndFrame?");
-
-    drawPool = NS::AutoreleasePool::alloc()->init();
-    windowDrawable = windowSurface->layer->nextDrawable();
-    commandBuffer = instance.cmdq->commandBuffer();
-
-    primitivePass->SetRenderTarget(windowDrawable);
-    primitivePass->SetDepthAttatchment(primitiveDepth->descriptor);
-
-    primitiveEncoder = commandBuffer->renderCommandEncoder(primitivePass->descriptor);
+    shadowPass->SetDepthAttatchment(shadowDepth->descriptor);
+    shadowEncoder = commandBuffer->renderCommandEncoder(shadowPass->descriptor);
 }
 
-void MetalRenderer::EndFrame()
+void MetalRenderer::EncodeShadowPass(const DrawableHandles &handle, const glm::mat4 &modelMat)
 {
-    assert(drawPool != nullptr && "Attempted to delete null command buffer. Maybe missing BeginFrame?");
+    shadowPass->SetDepthAttatchment(shadowDepth->descriptor);
 
-    commandBuffer->presentDrawable(windowDrawable);
-    commandBuffer->commit();
-    commandBuffer->waitUntilCompleted();
-    drawPool->release();
+    shadowEncoder->setRenderPipelineState(shadowPipeline->state);
+    shadowEncoder->setVertexBuffer(this->vertex.at(handle.vertex)->buffer, 0, 0);
 
-    commandBuffer = nullptr;
-}
+    shadowEncoder->setVertexBytes(&modelMat, sizeof(modelMat), 1);
+    shadowEncoder->setVertexBytes(&cameraUniform, sizeof(cameraUniform), 1);
 
-NLOHMANN_JSON_SERIALIZE_ENUM(BindingSlot, {
-    {BindingSlot::Invalid, nullptr},
-    {BindingSlot::Camera, "CAMERA"},
-    {BindingSlot::Model, "MODEL"},
-    {BindingSlot::Window, "WINDOW"},
-    {BindingSlot::Light, "LIGHTS"}
-})
-
-void MetalRenderer::EncodeDrawable(const DrawableHandles &handle, const glm::mat4 &modelMat) {
-    assert(primitiveEncoder != nullptr && "Attempted to submit to unititalized encoder. Maybe missing BeginFrame?");
-    const auto& pipelineState = this->pipeline.at(0)->state;
-    const auto& shaderBinding = this->shaderBinding.at(0);
-    const auto& sampler = this->sampler.at(0);
-
-    primitiveEncoder->setRenderPipelineState(pipelineState);
-    primitiveEncoder->setVertexBuffer(this->vertex.at(handle.vertex)->buffer, 0, 0);
-    primitiveEncoder->setFragmentTexture(this->texture.at(handle.texture[0])->texture, 0);
-
-    for (const auto& uvb : shaderBinding.vertexUniform) {
-        if (uvb.type == BindingSlot::Model) {
-            primitiveEncoder->setVertexBytes(&modelMat, sizeof(modelMat), uvb.buffer);       
-        } else if (uvb.type == BindingSlot::Camera) {
-            primitiveEncoder->setVertexBytes(&cameraUniform, sizeof(cameraUniform), uvb.buffer);
-        } else if (uvb.type == BindingSlot::Window) {
-            primitiveEncoder->setVertexBytes(&windowUniform, sizeof(windowUniform), uvb.buffer);
-        } else if (uvb.type == BindingSlot::Light) {
-            primitiveEncoder->setVertexBytes(&lightUniforms, sizeof(lightUniforms), uvb.buffer);
-        }
-    }
-
-    for (const auto& ufb : shaderBinding.fragmentUniform) {
-        if (ufb.type == BindingSlot::Model) {
-            primitiveEncoder->setFragmentBytes(&modelMat, sizeof(modelMat), ufb.buffer);       
-        } else if (ufb.type == BindingSlot::Camera) {
-            primitiveEncoder->setFragmentBytes(&cameraUniform, sizeof(cameraUniform), ufb.buffer);
-        } else if (ufb.type == BindingSlot::Window) {
-            primitiveEncoder->setFragmentBytes(&windowUniform, sizeof(windowUniform), ufb.buffer);
-        } else if (ufb.type == BindingSlot::Light) {
-            primitiveEncoder->setFragmentBytes(&lightUniforms, sizeof(lightUniforms), ufb.buffer);
-        }
-    }
-
-    primitiveEncoder->setFragmentSamplerState(sampler->state, 0);
-    primitiveEncoder->setDepthStencilState(depthStencil->state);
-
-    primitiveEncoder->setFrontFacingWinding(MTL::WindingCounterClockwise);
-    primitiveEncoder->setCullMode(MTL::CullModeBack);
-
-    primitiveEncoder->drawIndexedPrimitives(
+    shadowEncoder->setDepthStencilState(depthStencil->state);
+    shadowEncoder->setFrontFacingWinding(MTL::WindingCounterClockwise);
+    shadowEncoder->setCullMode(MTL::CullModeBack);
+    
+    shadowEncoder->drawIndexedPrimitives(
         MTL::PrimitiveTypeTriangle,
         index.at(handle.index).get()->buffer->length() / sizeof(uint32_t),
         MTL::IndexTypeUInt32,
@@ -167,38 +195,71 @@ void MetalRenderer::EncodeDrawable(const DrawableHandles &handle, const glm::mat
     );
 }
 
-void MetalRenderer::EndEncode()
+void MetalRenderer::EndShadowPass()
 {
-    assert(primitiveEncoder != nullptr && "Attempted to end encoding on null. Maybe missing BeginFrame?");
-
-    primitiveEncoder->endEncoding();
-
-    primitiveEncoder = nullptr;
+    shadowEncoder->endEncoding();
 }
 
-void MetalRenderer::Update(int32_t fbWidth, int32_t fbHeight)
+void MetalRenderer::BeginMainPass()
 {
-    CGSize currentSize = {static_cast<float>(fbWidth), static_cast<float>(fbHeight)};
-    if ((fbSize.width != currentSize.width) || fbSize.height != currentSize.height) {
-        fbSize = currentSize;
-        windowSurface->layer->setDrawableSize(fbSize);
-        primitiveDepth->Resize(*device, fbSize.width, fbSize.height);
+    mainPass->SetDepthAttatchment(mainDepth->descriptor);
+    mainPass->SetRenderTarget(0, windowDrawable->texture());
+    mainEncoder = commandBuffer->renderCommandEncoder(mainPass->descriptor);
+}
+
+void MetalRenderer::EncodeMainPass(const DrawableHandles &handle, const glm::mat4 &modelMat) {
+    
+    mainPass->SetDepthAttatchment(mainDepth->descriptor);
+
+    const auto& shaderBinding = this->shaderBinding.at(0);
+    const auto& sampler = this->sampler;
+
+    mainEncoder->setRenderPipelineState(mainPipeline->state);
+    mainEncoder->setVertexBuffer(this->vertex.at(handle.vertex)->buffer, 0, 0);
+    mainEncoder->setFragmentTexture(this->texture.at(handle.texture[0])->texture, 0);
+
+    for (const auto& uvb : shaderBinding.vertexUniform) {
+        if (uvb.type == BindingSlot::Model) {   
+            mainEncoder->setVertexBytes(&modelMat, sizeof(modelMat), uvb.buffer);       
+        } else if (uvb.type == BindingSlot::Camera) {
+            mainEncoder->setVertexBytes(&cameraUniform, sizeof(cameraUniform), uvb.buffer);
+        } else if (uvb.type == BindingSlot::Window) {
+            mainEncoder->setVertexBytes(&windowUniform, sizeof(windowUniform), uvb.buffer);
+        } else if (uvb.type == BindingSlot::Light) {
+            mainEncoder->setVertexBytes(&lightUniforms, sizeof(lightUniforms), uvb.buffer);
+        }
     }
+
+    for (const auto& ufb : shaderBinding.fragmentUniform) {
+        if (ufb.type == BindingSlot::Model) {
+            mainEncoder->setFragmentBytes(&modelMat, sizeof(modelMat), ufb.buffer);       
+        } else if (ufb.type == BindingSlot::Camera) {
+            mainEncoder->setFragmentBytes(&cameraUniform, sizeof(cameraUniform), ufb.buffer);
+        } else if (ufb.type == BindingSlot::Window) {
+            mainEncoder->setFragmentBytes(&windowUniform, sizeof(windowUniform), ufb.buffer);
+        } else if (ufb.type == BindingSlot::Light) {
+            mainEncoder->setFragmentBytes(&lightUniforms, sizeof(lightUniforms), ufb.buffer);
+        }
+    }
+
+    mainEncoder->setFragmentSamplerState(sampler->state, 0);
+    mainEncoder->setDepthStencilState(depthStencil->state);
+
+    mainEncoder->setFrontFacingWinding(MTL::WindingCounterClockwise);
+    mainEncoder->setCullMode(MTL::CullModeBack);
+
+    mainEncoder->drawIndexedPrimitives(
+        MTL::PrimitiveTypeTriangle,
+        index.at(handle.index).get()->buffer->length() / sizeof(uint32_t),
+        MTL::IndexTypeUInt32,
+        index.at(handle.index)->buffer,
+        0
+    );
 }
 
-void MetalRenderer::SetCameraUniforms(const ProgressR::Uniform::Camera &uniform)
+void MetalRenderer::EndMainPass()
 {
-    cameraUniform = uniform;
-}
-
-void MetalRenderer::SetWindowUniforms(const ProgressR::Uniform::Window& uniform)
-{
-    windowUniform = uniform;
-}
-
-void MetalRenderer::SetLightUniforms(const std::array<ProgressR::Uniform::Light,4>& uniform)
-{
-    lightUniforms = uniform;
+    mainEncoder->endEncoding();
 }
 
 void MetalRenderer::LoadShaders()
@@ -228,7 +289,7 @@ void MetalRenderer::LoadShaders()
 
         this->shaderBinding.push_back(shaderBinding);
 
-        this->shader.emplace_back(
+        this->shaders.emplace_back(
             std::make_unique<Shader>(
                 *device,
                 name.c_str(),
@@ -240,7 +301,7 @@ void MetalRenderer::LoadShaders()
     }
 }
 
-
+/*
 void MetalRenderer::LoadPipelines()
 {
     for (const auto& pipeline : source.at("pipelines")) {
@@ -265,17 +326,4 @@ void MetalRenderer::LoadPipelines()
         );
     }
 }
-
-void MetalRenderer::LoadDepthStencil()
-{
-    this->depthStencil = std::make_unique<DepthStencil>(*device);
-}
-
-void MetalRenderer::LoadSamplers()
-{
-    this->sampler.emplace_back(
-        std::make_unique<Sampler>(
-            *device
-        )
-    );
-}
+*/

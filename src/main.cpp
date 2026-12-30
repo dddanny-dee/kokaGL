@@ -84,24 +84,36 @@ int main(int argc, char *argv[]) {
                 window.PixelHeight()
             };
             renderer.SetWindowUniforms(windowUniforms);
-
+            
             renderer.BeginFrame();
 
+                renderer.BeginShadowPass();
                 for (int i = 0; i < handles.size(); ++i) {
                     if (!scene.ModelList().at(i)->Visible()) continue;
                     for (int j = 0; j < handles.at(i).size(); ++j) {
-                        renderer.EncodeDrawable(
+                        renderer.EncodeShadowPass(
                             handles.at(i).at(j),
                             scene.ModelList().at(i)->WorldModelMatrix()
                         );
                     }
                 }
+                renderer.EndShadowPass();
 
-            ui.NewFrame(event);
-            ui.Begin(window, framepacer, scene);
-            ui.EndFrame();
+                renderer.BeginMainPass();
+                for (int i = 0; i < handles.size(); ++i) {
+                    if (!scene.ModelList().at(i)->Visible()) continue;
+                    for (int j = 0; j < handles.at(i).size(); ++j) {
+                        renderer.EncodeMainPass(
+                            handles.at(i).at(j),
+                            scene.ModelList().at(i)->WorldModelMatrix()
+                        );
+                    }
+                }
+                ui.NewFrame(event);
+                ui.Begin(window, framepacer, scene);
+                ui.EndFrame();
+                renderer.EndMainPass();
 
-            renderer.EndEncode();
             renderer.EndFrame();
         }
         

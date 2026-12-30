@@ -1,7 +1,38 @@
 {
     "layer_count": 2,
     "shader_path": "shaders/metal",
+
     "shaders": [
+        {
+            "name": "depth.metal",
+            "vertex_function": "vertMain",
+            "fragment_function": "fragMain",
+            "vertex_stage_in": 0,
+            "vertex": [
+            ],
+            "vertex_uniforms": [
+                {
+                    "type": "MODEL",
+                    "buffer": 1
+                },
+                {
+                    "type": "CAMERA",
+                    "buffer": 2
+                }
+            ],  
+            "fragment_uniforms": [
+                {
+                    "type": "WINDOW",
+                    "buffer": 0
+                }
+            ],
+            "samplers": [
+                {
+                    "type": "SAMPLER_DEFAULT",
+                    "sampler": 0
+                }
+            ]
+        },
         {
             "name": "default.metal",
             "vertex_function": "vertMain",
@@ -18,7 +49,7 @@
                     "type": "CAMERA",
                     "buffer": 2
                 }
-            ],
+            ],  
             "fragment_uniforms": [
                 {
                     "type": "WINDOW",
@@ -40,16 +71,16 @@
 
     "pipelines": [
         {
+            "shader": 0,
             "color_pixel_format": "CPF_SDR",    
-            "depth_pixel_format": "DPF_HIGH",
-            "shader": 0
-        }   
+            "depth_pixel_format": "DPF_HIGH"
+        }
     ],
 
     "renderpass": [
         {
             "pipeline": 0,
-            "clear_color": "white"
+            "render_target": "SCREEN"
         }
     ]
-}   
+}

@@ -24,7 +24,7 @@ if(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
     set(CMAKE_C_FLAGS "-g -O2")
 endif()
 
-# Uses git describe to set a version variable.
+# Uses git describe to set a version suffix.
 set(KOKAGL_VERSION "unknown")
 find_package(Git)
 if (Git_FOUND)
@@ -135,7 +135,7 @@ if(APPLE)
         src/engine/renderer/metal/context/instance.cpp
         src/engine/renderer/metal/context/surface.cpp
         src/engine/renderer/metal/pass/renderpass.cpp
-        src/engine/renderer/metal/pass/attachment.cpp
+        src/engine/renderer/metal/pass/depthattachment.cpp
         src/engine/renderer/metal/resources/buffer.cpp
         src/engine/renderer/metal/resources/texture.cpp
         src/engine/renderer/metal/state/pipeline.cpp
