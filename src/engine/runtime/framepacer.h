@@ -7,14 +7,13 @@
 class Framepacer {
 public:
     Framepacer();
+
     void Start();
     void End();
-
     void SetTargetFramerate(unsigned int fpsTarget);
 
     float AvgFPS() const;
     float DeltaTime() const;
-    // Returns time since program start in milliseconds.
     float Time() const;
     
 private:

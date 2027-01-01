@@ -105,7 +105,7 @@ void Input::PropagateCameraMove(const Event& event, Camera &camera, const float 
 	}
 }
 
-void Input::PropagateCameraLook(const Event& event, Camera &camera)
+void Input::PropagateCameraLook(Camera &camera)
 {
 	// Touchpad
 	if ((scrollX != 0) || (scrollY != 0)) {

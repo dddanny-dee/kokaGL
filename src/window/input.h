@@ -26,10 +26,14 @@ public:
     void ReloadBindings();
     void PropagateWindow(const Event& event, Window& window);
     void PropagateCameraMove(const Event& event, Camera& camera, const float dt);
-    void PropagateCameraLook(const Event& event, Camera& camera);
+    void PropagateCameraLook(Camera& camera);
 
 private:
     std::filesystem::path path;
+
+    float mouseSensitivity = 0;
+    float touchpadSensitivity = 0;
+    float movementSpeed = 0;
 
     struct WindowSDLKeyBindings {
         uint8_t close = 0;
@@ -46,10 +50,6 @@ private:
         uint8_t moveBackward = 0;
     };
     CameraSDLKeyBindings cameraBindings;
-
-    float mouseSensitivity = 0;
-    float touchpadSensitivity = 0;
-    float movementSpeed = 0;
 
     float scrollX = 0;
     float scrollY = 0;
