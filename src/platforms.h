@@ -1,8 +1,8 @@
 #include <filesystem>
 
 #if (__APPLE__)
-    #include "engine/renderer/metal/metalrenderer.h"
-    #include "engine/renderer/ui.h"
+    #include "metal-backend/src/metalrenderer.h"
+    #include "src/renderer/ui.h"
     using PlatformWindow = WindowMetal;
     using PlatformRenderer = MetalRenderer;
     using PlatformUI = DearUIMetal;

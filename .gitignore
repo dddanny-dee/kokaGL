@@ -17,6 +17,9 @@ release/
 
 !src/**
 
+!metal-backend
+!opengl-backend
+
 !.imgui.ini
 !load/**/*.json
 

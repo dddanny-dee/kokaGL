@@ -67,7 +67,7 @@ int main(int argc, char *argv[]) {
             
             input.PropagateWindow(event, window);
             input.PropagateCameraMove(event, scene.PrimaryCamera(), framepacer.DeltaTime());
-            input.PropagateCameraLook(event, scene.PrimaryCamera());
+            input.PropagateCameraLook(scene.PrimaryCamera());
 
             ProgressR::Uniform::Camera cameraUniforms = {
                 scene.PrimaryCamera().View(),

@@ -5,7 +5,7 @@ if(CMAKE_HOST_WIN32  AND DEFINED ENV{VCPKG_ROOT} AND NOT DEFINED CMAKE_TOOLCHAIN
     set(CMAKE_TOOLCHAIN_FILE "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
 endif()
 
-project(kokaGL VERSION 1.0.0 LANGUAGES C CXX)
+project(ProgressR VERSION 1.0.0 LANGUAGES C CXX)
 
 if(APPLE)
     enable_language(OBJCXX)
@@ -25,22 +25,22 @@ if(NOT CMAKE_BUILD_TYPE STREQUAL "Release")
 endif()
 
 # Uses git describe to set a version suffix.
-set(KOKAGL_VERSION "unknown")
+set(PROGRESSR_VERSION "unknown")
 find_package(Git)
 if (Git_FOUND)
     execute_process(
         COMMAND ${GIT_EXECUTABLE} describe --tags --always --dirty
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-        OUTPUT_VARIABLE KOKAGL_VERSION
+        OUTPUT_VARIABLE PROGRESSR_VERSION
         OUTPUT_STRIP_TRAILING_WHITESPACE
     )
 endif()
-set(KOKAGL_RELEASE_DIR "kokaGL-${KOKAGL_VERSION}")
+set(PROGRESSR_RELEASE_DIR "ProgressR-${PROGRESSR_VERSION}")
 
 if(APPLE)
     add_library(metal-cpp INTERFACE)
     target_include_directories(metal-cpp INTERFACE
-        third_party
+        metal-backend/third_party
         ${CMAKE_SOURCE_DIR}
     )
     target_link_libraries(metal-cpp INTERFACE
@@ -50,7 +50,7 @@ if(APPLE)
     )
 else()
     add_library(glad STATIC
-        third_party/glad/src/glad.c
+        opengl-backend/third_party/glad/src/glad.c
     )
     target_include_directories(glad PUBLIC third_party)
     target_link_libraries(glad PUBLIC ${CMAKE_DL_LIBS})
@@ -101,14 +101,14 @@ add_library(fastgltf STATIC
 target_include_directories(fastgltf PUBLIC third_party)
 target_link_libraries(fastgltf PRIVATE simdjson)
 
-# KokaGL
+# ProgressR
 
-add_executable(kokaGL)
+add_executable(ProgressR)
 
 # add_subdirectory(third_party/box3d/src)
-# target_link_libraries(kokaGL PUBLIC box3d)
+# target_link_libraries(ProgressR PUBLIC box3d)
 
-target_sources(kokaGL PRIVATE
+target_sources(ProgressR PRIVATE
     src/main.cpp
     src/window/event.cpp
     src/window/window.cpp
@@ -126,26 +126,26 @@ target_sources(kokaGL PRIVATE
     # src/engine/runtime/texturecache.cpp
     # src/engine/runtime/slotmap.cpp
     # src/engine/renderer/renderinterface.cpp
-    src/engine/renderer/ui.cpp
+    src/renderer/ui.cpp
 )
 
 if(APPLE)
-    target_sources(kokaGL PRIVATE
-        src/engine/renderer/metal/metalrenderer.cpp
-        src/engine/renderer/metal/context/instance.cpp
-        src/engine/renderer/metal/context/surface.cpp
-        src/engine/renderer/metal/pass/renderpass.cpp
-        src/engine/renderer/metal/pass/depthattachment.cpp
-        src/engine/renderer/metal/resources/buffer.cpp
-        src/engine/renderer/metal/resources/texture.cpp
-        src/engine/renderer/metal/state/pipeline.cpp
-        src/engine/renderer/metal/state/sampler.cpp
-        src/engine/renderer/metal/state/shader.cpp
-        src/engine/renderer/metal/state/depthstencil.cpp
+    target_sources(ProgressR PRIVATE
+        metal-backend/src/metalrenderer.cpp
+        metal-backend/src/context/instance.cpp
+        metal-backend/src/context/surface.cpp
+        metal-backend/src/pass/renderpass.cpp
+        metal-backend/src/pass/depthattachment.cpp
+        metal-backend/src/resources/buffer.cpp
+        metal-backend/src/resources/texture.cpp
+        metal-backend/src/state/pipeline.cpp
+        metal-backend/src/state/sampler.cpp
+        metal-backend/src/state/shader.cpp
+        metal-backend/src/state/depthstencil.cpp
     )
-    target_link_libraries(kokaGL PRIVATE metal-cpp)
+    target_link_libraries(ProgressR PRIVATE metal-cpp)
 
-    target_compile_definitions(kokaGL PRIVATE GLM_FORCE_DEPTH_ZERO_TO_ONE)
+    target_compile_definitions(ProgressR PRIVATE GLM_FORCE_DEPTH_ZERO_TO_ONE)
 
     # IOS Bundle Configuration
     if(IOS)
@@ -154,42 +154,42 @@ if(APPLE)
         "${CMAKE_CURRENT_SOURCE_DIR}/assets"
         "${CMAKE_CURRENT_SOURCE_DIR}/shaders"
     )
-    target_sources(kokaGL PRIVATE ${IOS_BUNDLE_RESOURCES})
+    target_sources(ProgressR PRIVATE ${IOS_BUNDLE_RESOURCES})
 
     # Copies assets to root of 
     set_source_files_properties(${IOS_BUNDLE_RESOURCES} PROPERTIES
         MACOSX_PACKAGE_LOCATION "."
     )
-    set_target_properties(kokaGL PROPERTIES
+    set_target_properties(ProgressR PROPERTIES
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/platform/ios/Info.plist"
         XCODE_ATTRIBUTE_TARGETED_DEVICE_FAMILY "1,2"
     )
     endif()
 else()
-    target_sources(kokaGL PRIVATE
-        src/engine/renderer/opengl/openglrenderer.cpp
-        src/engine/renderer/opengl/instance.cpp
-        src/engine/renderer/opengl/texturemap.cpp
-        src/engine/renderer/opengl/buffers/vao.cpp
-        src/engine/renderer/opengl/buffers/vbo.cpp
-        src/engine/renderer/opengl/buffers/ebo.cpp
-        src/engine/renderer/opengl/buffers/ubo.cpp
-        src/engine/renderer/opengl/buffers/fbo.cpp
-        src/engine/renderer/opengl/resources/texture.cpp
-        src/engine/renderer/opengl/resources/shader.cpp
-        src/engine/renderer/opengl/resources/viewport.cpp
-        src/engine/renderer/opengl/drawable/mesh.cpp
-        src/engine/renderer/opengl/drawable/billboard.cpp
-        src/engine/renderer/opengl/drawable/framebuffer.cpp
+    target_sources(ProgressR PRIVATE
+        opengl-backend/src/openglrenderer.cpp
+        opengl-backend/src/instance.cpp
+        opengl-backend/src/texturemap.cpp
+        opengl-backend/src/buffers/vao.cpp
+        opengl-backend/src/buffers/vbo.cpp
+        opengl-backend/src/buffers/ebo.cpp
+        opengl-backend/src/buffers/ubo.cpp
+        opengl-backend/src/buffers/fbo.cpp
+        opengl-backend/src/resources/texture.cpp
+        opengl-backend/src/resources/shader.cpp
+        opengl-backend/src/resources/viewport.cpp
+        opengl-backend/src/drawable/mesh.cpp
+        opengl-backend/src/drawable/billboard.cpp
+        opengl-backend/src/drawable/framebuffer.cpp
     )
-    target_link_libraries(kokaGL PRIVATE glad)
+    target_link_libraries(ProgressR PRIVATE glad)
 endif()
 
-target_compile_features(kokaGL PRIVATE cxx_std_23)
-target_include_directories(kokaGL PRIVATE
+target_compile_features(ProgressR PRIVATE cxx_std_23)
+target_include_directories(ProgressR PRIVATE
     src
 )
-target_link_libraries(kokaGL PRIVATE
+target_link_libraries(ProgressR PRIVATE
     SDL3::SDL3
     imgui
     fastgltf
@@ -197,15 +197,15 @@ target_link_libraries(kokaGL PRIVATE
 )
 
 if(NOT IOS)
-    set_target_properties(kokaGL PROPERTIES
+    set_target_properties(ProgressR PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY $<1:${CMAKE_SOURCE_DIR}>)
 endif()
 
 # Installation
-install(TARGETS kokaGL DESTINATION ${KOKAGL_RELEASE_DIR})
-install(DIRECTORY shaders DESTINATION ${KOKAGL_RELEASE_DIR})
-install(DIRECTORY load DESTINATION ${KOKAGL_RELEASE_DIR})
-install(DIRECTORY assets DESTINATION ${KOKAGL_RELEASE_DIR})
+install(TARGETS ProgressR DESTINATION ${PROGRESSR_RELEASE_DIR})
+install(DIRECTORY shaders DESTINATION ${PROGRESSR_RELEASE_DIR})
+install(DIRECTORY load DESTINATION ${PROGRESSR_RELEASE_DIR})
+install(DIRECTORY assets DESTINATION ${PROGRESSR_RELEASE_DIR})
 
 # Messages
-message(STATUS "kokaGL version: ${KOKAGL_VERSION}")
+message(STATUS "ProgressR version: ${PROGRESSR_VERSION}")

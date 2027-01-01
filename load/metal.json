@@ -1,6 +1,6 @@
 {
     "layer_count": 2,
-    "shader_path": "shaders/metal",
+    "shader_path": "metal-backend/shaders",
 
     "shaders": [
         {

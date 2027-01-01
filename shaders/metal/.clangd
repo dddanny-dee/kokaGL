@@ -1,5 +1,0 @@
-If:
-  PathMatch: .*\.metal
-CompileFlags:
-  Add:
-    - -D__METAL_VERSION__=300
