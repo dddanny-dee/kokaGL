@@ -1,3 +1,11 @@
 [submodule "assets"]
 	path = assets
 	url = https://git.koka.to/kokagl-assets/
+
+[submodule "ProgressR-Metal"]
+	path = metal-backend
+	url = https://github.com/Roughpass/ProgressR-Metal/
+
+[submodule "opengl-backend"]
+	path = opengl-backend
+	url = https://github.com/Roughpass/ProgressR-OpenGL
