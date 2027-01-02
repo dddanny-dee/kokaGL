@@ -28,7 +28,7 @@ public:
 
     void SetPrimaryCamera(int primaryCameraIndex);
     int PrimaryCameraIndex() const;
-    Camera &PrimaryCamera();
+    Camera &PrimaryCamera() const;
 
     const std::vector<std::unique_ptr<Camera>>& CameraList() const;
     const std::vector<std::unique_ptr<Lamp>>& LampList() const;

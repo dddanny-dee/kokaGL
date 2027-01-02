@@ -135,7 +135,7 @@ void DearUI::SubmitShaderControl()
         ImGui_ImplSDL3_InitForMetal(GetWindow(window));
     }
 
-    void DearUIMetal::NewFrame(Event& event)
+    void DearUIMetal::NewFrame()
     {
         rpd = renderer->mainPass->descriptor;
         ImGui_ImplMetal_NewFrame(rpd);

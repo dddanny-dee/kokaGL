@@ -15,7 +15,7 @@ public:
     void SetFont(std::filesystem::path path, int magicNumber, float scale);
     // Hi! I'm ImGui and I break const correctness in this program!
     void Update(Event& event);
-    virtual void NewFrame(Event& event) = 0;
+    virtual void NewFrame() = 0;
     virtual void Begin(Window& window, Framepacer& framepacer, Scene& scene) = 0;
     virtual void EndFrame() = 0;
 
@@ -59,7 +59,7 @@ protected:
     class DearUIMetal : public DearUI {
     public:
         DearUIMetal(Window& window, MetalRenderer& renderer);
-        void NewFrame(Event& event) override;
+        void NewFrame() override;
         void Begin(Window& window, Framepacer& framepacer, Scene& scene) override;
         void EndFrame() override;
         ~DearUIMetal();

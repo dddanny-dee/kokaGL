@@ -125,7 +125,7 @@ target_sources(ProgressR PRIVATE
     # src/engine/runtime/messagebuffer.cpp
     # src/engine/runtime/texturecache.cpp
     # src/engine/runtime/slotmap.cpp
-    # src/engine/renderer/renderinterface.cpp
+    src/renderer/renderinterface.cpp
     src/renderer/ui.cpp
 )
 

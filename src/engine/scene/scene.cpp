@@ -92,7 +92,7 @@ int Scene::PrimaryCameraIndex() const
     return primaryCameraIndex;
 }
 
-Camera& Scene::PrimaryCamera()
+Camera& Scene::PrimaryCamera() const
 {
     return *cameras.at(primaryCameraIndex).get();
 }
